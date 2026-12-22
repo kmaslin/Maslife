@@ -231,7 +231,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.22-1730';
+const BUILD='2026.12.22-1710';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
@@ -278,8 +278,11 @@ function del(tab,id){const k=pk(tab);D[tab]=D[tab].filter(x=>String(x[k])!==Stri
 function commit(){persist();flush();render()}
 async function api(body,ms=30000){
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
- try{const r=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pass:ls.get(K.pass)||'',...body})});
-  const d=await r.json();if(d.script)ls.set(K.script,d.script);if(d.error==='auth'){showLogin(true);throw new Error('Passcode needed')}return d}
+ try{let r;
+  try{r=await fetch(API,{method:'POST',signal:ac.signal,redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pass:ls.get(K.pass)||'',...body})})}
+  catch(e){throw new Error(e.name==='AbortError'?'The sheet took too long to answer (timed out).':'Network/CORS error: '+e.message)}
+  const txt=await r.text();let d;
+  try{d=JSON.parse(txt)}catch(e){throw new Error('The script answered with something that isn’t data (HTTP '+r.status+'): '+txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160))}if(d.script)ls.set(K.script,d.script);if(d.error==='auth'){showLogin(true);throw new Error('Passcode needed')}return d}
  finally{clearTimeout(tm)}}
 async function ai(body,ms=120000){const d=await api(body,ms);if(!d.ok)throw new Error(d.error||'AI error');return d}
 async function flush(){
@@ -309,7 +312,7 @@ async function checkVersion(){try{const v=await(await fetch('version.json?'+Date
 function showLogin(wrong){$('#login').classList.add('on');syncState='locked';pill();$('#loginMsg').textContent=wrong?'That passcode didn’t work. Try again.':'Enter the family passcode once on this device.';setTimeout(()=>$('#loginPw').focus(),60)}
 $('#loginF').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#loginPw').value.trim();if(!pw)return;$('#loginMsg').textContent='Checking…';ls.set(K.pass,pw);
  try{const d=await api({action:'ping'});if(d.ok){$('#login').classList.remove('on');$('#loginPw').value='';load()}else $('#loginMsg').textContent=d.error||'Not quite.'}
- catch(x){if(x.message!=='Passcode needed')$('#loginMsg').textContent='Can’t reach the sheet. Check your connection.'}});
+ catch(x){if(x.message!=='Passcode needed')$('#loginMsg').textContent='Couldn’t connect: '+x.message}});
 
 // ================= people + targets =================
 const people=()=>D.People.filter(p=>p.Active!=='N');
