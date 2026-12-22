@@ -1,5 +1,9 @@
 // ============================================================
-// MASLIFE BACKEND · v3 · 2026-12-22 17:05 CT
+// MASLIFE BACKEND · v4 · 2026-12-22 17:25 CT
+// v4: Withings sync. Each person connects their own Withings account once
+//     (Settings in the app); weigh-ins, body fat and muscle mass sync hourly
+//     plus a "Sync now" button. Needs Script Properties WITHINGS_CLIENT_ID and
+//     WITHINGS_SECRET, and setupTriggers run once more (adds the hourly sync).
 // v3: every tab stored as plain text (Sheets no longer turns times like
 //     07:30 or timestamps into dates); addWeight action for an Apple Health
 //     Shortcut; responses also report the version as "script".
@@ -19,7 +23,7 @@
 //   USDA_KEY      – free key from fdc.nal.usda.gov/api-key-signup
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 // ============================================================
-var SCRIPT_VERSION = 'v3 · 2026-12-22 17:05';
+var SCRIPT_VERSION = 'v4 · 2026-12-22 17:25';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -48,6 +52,8 @@ var WRITABLE = ['People','Weights','Recipes','Ingredients','Batches','Foods','Fo
 // HTTP entry points
 // ============================================================
 function doGet(e) {
+  var q = (e && e.parameter) || {};
+  if (q.code || q.error) return withingsCallback_(q);   // Withings sends people back here after they approve
   return json_({ ok: true, app: 'Maslife', version: SCRIPT_VERSION });
 }
 
@@ -97,7 +103,7 @@ var ACTIONS = {
     var tabs = req.tabs || ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
     var data = {};
     tabs.forEach(function (t) { if (SCHEMA[t]) data[t] = readTab_(t); });
-    return { data: data, aiReady: !!prop_('GEMINI_KEY'), usdaReady: !!prop_('USDA_KEY') };
+    return { data: data, aiReady: !!prop_('GEMINI_KEY'), usdaReady: !!prop_('USDA_KEY'), withings: withingsStatus_() };
   },
 
   // Insert-or-update rows by primary key: {tab, rows:[{...}]}
@@ -223,6 +229,28 @@ var ACTIONS = {
   buildShopping: function (req) {
     var g = gemini_([{ text: SHOP_PROMPT + '\n\nINPUT:\n' + JSON.stringify({ lines: req.lines, pantryStaples: req.pantry || [] }) }], true);
     return { list: (g.json && g.json.items) || [], model: g.model };
+  },
+
+  // ---------------- Withings ----------------
+  // {person} → the Withings sign-in link for that person
+  withingsAuthUrl: function (req) {
+    var id = prop_('WITHINGS_CLIENT_ID');
+    if (!id || !prop_('WITHINGS_SECRET')) throw new Error('Add WITHINGS_CLIENT_ID and WITHINGS_SECRET in Script Properties first');
+    var state = Utilities.getUuid();
+    CacheService.getScriptCache().put('wstate:' + state, String(req.person || 'keith'), 900);
+    var url = 'https://account.withings.com/oauth2_user/authorize2?response_type=code&client_id=' + encodeURIComponent(id) +
+      '&scope=' + encodeURIComponent('user.info,user.metrics') + '&redirect_uri=' + encodeURIComponent(callbackUrl_()) +
+      '&state=' + encodeURIComponent(state);
+    return { url: url };
+  },
+  // {person?} → pulls new weigh-ins now (everyone connected if no person)
+  withingsSync: function (req) {
+    var res = withingsSyncAll(req.person || null);
+    return { added: res.added, people: res.people, withings: withingsStatus_() };
+  },
+  withingsDisconnect: function (req) {
+    PropertiesService.getScriptProperties().deleteProperty('WITHINGS_TOKENS_' + String(req.person).toLowerCase());
+    return { withings: withingsStatus_() };
   },
 
   // ---------------- USDA ----------------
@@ -560,13 +588,127 @@ function ensureSchema() {
 }
 
 // ============================================================
+// Withings (OAuth 2, Public API). Tokens live in Script Properties, one per person.
+// ============================================================
+var WITHINGS_API = 'https://wbsapi.withings.net';
+function callbackUrl_() { return prop_('WITHINGS_CALLBACK') || ScriptApp.getService().getUrl(); }
+function wTokens_(pid) { try { return JSON.parse(prop_('WITHINGS_TOKENS_' + pid) || 'null'); } catch (e) { return null; } }
+function wSave_(pid, t) { PropertiesService.getScriptProperties().setProperty('WITHINGS_TOKENS_' + pid, JSON.stringify(t)); }
+
+function withingsStatus_() {
+  var out = { configured: !!(prop_('WITHINGS_CLIENT_ID') && prop_('WITHINGS_SECRET')), people: {} };
+  var all = PropertiesService.getScriptProperties().getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('WITHINGS_TOKENS_') !== 0) return;
+    var t = {}; try { t = JSON.parse(all[k]); } catch (e) {}
+    out.people[k.slice(16)] = { connected: true, lastSync: t.lastSync || '', lastError: t.lastError || '' };
+  });
+  return out;
+}
+
+function wPost_(path, params, token) {
+  var opt = { method: 'post', payload: params, muteHttpExceptions: true };
+  if (token) opt.headers = { Authorization: 'Bearer ' + token };
+  var res = UrlFetchApp.fetch(WITHINGS_API + path, opt);
+  var j = {}; try { j = JSON.parse(res.getContentText()); } catch (e) { throw new Error('Withings HTTP ' + res.getResponseCode()); }
+  if (j.status !== 0) throw new Error('Withings error ' + j.status + (j.error ? ': ' + j.error : ''));
+  return j.body;
+}
+
+function withingsCallback_(q) {
+  var page = function (title, msg) {
+    return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:17px system-ui;max-width:420px;margin:60px auto;padding:0 20px;text-align:center;color:#122120"><h2>' + title + '</h2><p>' + msg + '</p><p><a style="display:inline-block;background:#0a8a74;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none" href="https://kmaslin.github.io/Maslife/">Back to Maslife</a></p></div>').setTitle('Maslife · Withings');
+  };
+  if (q.error) return page('Not connected', 'Withings said: ' + q.error);
+  var pid = CacheService.getScriptCache().get('wstate:' + q.state);
+  if (!pid) return page('Link expired', 'Please start again from Settings in Maslife.');
+  try {
+    var b = wPost_('/v2/oauth2', { action: 'requesttoken', grant_type: 'authorization_code', client_id: prop_('WITHINGS_CLIENT_ID'),
+      client_secret: prop_('WITHINGS_SECRET'), code: q.code, redirect_uri: callbackUrl_() });
+    wSave_(pid, { access: b.access_token, refresh: b.refresh_token, expires: Date.now() + (b.expires_in - 300) * 1000, userid: b.userid, lastUpdate: 0 });
+    CacheService.getScriptCache().remove('wstate:' + q.state);
+    var r = withingsSyncAll(pid);
+    return page('Withings connected ✓', 'Brought in ' + r.added + ' weigh-in' + (r.added === 1 ? '' : 's') + '. New ones will sync every hour.');
+  } catch (e) {
+    log_('ERROR', 'withings', String(e));
+    return page('Something went wrong', String(e.message || e));
+  }
+}
+
+function wAccess_(pid) {
+  var t = wTokens_(pid);
+  if (!t) return null;
+  if (Date.now() < t.expires) return t;
+  var b = wPost_('/v2/oauth2', { action: 'requesttoken', grant_type: 'refresh_token', client_id: prop_('WITHINGS_CLIENT_ID'),
+    client_secret: prop_('WITHINGS_SECRET'), refresh_token: t.refresh });
+  t.access = b.access_token; t.refresh = b.refresh_token;           // refresh token rotates: always keep the new one
+  t.expires = Date.now() + (b.expires_in - 300) * 1000;
+  wSave_(pid, t);
+  return t;
+}
+
+// Hourly trigger (and "Sync now"). Returns {added, people}
+function withingsSyncAll(onlyPid) {
+  var st = withingsStatus_(), added = 0, done = [];
+  if (typeof onlyPid !== 'string') onlyPid = null;   // the hourly trigger passes an event object
+  var pids = Object.keys(st.people).filter(function (p) { return !onlyPid || p === onlyPid; });
+  if (!pids.length) return { added: 0, people: [] };
+  var have = {};
+  readTab_('Weights').forEach(function (w) { if (w.ExternalID) have[w.ExternalID] = 1; });
+  pids.forEach(function (pid) {
+    var t;
+    try {
+      t = wAccess_(pid); if (!t) return;
+      var rows = [], params = { action: 'getmeas', meastypes: '1,6,76', category: 1 };
+      if (t.lastUpdate) params.lastupdate = t.lastUpdate;
+      else { params.startdate = Math.floor(Date.now() / 1000) - 365 * 86400; params.enddate = Math.floor(Date.now() / 1000); }
+      var more = true, offset = 0, updatetime = t.lastUpdate, guard = 0;
+      while (more && guard++ < 20) {
+        if (offset) params.offset = offset;
+        var b = wPost_('/measure', params, t.access);
+        updatetime = b.updatetime || updatetime;
+        (b.measuregrps || []).forEach(function (g) {
+          var ext = 'withings:' + g.grpid;
+          if (have[ext]) return;
+          var v = {};
+          (g.measures || []).forEach(function (m) { v[m.type] = m.value * Math.pow(10, m.unit); });
+          if (!v[1]) return;   // weight is required
+          var d = new Date(g.date * 1000);
+          rows.push({ WeightID: newId_('w'), PersonID: pid, Date: fmtDate_(d), Time: Utilities.formatDate(d, 'America/Chicago', 'HH:mm'),
+            WeightLb: round_(v[1] * 2.20462, 1), BodyFatPct: v[6] ? round_(v[6], 1) : '', MuscleLb: v[76] ? round_(v[76] * 2.20462, 1) : '',
+            Source: 'Withings', ExternalID: ext });
+          have[ext] = 1;
+        });
+        more = b.more === 1 || b.more === true; offset = b.offset || 0;
+      }
+      if (rows.length) withLock_(function () { upsertRows_('Weights', rows); });
+      added += rows.length; done.push(pid);
+      t = wTokens_(pid); t.lastUpdate = updatetime || Math.floor(Date.now() / 1000); t.lastSync = nowIso_(); t.lastError = ''; wSave_(pid, t);
+    } catch (e) {
+      log_('ERROR', 'withings:' + pid, String(e));
+      var tt = wTokens_(pid); if (tt) { tt.lastError = String(e.message || e).slice(0, 200); tt.lastSync = nowIso_(); wSave_(pid, tt); }
+    }
+  });
+  return { added: added, people: done };
+}
+function testWithings() {
+  Logger.log('Callback URL to paste into the Withings developer dashboard: ' + callbackUrl_());
+  Logger.log('Status: ' + JSON.stringify(withingsStatus_()));
+  if (Object.keys(withingsStatus_().people).length) Logger.log('Sync: ' + JSON.stringify(withingsSyncAll()));
+}
+
+// ============================================================
 // Backups (run setupTriggers once)
 // ============================================================
 function setupTriggers() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'weeklyBackup') ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (['weeklyBackup', 'withingsSyncAll'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
   ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  ScriptApp.newTrigger('withingsSyncAll').timeBased().everyHours(1).create();
   ensureSchema();
-  Logger.log('Weekly backup scheduled (Sundays ~3 AM) and schema checked.');
+  Logger.log('Weekly backup (Sundays ~3 AM) and hourly Withings sync scheduled; schema checked.');
+  Logger.log('Withings callback URL: ' + callbackUrl_());
 }
 function weeklyBackup() {
   var folder = folder_('Maslife Backups');

@@ -228,7 +228,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.22-1720';
+const BUILD='2026.12.22-1730';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
@@ -265,7 +265,7 @@ const setVH=()=>document.documentElement.style.setProperty('--vh',innerHeight+'p
 // ================= data + sync =================
 let D=ls.get(K.cache)||Object.fromEntries(TABS.map(t=>[t,[]]));
 for(const t of TABS)if(!Array.isArray(D[t]))D[t]=[];
-let pending=ls.get(K.pend)||[],syncState='loading',flushing=false,aiReady=true,usdaReady=true;
+let pending=ls.get(K.pend)||[],syncState='loading',flushing=false,aiReady=true,usdaReady=true,WS=ls.get('maslife.withings')||{configured:false,people:{}};
 const persist=()=>{ls.set(K.cache,D);ls.set(K.pend,pending)};
 function put(tab,row){const k=pk(tab);if(!row[k])row[k]=uid(tab[0].toLowerCase());if('Updated'in row||['Recipes','People','MealPlan','Shopping','Ingredients','Pantry','HEBProducts'].includes(tab))row.Updated=nowIso();
  if(!row.Created&&['Weights','Recipes','Batches','Foods','FoodLog','Targets'].includes(tab))row.Created=nowIso();
@@ -296,7 +296,7 @@ async function load(){
  syncState='loading';pill();
  if(pending.length)await flush();
  try{const d=await api({action:'getAll'},45000);
-  if(d.ok&&!pending.length){for(const t of TABS)D[t]=d.data[t]||[];aiReady=d.aiReady;usdaReady=d.usdaReady;syncState='ok';ls.set(K.sync,Date.now());persist()}
+  if(d.ok&&!pending.length){for(const t of TABS)D[t]=d.data[t]||[];aiReady=d.aiReady;usdaReady=d.usdaReady;if(d.withings){WS=d.withings;ls.set('maslife.withings',WS)}syncState='ok';ls.set(K.sync,Date.now());persist()}
   else if(!d.ok)syncState='error'}
  catch(e){if(syncState!=='locked')syncState='offline'}
  pill();render()}
@@ -787,16 +787,17 @@ function rProgress(){
  // estimated burn: average intake minus the energy in the trend change (3500 cal/lb)
  let tdee=null;if(intake&&intake.days>=10&&rate!=null)tdee=intake.avg-rate/7*3500;
  let h=`<div class="card"><div class="row"><div class="grow"><h3 style="margin:0">${esc(firstName(ME))}’s weight</h3><span class="sm mute">${last?`Trend ${r1(last.t)} lb · last weigh-in ${fmtDay(last.d)}`:'No weigh-ins yet'}</span></div></div>
-  <div class="row" style="margin-top:10px"><input type="number" inputmode="decimal" id="wIn" placeholder="Today’s weight (lb)"><button class="btn pri" id="wSave">Save</button></div></div>`;
+  <div class="row" style="margin-top:10px"><input type="number" inputmode="decimal" id="wIn" placeholder="Today’s weight (lb)"><button class="btn pri" id="wSave">Save</button>${WS.people[ME]?`<button class="btn soft" id="wSync" aria-label="Sync Withings">↻ Withings</button>`:''}</div></div>`;
  if(pts.length>1)h+=`<div class="card">${chartSvg(pts.filter(x=>x.d>=addDays(today(),-120)),n(p.GoalWeightLb))}</div>`;
  h+=`<div class="kpis" style="margin-bottom:12px"><div><b>${at(7)==null?'–':(at(7)>0?'+':'')+r1(at(7))}</b><span>lb, 7 days</span></div><div><b>${at(30)==null?'–':(at(30)>0?'+':'')+r1(at(30))}</b><span>lb, 30 days</span></div><div><b>${rate==null?'–':(rate>0?'+':'')+r1(rate)}</b><span>lb / week</span></div>
   <div><b>${intake?r0(intake.avg):'–'}</b><span>avg cal eaten${intake?` (${intake.days} d)`:''}</span></div><div><b>${tdee?r0(tdee):'–'}</b><span>est. daily burn</span></div><div><b>${r0(p.CalTarget)||'–'}</b><span>cal target</span></div></div>`;
  if(tdee){const sug=Math.round((tdee-500)/10)*10;h+=`<div class="card"><h3>Your numbers so far</h3><p class="sm">From ${intake.days} logged days and your weight trend, you burn about <b>${r0(tdee)} cal a day</b>. For about 1 lb a week, that’s a target near <b>${sug} cal</b>${Math.abs(sug-n(p.CalTarget))<60?', right where you are':''}. This gets more accurate the more days you log.</p>${Math.abs(sug-n(p.CalTarget))>=60?`<button class="btn soft" id="useSug" data-v="${sug}">Use ${sug} cal</button>`:''}</div>`}
  else h+=`<p class="sm mute" style="text-align:center">After about two weeks of weigh-ins and logged meals, Maslife estimates what you really burn and suggests a calorie target.</p>`;
  const recent=weights(ME).slice(-8).reverse();
- if(recent.length)h+=`<div class="card"><h3>Recent weigh-ins</h3>${recent.map(w=>`<div class="li"><div class="grow"><b>${r1(w.WeightLb)} lb</b><span class="xs mute">${fmtDay(w.Date)}${w.Time?' · '+fmtTime(w.Time):''} · ${esc(w.Source||'Manual')}</span></div><button class="x" data-dw="${esc(w.WeightID)}" aria-label="Delete">✕</button></div>`).join('')}</div>`;
+ if(recent.length)h+=`<div class="card"><h3>Recent weigh-ins</h3>${recent.map(w=>`<div class="li"><div class="grow"><b>${r1(w.WeightLb)} lb</b><span class="xs mute">${fmtDay(w.Date)}${w.Time?' · '+fmtTime(w.Time):''} · ${esc(w.Source||'Manual')}${n(w.BodyFatPct)?' · '+r1(w.BodyFatPct)+'% fat':''}</span></div><button class="x" data-dw="${esc(w.WeightID)}" aria-label="Delete">✕</button></div>`).join('')}</div>`;
  $('#v-progress').innerHTML=h;
  $('#wSave').onclick=()=>{const v=n($('#wIn').value);if(v<60||v>700){toast('That doesn’t look right');return}const d=new Date();put('Weights',{WeightID:uid('w'),PersonID:ME,Date:today(),Time:pad(d.getHours())+':'+pad(d.getMinutes()),WeightLb:r1(v),Source:'Manual'});commit();toast('Saved')};
+ if($('#wSync'))$('#wSync').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Syncing…';try{const d=await api({action:'withingsSync',person:ME},90000);if(!d.ok)throw new Error(d.error);WS=d.withings;ls.set('maslife.withings',WS);toast(d.added?`${d.added} new weigh-in${d.added>1?'s':''}`:'Already up to date');load()}catch(x){toast(x.message,5000);b.disabled=false;b.textContent='↻ Withings'}};
  $$('[data-dw]').forEach(b=>b.onclick=()=>{if(confirm('Delete this weigh-in?')){del('Weights',b.dataset.dw);commit()}});
  if($('#useSug'))$('#useSug').onclick=e=>{const v=+e.target.dataset.v;put('People',{...p,CalTarget:v});put('Targets',{TargetID:uid('t'),PersonID:ME,EffectiveDate:today(),CalTarget:v,ProteinTarget:p.ProteinTarget,Reason:'Adaptive: est. burn '+r0(tdee)});commit();toast('Target updated')}}
 function chartSvg(pts,goal){
@@ -819,7 +820,10 @@ function settingsSheet(){
   <label class="row" style="color:var(--ink)"><input type="checkbox" id="setLunch" ${setting('DinnerCoversLunch')!=='N'?'checked':''} style="width:20px;height:20px"> Dinner leftovers cover the next day’s lunch</label>
   <label>Theme</label><select id="setTheme"><option value="">Match phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
   <div class="acts"><button class="btn pri" id="setSave">Save</button></div>
-  <h3 style="margin-top:18px">Weight from Apple Health</h3><p class="sm">Your Withings scale already sends weigh-ins to Apple Health. A one-time iPhone Shortcut can pass them to Maslife each morning. <button class="btn sm ghost" id="setSc">Show me how</button></p>
+  <h3 style="margin-top:18px">Withings scale</h3>${!WS.configured?`<p class="sm mute">Not set up yet: add WITHINGS_CLIENT_ID and WITHINGS_SECRET to the backend’s Script Properties.</p>`:
+   people().map(p=>{const w=WS.people[p.PersonID];return `<div class="li"><div class="grow"><b>${esc(p.Name)}</b><span class="xs mute">${w?`Connected · last sync ${w.lastSync?esc(w.lastSync.replace('T',' ').slice(0,16)):'never'}${w.lastError?` · <span style="color:var(--bad)">${esc(w.lastError)}</span>`:''}`:'Not connected'}</span></div>${w?`<button class="btn sm" data-wsync="${esc(p.PersonID)}">Sync now</button><button class="x" data-wdis="${esc(p.PersonID)}" aria-label="Disconnect">✕</button>`:`<button class="btn sm soft" data-wcon="${esc(p.PersonID)}">Connect</button>`}</div>`}).join('')}
+  <p class="xs mute">Each person connects their own Withings account. New weigh-ins sync every hour.</p>
+  <h3 style="margin-top:14px">Or from Apple Health</h3><p class="sm">If someone uses a scale that isn’t Withings, a one-time iPhone Shortcut can send Apple Health weigh-ins instead. <button class="btn sm ghost" id="setSc">Show me how</button></p>
   <h3 style="margin-top:14px">About</h3><p class="sm mute">Build ${BUILD} · backend ${esc(ls.get(K.script)||'?')} · AI ${aiReady?'ready':'not set up'} · USDA ${usdaReady?'ready':'not set up'} · ${pending.length} change${pending.length===1?'':'s'} waiting</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" id="setSync">↻ Sync now</button><button class="btn bad" id="setOut">Forget passcode on this device</button></div>`);
  $('#setTheme').value=ls.get('maslife.theme')||'';
@@ -829,7 +833,12 @@ function settingsSheet(){
   const th=$('#setTheme').value;ls.set('maslife.theme',th);applyTheme();close();commit();toast('Saved')};
  $('#setSync').onclick=()=>{close();load()};
  $('#setOut').onclick=()=>{ls.del(K.pass);close();showLogin()};
- $('#setSc').onclick=shortcutHelp}
+ $('#setSc').onclick=shortcutHelp;
+ $$('#sh [data-wcon]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Opening…';
+  try{const d=await api({action:'withingsAuthUrl',person:b.dataset.wcon});if(!d.ok)throw new Error(d.error);location.href=d.url}catch(e){toast(e.message,5000);b.disabled=false;b.textContent='Connect'}});
+ $$('#sh [data-wsync]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Syncing…';
+  try{const d=await api({action:'withingsSync',person:b.dataset.wsync},90000);if(!d.ok)throw new Error(d.error);WS=d.withings;ls.set('maslife.withings',WS);toast(d.added?`${d.added} new weigh-in${d.added>1?'s':''}`:'Already up to date');close();load()}catch(e){toast(e.message,5000);b.disabled=false;b.textContent='Sync now'}});
+ $$('#sh [data-wdis]').forEach(b=>b.onclick=async()=>{if(!confirm('Disconnect Withings for '+pname(b.dataset.wdis)+'? Weigh-ins already in Maslife stay.'))return;try{const d=await api({action:'withingsDisconnect',person:b.dataset.wdis});WS=d.withings;ls.set('maslife.withings',WS);settingsSheet()}catch(e){toast(e.message)}})}
 function shortcutHelp(){
  sheet(hd('Apple Health → Maslife')+`<p class="sm">Do this once on each person’s iPhone (it uses that phone’s Health data).</p><ol class="steps sm">
   <li>Open <b>Shortcuts</b> → <b>Automation</b> → <b>＋</b> → <b>Time of Day</b>, 9:00 AM daily, <b>Run Immediately</b>.</li>
