@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maslife</title>
-<link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="Maslife"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f3d2a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#031f1e">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#f3f5f2,#0c1310);--card:light-dark(#fff,#16201b);--card2:light-dark(#f7f9f6,#1c2822);
- --ink:light-dark(#14201a,#e9f1ec);--mute:light-dark(#5f6f66,#93a69b);--line:light-dark(#dfe6e1,#26352d);
- --acc:light-dark(#1f8f5c,#3fca86);--acc2:light-dark(#e6f4ec,#173527);--accInk:#fff;
+ --bg:light-dark(#f2f6f5,#071413);--card:light-dark(#fff,#0f1f1e);--card2:light-dark(#f6faf9,#152826);
+ --ink:light-dark(#122120,#e6f3f1);--mute:light-dark(#5c706d,#8fa8a4);--line:light-dark(#dce7e5,#21403c);
+ --acc:light-dark(#0a8a74,#19dcb4);--acc2:light-dark(#dff5ef,#0e322d);--accInk:#fff;
  --cal:light-dark(#e07a1f,#ffa24d);--pro:light-dark(#2f6fd6,#6aa3ff);--carb:light-dark(#b8860b,#e6c15a);--fat:light-dark(#a64ca6,#d488d4);
  --warn:light-dark(#b7791f,#f0b35a);--bad:light-dark(#c0392b,#ff6b5e);--ok:var(--acc);
  --r:16px;--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05)}
@@ -33,7 +33,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row{display:flex;gap:10px;align-items:center}.row.wrapx{flex-wrap:wrap}.grow{flex:1}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#03201d)}
 .btn.soft{background:var(--acc2);border-color:transparent;color:var(--acc)}
 .btn.ghost{background:none;border-color:transparent;color:var(--acc)}
 .btn.bad{color:var(--bad)}
@@ -50,19 +50,18 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
-header{background:#0f3d2a;color:#fff;padding:calc(6px + env(safe-area-inset-top)) 0 8px;position:sticky;top:0;z-index:5}
+header{background:#031f1e;border-bottom:1px solid rgba(0,240,238,.18);color:#fff;padding:calc(6px + env(safe-area-inset-top)) 0 8px;position:sticky;top:0;z-index:5}
 header .top{display:flex;align-items:center;gap:8px}
-.logo{flex:1;display:flex;align-items:center;gap:8px;font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.02em}
-.logo svg{width:26px;height:26px}
-.logo b{color:#7fe3ad;font-weight:700}
-.sync{background:none;border:0;color:#cfe6da;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px}
-.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#cfe6da)}
+.logo{flex:1;display:flex;align-items:center;line-height:0}
+.logo img{height:56px;width:auto;display:block}
+.sync{background:none;border:0;color:#c6e4e1;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#c6e4e1)}
 .gear{background:none;border:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-right:-8px}
-.gear svg{width:22px;height:22px;fill:none;stroke:#cfe6da;stroke-width:1.8}
+.gear svg{width:22px;height:22px;fill:none;stroke:#c6e4e1;stroke-width:1.8}
 .who{display:flex;gap:8px;margin-top:4px}
 .who button{flex:1;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;min-height:38px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .who button i{width:9px;height:9px;border-radius:50%;background:var(--pc)}
-.who button.on{background:#fff;color:#0f3d2a;border-color:#fff}
+.who button.on{background:#e8fbf8;color:#031f1e;border-color:#e8fbf8}
 
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -104,7 +103,7 @@ nav.tabs button.on{color:var(--acc)}
 .search{display:flex;gap:8px;margin-bottom:8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;min-height:34px;font-size:13.5px;font-weight:600}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#03201d)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .rcard{border:1px solid var(--line);background:var(--card);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .rcard .ph{aspect-ratio:4/3;background:var(--acc2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:36px}
@@ -168,10 +167,10 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
 /* login */
-#login{position:fixed;inset:0;background:#0f3d2a;color:#fff;z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#0b3b39,#031f1e 70%);color:#fff;z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
 #login.on{display:flex}
 #login .box{width:100%;max-width:360px;text-align:center}
-#login .logo{justify-content:center;font-size:40px;margin-bottom:6px}#login .logo svg{width:42px;height:42px}
+#login .logo{justify-content:center;margin-bottom:10px}#login .logo img{width:100%;max-width:320px;height:auto}
 #login input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;text-align:center;font-size:18px;margin-top:18px}
 
 /* cook mode */
@@ -186,13 +185,11 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="leaf" viewBox="0 0 32 32"><path d="M6 26C6 13 14 6 27 5c0 13-7 21-20 21z" fill="#3fca86"/><path d="M7 25C12 19 17 14 23 10" stroke="#0f3d2a" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
-</defs></svg>
+
 
 <header><div class="wrap">
  <div class="top">
-  <div class="logo"><svg><use href="#leaf"/></svg><span>Mas<b>life</b></span></div>
+  <div class="logo"><img src="logo.png" alt="Maslife" width="122" height="56"></div>
   <button class="sync" id="sync" aria-label="Sync status">Loading…</button>
   <button class="gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
@@ -220,7 +217,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <div id="toast" role="status"></div>
 <div id="cook"></div>
 <div id="login"><form class="box" id="loginF">
- <div class="logo"><svg><use href="#leaf"/></svg><span>Mas<b>life</b></span></div>
+ <div class="logo"><img src="logo-big.png" alt="Maslife: Track · Eat · Train · Achieve" width="320" height="177"></div>
  <p id="loginMsg" style="opacity:.85">Enter the family passcode once on this device.</p>
  <input id="loginPw" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode">
  <button class="btn pri wide" style="margin-top:12px">Unlock</button>
@@ -231,7 +228,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.22-1710';
+const BUILD='2026.12.22-1720';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
@@ -303,7 +300,7 @@ async function load(){
   else if(!d.ok)syncState='error'}
  catch(e){if(syncState!=='locked')syncState='offline'}
  pill();render()}
-function pill(){const el=$('#sync');const m={ok:['Synced','#7fe3ad'],saving:['Saving…','#fff'],loading:['Loading…','#fff'],offline:[pending.length?pending.length+' waiting':'Offline','#f0b35a'],locked:['Locked','#f0b35a'],error:['Sync error','#ff6b5e']}[syncState]||['',''];el.textContent=m[0];el.style.setProperty('--c',m[1])}
+function pill(){const el=$('#sync');const m={ok:['Synced','#3ff0d2'],saving:['Saving…','#fff'],loading:['Loading…','#fff'],offline:[pending.length?pending.length+' waiting':'Offline','#f0b35a'],locked:['Locked','#f0b35a'],error:['Sync error','#ff6b5e']}[syncState]||['',''];el.textContent=m[0];el.style.setProperty('--c',m[1])}
 addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#ov').classList.contains('on')){const last=ls.get(K.sync)||0;if(Date.now()-last>60000)load();checkVersion()}});
 async function checkVersion(){try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(v.build&&v.build!==BUILD&&!$('#ov').classList.contains('on')&&!$('#cook').classList.contains('on'))location.reload()}catch(e){}}
@@ -319,7 +316,7 @@ const people=()=>D.People.filter(p=>p.Active!=='N');
 const person=id=>D.People.find(p=>p.PersonID===id)||{PersonID:id,Name:id};
 let ME=ls.get(K.me)||'keith';
 const pname=id=>person(id).Name||id;
-const pcolor=id=>person(id).Color||'#3fca86';
+const pcolor=id=>person(id).Color||'#19dcb4';
 const firstName=id=>String(pname(id));
 
 // ================= recipes + nutrition =================
@@ -396,7 +393,7 @@ function render(){
  renderWho();
  ({today:rToday,week:rWeek,recipes:rRecipes,shop:rShop,progress:rProgress})[VIEW]();
  $('#foot').textContent=`Maslife · build ${BUILD} · backend ${ls.get(K.script)||'not checked yet'}`}
-function renderWho(){const ps=people();$('#who').innerHTML=ps.map(p=>`<button data-p="${esc(p.PersonID)}" class="${p.PersonID===ME?'on':''}" style="--pc:${esc(p.Color||'#3fca86')}"><i></i>${esc(p.Name)}</button>`).join('');
+function renderWho(){const ps=people();$('#who').innerHTML=ps.map(p=>`<button data-p="${esc(p.PersonID)}" class="${p.PersonID===ME?'on':''}" style="--pc:${esc(p.Color||'#19dcb4')}"><i></i>${esc(p.Name)}</button>`).join('');
  $$('#who button').forEach(b=>b.addEventListener('click',()=>{ME=b.dataset.p;ls.set(K.me,ME);render()}))}
 
 // ---------- TODAY ----------
