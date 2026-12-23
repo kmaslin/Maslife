@@ -9,7 +9,7 @@
   inbox.py revise RECIPE recipe.json   correct one of our own drafts before it is approved (one recipe object)
 
 Calendar (see PLAN.md):
-  inbox.py plan FROM TO             what's planned on those dates, plus people, targets and recipes with nutrition
+  inbox.py plan FROM TO             what's planned on those dates, plus people, targets, snacks and recipes with nutrition
   inbox.py check plan.json          test a plan without saving: conflicts, and real nutrition for new recipes
   inbox.py send plan.json           put it on the calendar; saves nothing if it returns conflicts
 """

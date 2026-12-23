@@ -30,4 +30,4 @@ Use the real food as `item` first ("rice paper"). Only use a stand-in if `done` 
 - `section`: Produce, Meat & Seafood, Dairy & Eggs, Bakery, Pantry, Canned Goods, Spices, Oils & Vinegar, Frozen, Beverages, Other.
 - `yield_cups` for soups, chili, casseroles, pasta and bowls; otherwise null with `servings`.
 - Tags: quick (30 min or less), high protein, one pot, slow cooker, instant pot, sheet pan, soup, chili, casserole, salad,
-  breakfast, lunch (lunch only: keeps it out of dinner plans), freezer friendly, kid friendly, grill, meal prep.
+  breakfast, lunch (lunch only: keeps it out of dinner plans), snack (planned only as a snack), freezer friendly, kid friendly, grill, meal prep.

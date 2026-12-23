@@ -273,7 +273,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-2150';
+const BUILD='2026.12.23-2230';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -282,7 +282,7 @@ const pk=t=>PK[t]||({People:'PersonID',Weights:'WeightID',Recipes:'RecipeID',Ing
 const SECTIONS=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Canned Goods','Spices','Oils & Vinegar','Frozen','Beverages','Other'];
 const MEALS=['breakfast','lunch','dinner','snack'];
 const MEALNAME={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snack:'Snacks'};
-const TAGS=['quick','high protein','one pot','slow cooker','instant pot','sheet pan','soup','chili','casserole','salad','breakfast','lunch','freezer friendly','kid friendly','grill','meal prep'];
+const TAGS=['quick','high protein','one pot','slow cooker','instant pot','sheet pan','soup','chili','casserole','salad','breakfast','lunch','snack','freezer friendly','kid friendly','grill','meal prep'];
 
 // ================= tiny helpers =================
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -385,7 +385,9 @@ const pcolor=id=>person(id).Color||'#19dcb4';
 const firstName=id=>String(pname(id));
 
 // ================= recipes + nutrition =================
-const recipe=id=>D.Recipes.find(r=>r.RecipeID===id);
+const recipe=id=>String(id||'').startsWith('food:')?foodRecipe(id):D.Recipes.find(r=>r.RecipeID===id);
+// a saved food ("usual") planned as a snack: it acts like a one-serving recipe with no ingredients or steps
+function foodRecipe(id){const f=D.Foods.find(f=>f.FoodID===id.slice(5));return f&&{RecipeID:id,Name:f.Name,Status:'active',Tags:'snack',Servings:1,TotalCal:f.Cal,TotalProtein:f.Protein,TotalCarbs:f.Carbs,TotalFat:f.Fat,Instructions:'[]',food:f}}
 const ingsOf=id=>D.Ingredients.filter(g=>g.RecipeID===id).sort((a,b)=>n(a.Line)-n(b.Line));
 const unitOf=r=>n(r?.YieldCups)>0?'cup':'serving';
 // per-unit nutrition: newest open batch if there is one (leftovers keep about 5 days), else the recipe
@@ -410,7 +412,7 @@ const logsFor=(pid,date)=>D.FoodLog.filter(l=>l.PersonID===pid&&l.Date===date);
 const planLogId=(date,meal,pid)=>`p-${date}-${meal}-${pid}`;
 function plannedMeals(pid,date){
  if(skipped(date)||!eatersOn(date).includes(pid))return[];
- return mealsOn(date).filter(m=>(m.leftover?planOn(addDays(date,-1)):m.row)?.Status!=='proposed')
+ return mealsOn(date).filter(m=>m.meal!=='snack'||portionIn(date,'snack',pid)>0).filter(m=>(m.leftover?planOn(addDays(date,-1)):m.row)?.Status!=='proposed')
   .map(m=>({...m,log:logsFor(pid,date).find(l=>l.Meal===m.meal&&(l.RefID===m.rid||date<today()&&l.LogID===planLogId(date,m.meal,pid)))}))}
 function recipeLogRow(pid,rid,meal,amount,date,method,id){
  const r=recipe(rid),u=perUnit(r);
@@ -452,7 +454,7 @@ function settlePlan(){
 // a planned meal whose day has passed was cooked, unless everyone skipped it; Status 'cooked' keeps it from counting twice
 function markCooked(d){
  let k=0;if(skipped(d))return k;
- for(const p of D.MealPlan.filter(p=>p.Date===d&&p.Status==='planned')){const r=recipe(p.RecipeID);if(!r)continue;
+ for(const p of D.MealPlan.filter(p=>p.Date===d&&p.Status==='planned')){const r=recipe(p.RecipeID);if(!r||r.food)continue;
   if(!eatersOn(d).some(pid=>plannedMeals(pid,d).some(m=>m.row===p&&m.log?.Kind!=='skip')))continue;
   put('MealPlan',{...p,Status:'cooked'});k++;
   const last=String(r.LastCooked||'');if(last>=addDays(d,-2)&&last<=d)continue; // cooked a day or two ahead and already recorded
@@ -464,8 +466,8 @@ function logFood(pid,f,servings,meal,date=VDATE,method='tap'){
 const mealNow=()=>{const h=new Date().getHours();return h<10?'breakfast':h<14?'lunch':h<16?'snack':h<21?'dinner':'snack'};
 
 // ================= plan model =================
-// One MealPlan row per date + meal (breakfast, lunch, dinner). Lunch defaults to last night's leftovers.
-const PLANMEALS=['breakfast','lunch','dinner'];
+// One MealPlan row per date + meal (breakfast, lunch, dinner, snack). A snack's portions say who it's for. Lunch defaults to last night's leftovers.
+const PLANMEALS=['breakfast','lunch','dinner','snack'];
 const SHARE={breakfast:.25,lunch:.30,dinner:.35};
 const planRow=(date,meal)=>D.MealPlan.find(p=>p.Date===date&&p.Meal===meal&&p.Status!=='removed');
 const planOn=date=>planRow(date,'dinner');
@@ -489,12 +491,20 @@ function portionFor(pid,r,meal='dinner'){
  x=Math.round(x*4)/4;return Math.max(.5,Math.min(x,u.unit==='cup'?4:3))}
 function portionIn(date,meal,pid){
  const l=meal==='lunch'?lunchOn(date):null,row=meal==='lunch'?l?.row:planRow(date,meal),rid=meal==='lunch'?l?.rid:row?.RecipeID;
- const r=recipe(rid);if(!r)return 0;const o=portionsOf(row);return o[pid]!=null?n(o[pid]):portionFor(pid,r,meal)}
+ const r=recipe(rid);if(!r)return 0;const o=portionsOf(row);return o[pid]!=null?n(o[pid]):meal==='snack'?(Object.keys(o).length?0:1):portionFor(pid,r,meal)}
+// a snack goes to the adults who still have room for it that day; kids and anyone else are one tap away
+function snackPortions(date,rid){
+ const u=perUnit(recipe(rid)),o={};let best=null;
+ for(const pid of eatersOn(date)){const p=person(pid);o[pid]=0;if(isKid(p)||!n(p.CalTarget))continue;
+  const room=snackRoom(pid,date).cal;o[pid]=room>=u.cal*.75?1:room>=u.cal*.4?.5:0;if(!best||room>best.room)best={pid,room}}
+ if(best&&!Object.values(o).some(Boolean))o[best.pid]=1;return o}
+const snackRoom=(pid,date)=>{const p=person(pid),t=plannedFor(pid,date,'snack')||{cal:0,pro:0};return{cal:n(p.CalTarget)-t.cal,pro:n(p.ProteinTarget)-t.pro}};
 function mealsOn(date){
  if(skipped(date))return[];const out=[];
  const b=planRow(date,'breakfast');if(b&&recipe(b.RecipeID))out.push({meal:'breakfast',rid:b.RecipeID,row:b});
  const l=lunchOn(date);if(l)out.push({meal:'lunch',...l});
  const d=planOn(date);if(d&&recipe(d.RecipeID))out.push({meal:'dinner',rid:d.RecipeID,row:d});
+ const k=planRow(date,'snack');if(k&&recipe(k.RecipeID))out.push({meal:'snack',rid:k.RecipeID,row:k});
  return out}
 function plannedFor(pid,date,except){
  if(skipped(date)||!eatersOn(date).includes(pid))return null;const t={cal:0,pro:0,carb:0,fat:0};
@@ -509,13 +519,15 @@ function batchNeed(date){
  return{tonight:r1(tonight),lunch:r1(lunch),base,unit:unitOf(r),scale:n(d.Scale)||auto,auto}}
 function setMeal(date,meal,rid,extra={}){
  const old=planRow(date,meal),r=recipe(rid);
- put('MealPlan',{PlanID:old?.PlanID||uid('m'),WeekStart:weekStart(date),Date:date,Meal:meal,RecipeID:rid,IsLeftover:'',BatchRef:extra.rejected??old?.BatchRef??'',PortionsJSON:'',StartBy:meal==='dinner'?startByFor(r):'',PrepAhead:extra.prep||'',Status:extra.status||'planned',Notes:extra.why||'',Scale:''})}
+ put('MealPlan',{PlanID:old?.PlanID||uid('m'),WeekStart:weekStart(date),Date:date,Meal:meal,RecipeID:rid,IsLeftover:'',BatchRef:extra.rejected??old?.BatchRef??'',PortionsJSON:meal==='snack'?JSON.stringify(snackPortions(date,rid)):'',StartBy:meal==='dinner'?startByFor(r):'',PrepAhead:extra.prep||'',Status:extra.status||'planned',Notes:extra.why||'',Scale:''})}
 const setDinner=(d,rid,x)=>setMeal(d,'dinner',rid,x);
 function startByFor(r){const dt=setting('DinnerTime')||'18:00';const [h,m]=dt.split(':').map(Number);const tot=n(r?.TotalMin)||45;const mins=h*60+m-tot;return pad(Math.floor(mins/60))+':'+pad(mins%60)}
 const fmtTime=s=>{if(!s)return'';const [h,m]=s.split(':').map(Number);return ((h+11)%12+1)+':'+pad(m)+(h<12?' am':' pm')};
 const isDrink=r=>/\bdrink\b/i.test(r?.Tags||''); // goes with a meal, so never suggested as one
 const isBreakfast=r=>/breakfast/i.test(r?.Tags||'');
 const isLunch=r=>/\blunch\b/i.test(r?.Tags||''); // lunch-only recipes: never auto-suggested as dinner
+const isSnack=r=>/\bsnack\b/i.test(r?.Tags||'');
+const isDinner=r=>!isBreakfast(r)&&!isLunch(r)&&!isSnack(r)&&!isDrink(r); // can be suggested for a night
 const avgRating=r=>{const v=[n(r.RatingKeith),n(r.RatingLA)].filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
 // what one serving is mostly made of, so two nights in a row aren't the same
 const mainProtein=r=>{const f=x=>(/\b(chicken|turkey|beef|steak|pork|salmon|cod|tilapia|fish|shrimp|tuna|beans?|lentils?)/i.exec(x)||[])[1]?.toLowerCase(),m=f(r?.Name||'')||f(ingsOf(r?.RecipeID).filter(g=>g.Section==='Meat & Seafood').map(g=>g.Label||g.Item).join(' '))||'';return /beef|steak/.test(m)?'beef':/salmon|cod|tilapia|fish|shrimp|tuna/.test(m)?'fish':m};
@@ -523,7 +535,7 @@ const mainProtein=r=>{const f=x=>(/\b(chicken|turkey|beef|steak|pork|salmon|cod|
 // leftover lunch; then liked, not cooked lately, not the same protein as the night before or after
 function pickFor(date,used,opts={}){
  const rej=new Set(String(planOn(date)?.BatchRef||'').split(',').filter(Boolean)),nx=addDays(date,1);
- const pool=D.Recipes.filter(r=>r.Status==='active'&&!isBreakfast(r)&&!isLunch(r)&&!used.has(r.RecipeID)&&!rej.has(r.RecipeID)&&(!opts.maxMin||!n(r.TotalMin)||n(r.TotalMin)<=opts.maxMin));
+ const pool=D.Recipes.filter(r=>r.Status==='active'&&isDinner(r)&&!used.has(r.RecipeID)&&!rej.has(r.RecipeID)&&(!opts.maxMin||!n(r.TotalMin)||n(r.TotalMin)<=opts.maxMin));
  const base=(d,meal)=>eatersOn(d).map(person).filter(p=>!isKid(p)&&n(p.CalTarget)&&n(p.ProteinTarget)).map(p=>({p,...plannedFor(p.PersonID,d,meal)}));
  const tonight=base(date,'dinner'),lunch=setting('DinnerCoversLunch')!=='N'&&!skipped(nx)&&!planRow(nx,'lunch')?base(nx,'lunch'):[];
  const near=[mainProtein(recipe(planOn(addDays(date,-1))?.RecipeID)),mainProtein(recipe(planOn(nx)?.RecipeID))];
@@ -560,9 +572,10 @@ function rPlan(){
   h+=`<div class="dayrow ${d===today()?'today':''} ${sk?'away':''} ${d<today()?'past':''}" data-day="${d}" role="button" tabindex="0"><div class="dl"><span>${DOW[pdate(d).getDay()]}</span><b>${pdate(d).getDate()}</b></div><div class="grow">`;
   if(sk)h+=`<div class="ml"><span>✈️</span><span class="mute">${esc(dayRow(d)?.Note||'Away / eating out')}</span></div>`;
   else{
-   for(const m of ms.filter(m=>m.meal!=='dinner')){const r=recipe(m.rid);h+=`<div class="ml sm"><span>${m.meal==='breakfast'?'🍳':'🥪'}</span><span class="mute">${esc(r.Name)}${m.leftover?' (leftovers)':''}</span></div>`}
+   for(const m of ms.filter(m=>m.meal!=='dinner'&&m.meal!=='snack')){const r=recipe(m.rid);h+=`<div class="ml sm"><span>${m.meal==='breakfast'?'🍳':'🥪'}</span><span class="mute">${esc(r.Name)}${m.leftover?' (leftovers)':''}</span></div>`}
    if(dr)h+=`<div class="ml"><span>${emojiFor(dr)}</span><span class="grow"><b>${esc(dr.Name)}</b><span class="xs mute"> · ${n(dr.TotalMin)?r0(dr.TotalMin)+' min':''}${din.StartBy?' · start '+fmtTime(din.StartBy):''}</span></span>${prop?`<span class="pact"><button class="yes" data-acc="${d}" aria-label="Keep it">✓</button><button class="no" data-rej="${d}" aria-label="Suggest another">✕</button></span>`:''}</div>${din.PrepAhead?`<div class="xs mute" style="margin-left:26px">⏰ ${esc(din.PrepAhead)}</div>`:''}`;
-   else h+=`<div class="ml"><span>＋</span><span class="mute">Pick dinner</span></div>`}
+   else h+=`<div class="ml"><span>＋</span><span class="mute">Pick dinner</span></div>`;
+   const sn=ms.find(m=>m.meal==='snack');if(sn){const w=eat.filter(pid=>portionIn(d,'snack',pid)>0);h+=`<div class="ml sm" style="margin-top:2px"><span>🍎</span><span class="mute">${esc(recipe(sn.rid).Name)}${w.length&&w.length<eat.length?` (${w.map(x=>esc(pname(x))).join(', ')})`:''}</span></div>`}}
   h+=`</div><div class="eat">${sk?'':people().filter(p=>eat.includes(p.PersonID)).map(p=>`<i style="background:${esc(p.Color||'#19dcb4')}" title="${esc(p.Name)}">${esc(p.Name[0])}</i>`).join('')}</div></div>`}
  h+=`</div>`;
  const sumDin=days.filter(d=>planOn(d)&&!skipped(d)).length;
@@ -576,7 +589,7 @@ function rPlan(){
  if($('#pPast'))$('#pPast').onclick=()=>{PASTOPEN=!PASTOPEN;rPlan()};
  if($('#pAcc'))$('#pAcc').onclick=()=>{proposed.forEach(acceptDay);commit();toast('Week locked in')};
  if($('#pShop'))$('#pShop').onclick=()=>{SHOPWEEK=ws;go('shop')};
- $('#scInfo').onclick=()=>sheet(hd('Week targets')+`<p class="sm">For each person, Maslife adds up the planned breakfasts, leftover lunches and dinners for the days they’re eating, using their portion of each meal.</p><p class="sm"><b>Protein</b> is the one to fill: aim for 90–100%.<br><b>Calories</b> should land under 100%, because the rest of each day’s budget is for snacks and anything unplanned. “cal/day left” is that snack budget.</p>`)}
+ $('#scInfo').onclick=()=>sheet(hd('Week targets')+`<p class="sm">For each person, Maslife adds up the planned breakfasts, lunches, dinners and snacks for the days they’re eating, using their portion of each meal.</p><p class="sm"><b>Protein</b> is the one to fill: aim for 90–100%.<br><b>Calories</b> should land under 100%, because the rest of each day’s budget is for anything unplanned. “cal/day left” is room for a snack: tap a day to add one.</p>`)}
 const fmtShort=s=>pdate(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 function acceptDay(d){for(const m of ['breakfast','dinner']){const p=planRow(d,m);if(p&&p.Status==='proposed')put('MealPlan',{...p,Status:'planned'})}}
 function rejectDay(d){
@@ -590,7 +603,7 @@ function dayView(d){
  const sk=skipped(d),eat=eatersOn(d),ms=mealsOn(d);
  const mealCard=(meal,label,icon)=>{const m=ms.find(x=>x.meal===meal);
   if(!m){if(meal==='lunch')return `<button class="mcard empty" data-add="lunch">${icon} <span>${label}: no leftovers planned · pick one</span></button>`;return `<button class="mcard empty" data-add="${meal}">＋ <span>Add ${label.toLowerCase()}</span></button>`}
-  const r=recipe(m.rid),u=perUnit(r),ppl=(meal==='lunch'?eatersOn(d):eat);
+  const r=recipe(m.rid),u=perUnit(r),ppl=meal==='snack'?eat.filter(pid=>portionIn(d,meal,pid)>0):eat;
   return `<div class="mcard"><button class="mmain" data-open="${meal}"><span class="xs mute b">${icon} ${label.toUpperCase()}${m.leftover?' · LEFTOVERS':''}${m.row?.Status==='proposed'?' · SUGGESTED':''}</span><b>${esc(r.Name)}</b><span class="xs mute">${ppl.map(pid=>{const a=portionIn(d,meal,pid),z=sizeT(r,a,1);return `${esc(pname(pid))} ${frac(a)}${z?` (${z})`:''}`}).join(' · ')} ${plural(2,u.unit)}</span></button>
    <div class="mbtns">${meal==='dinner'?`<button class="btn sm ghost" data-move="dinner">Move</button>`:''}<button class="btn sm ghost" data-swap="${meal}">Swap</button>${m.row?`<button class="btn sm ghost bad" data-del="${meal}">Remove</button>`:''}</div></div>`};
  const dys=eat.flatMap(pid=>dailyItems(pid,d).map(x=>({...x,pid})));
@@ -599,20 +612,44 @@ function dayView(d){
  sheet(hd(fmtDay(d))+`
   <div class="row wrapx" style="gap:6px;margin-bottom:6px">${people().map(p=>`<button class="chip ${eat.includes(p.PersonID)?'on':''}" data-eat="${esc(p.PersonID)}">${esc(p.Name)}</button>`).join('')}<button class="chip ${sk?'on':''}" id="dSkip">✈️ Away</button></div>
   ${sk?`<input type="text" id="dNote" value="${esc(dayRow(d)?.Note||'')}" placeholder="e.g. Trip to Austin, eating out"><p class="sm mute">No meals planned or shopped for this day.</p>`:
-  mealCard('breakfast','Breakfast','🍳')+dayExtras+mealCard('lunch','Lunch','🥪')+mealCard('dinner','Dinner','🍽️')+(tot?`<div class="xs mute b" style="margin-top:12px">PLANNED FOR THE DAY</div>${tot}`:'')}`,()=>render());
+  mealCard('breakfast','Breakfast','🍳')+dayExtras+mealCard('lunch','Lunch','🥪')+mealCard('dinner','Dinner','🍽️')+mealCard('snack','Snack','🍎')+(tot?`<div class="xs mute b" style="margin-top:12px">PLANNED FOR THE DAY</div>${tot}`:'')}`,()=>render());
  $$('#sh [data-eat]').forEach(b=>b.onclick=()=>{const cur=new Set(eatersOn(d));cur.has(b.dataset.eat)?cur.delete(b.dataset.eat):cur.add(b.dataset.eat);setDay(d,{Eaters:[...cur].join(',')});persist();flush();dayView(d)});
  $$('#sh [data-dx]').forEach(b=>b.onclick=()=>{const x=dys.find(x=>x.id===b.dataset.dx);dailySheet(x.pid,x,d,()=>dayView(d))});
  $('#dSkip').onclick=()=>{setDay(d,{Skip:sk?'':'Y'});persist();flush();dayView(d)};
  if($('#dNote'))$('#dNote').onchange=e=>{setDay(d,{Note:e.target.value});persist();flush()};
- $$('#sh [data-open]').forEach(b=>b.onclick=()=>{const m=ms.find(x=>x.meal===b.dataset.open);recipeView(m.rid,{date:d,meal:m.meal})});
+ $$('#sh [data-open]').forEach(b=>b.onclick=()=>{const m=ms.find(x=>x.meal===b.dataset.open);if(m.meal==='snack')snackSheet(d);else recipeView(m.rid,{date:d,meal:m.meal})});
  $$('#sh [data-add],#sh [data-swap]').forEach(b=>b.onclick=()=>pickMeal(d,b.dataset.add||b.dataset.swap));
  $$('#sh [data-del]').forEach(b=>b.onclick=()=>{const p=planRow(d,b.dataset.del);if(p)del('MealPlan',p.PlanID);persist();flush();dayView(d)});
  $$('#sh [data-move]').forEach(b=>b.onclick=()=>moveSheet(d))}
+// who has the snack and how much; 0 means it's not for them
+function snackSheet(d){
+ const row=planRow(d,'snack'),r=recipe(row.RecipeID),u=perUnit(r),eat=eatersOn(d);
+ const logOf=pid=>logsFor(pid,d).find(l=>l.Meal==='snack'&&l.RefID===r.RecipeID),now=pid=>{const l=logOf(pid);return l?(l.Kind==='skip'?0:n(l.Amount)):portionIn(d,'snack',pid)};
+ sheet(hd(esc(r.Name))+`<p class="sm mute" style="margin:0 0 6px">Snack · ${fmtDay(d)} · ${r0(u.cal)} cal, ${r1(u.pro)} g protein per ${r.food?.ServingDesc?esc(r.food.ServingDesc):u.unit}</p>
+  ${eat.map(pid=>`<div class="li"><div class="grow"><b>${esc(pname(pid))}</b><span class="xs mute" data-sn="${esc(pid)}"></span></div>${stepper('sn-'+pid,now(pid),.5)}</div>`).join('')}
+  <div class="acts">${r.food?'':`<button class="btn" id="snR">See recipe</button>`}<button class="btn pri" id="snOk">Save</button></div>`,()=>dayView(d));wireSteppers();
+ for(const pid of eat){const i=$('#sn-'+pid),upd=()=>{const a=n(i.value);$(`[data-sn="${pid}"]`).textContent=a?`${r0(u.cal*a)} cal · ${r0(u.pro*a)} g protein`:'Not having it'};i.addEventListener('input',upd);upd()}
+ if($('#snR'))$('#snR').onclick=()=>recipeView(r.RecipeID,{date:d,meal:'snack'});
+ $('#snOk').onclick=()=>{const o={},was=Object.fromEntries(eat.map(p=>[p,now(p)]));for(const pid of eat)o[pid]=n($('#sn-'+pid).value);
+  if(d>=today())put('MealPlan',{...row,PortionsJSON:JSON.stringify(o)});
+  for(const pid of eat){if(o[pid]===was[pid])continue;const l=logOf(pid);if(l)unlog(l);if(d<today()){if(o[pid])put('FoodLog',recipeLogRow(pid,r.RecipeID,'snack',o[pid],d,'tap',planLogId(d,'snack',pid)));else skipMeal(pid,d,'snack',r.RecipeID)}}
+  persist();flush();dayView(d)}}
+// anything not in the book: type it, numbers fill in when the recipe book already knows the food
+function newSnack(d){
+ sheet(hd('New snack')+`<label>What is it?</label><input id="nsN" type="text" placeholder="e.g. 1 cup Greek yogurt with ½ cup berries"><p class="xs mute" id="nsH" style="margin:4px 0 0">Copy the numbers from the package. Foods from your recipes fill in on their own.</p>
+  <div class="grid2"><div><label>Calories</label><input id="nsCal" type="number" inputmode="decimal"></div><div><label>Protein (g)</label><input id="nsProtein" type="number" inputmode="decimal"></div><div><label>Carbs (g)</label><input id="nsCarbs" type="number" inputmode="decimal"></div><div><label>Fat (g)</label><input id="nsFat" type="number" inputmode="decimal"></div></div>
+  <div class="acts"><button class="btn pri" id="nsOk">Add to ${fmtDay(d)}</button></div>`,()=>pickMeal(d,'snack'));
+ $('#nsN').onchange=()=>{const x=readFoods($('#nsN').value)?.map(asItem);if(!x||$('#nsCal').value)return;for(const f of NUTS)$('#ns'+f).value=r1(x.reduce((t,i)=>t+n(i[f]),0));$('#nsH').textContent='Numbers from your recipe book. Change them if yours is different.'};
+ $('#nsOk').onclick=()=>{const name=$('#nsN').value.trim(),cal=n($('#nsCal').value);if(!name||!cal){toast('Add a name and calories');return}
+  const id=uid('f');put('Foods',{FoodID:id,Name:name[0].toUpperCase()+name.slice(1),ServingDesc:'serving',ServingGrams:'',Cal:cal,Protein:n($('#nsProtein').value),Carbs:n($('#nsCarbs').value),Fat:n($('#nsFat').value),Fiber:0,Favorite:'Y',UsualFor:'snack',TimesUsed:0});
+  setMeal(d,'snack','food:'+id);persist();flush();dayView(d)}}
 function pickMeal(d,meal){
- const bf=meal==='breakfast',rs=D.Recipes.filter(r=>r.Status==='active'&&(bf?isBreakfast(r):meal==='dinner'?!isBreakfast(r):true)).sort((a,b)=>String(a.LastCooked||'').localeCompare(b.LastCooked||''));
- sheet(hd(`${MEALNAME[meal]} · ${fmtDay(d)}`)+`<input type="search" id="pdQ" placeholder="Search recipes"><div id="pdL"></div>${bf&&!rs.length?'<p class="sm mute">Tag a recipe “breakfast” to plan it here.</p>':''}`,()=>dayView(d));
+ const bf=meal==='breakfast',sn=meal==='snack',rs=D.Recipes.filter(r=>r.Status==='active'&&(sn?isSnack(r)||isBreakfast(r)&&!isDrink(r):bf?isBreakfast(r):meal==='dinner'?!isBreakfast(r)&&!isSnack(r):true)).sort((a,b)=>String(a.LastCooked||'').localeCompare(b.LastCooked||''));
+ if(sn){const day=new Set(dailyList().map(x=>x.food));rs.sort((a,b)=>isSnack(b)-isSnack(a));rs.unshift(...D.Foods.filter(f=>n(f.Cal)&&!day.has(f.FoodID)).sort((a,b)=>(b.UsualFor==='snack')-(a.UsualFor==='snack')||n(b.TimesUsed)-n(a.TimesUsed)).map(f=>recipe('food:'+f.FoodID)))}
+ sheet(hd(`${MEALNAME[meal]} · ${fmtDay(d)}`)+`${sn?`<p class="sm mute" style="margin:0 0 8px">Room left: ${eatersOn(d).filter(p=>!isKid(person(p))).map(p=>{const x=snackRoom(p,d);return `<b>${esc(pname(p))}</b> ${x.cal>0?`${r0(x.cal)} cal${x.pro>0?`, ${r0(x.pro)} g protein`:''}`:'none'}`}).join(' · ')}</p><button class="btn soft wide" id="pdNew" style="margin-bottom:8px">＋ Something else</button>`:''}<input type="search" id="pdQ" placeholder="${sn?'Search snacks and recipes':'Search recipes'}"><div id="pdL"></div>${bf&&!rs.length?'<p class="sm mute">Tag a recipe “breakfast” to plan it here.</p>':''}`,()=>dayView(d));
  const draw=()=>{const q=$('#pdQ').value.toLowerCase();$('#pdL').innerHTML=rs.filter(r=>!q||(r.Name+' '+r.Tags).toLowerCase().includes(q)).map(r=>{const u=perUnit(r);return `<button class="opt" data-r="${esc(r.RecipeID)}">${emojiFor(r)}<span class="grow"><b>${esc(r.Name)}</b><br><span class="xs mute">${n(r.TotalMin)?r0(r.TotalMin)+' min · ':''}${r0(u.cal)} cal · ${r1(u.pro)} g P / ${u.unit}${r.LastCooked?' · last '+fmtDay(r.LastCooked):''}</span></span></button>`}).join('')||'<p class="empty">No recipes match.</p>';
   $$('#pdL [data-r]').forEach(b=>b.onclick=()=>{setMeal(d,meal,b.dataset.r);persist();flush();dayView(d)})};
+ if($('#pdNew'))$('#pdNew').onclick=()=>newSnack(d);
  $('#pdQ').addEventListener('input',draw);draw()}
 function moveSheet(d){
  const p=planOn(d),r=recipe(p.RecipeID),cands=[...Array(29)].map((_,i)=>addDays(today(),i)).filter(x=>x!==d);
@@ -622,7 +659,7 @@ function moveSheet(d){
   if(skipped(x))setDay(x,{Skip:''});onClose=null;close();commit();toast(`Moved to ${fmtDay(x)}`)})}
 function planSheet(ws){
  const days=weekDays(ws).filter(d=>d>=today());
- const rs=D.Recipes.filter(r=>r.Status==='active'&&!isBreakfast(r)&&!isLunch(r)),bfs=D.Recipes.filter(r=>r.Status==='active'&&isBreakfast(r)&&!isDrink(r));
+ const rs=D.Recipes.filter(r=>r.Status==='active'&&isDinner(r)),bfs=D.Recipes.filter(r=>r.Status==='active'&&isBreakfast(r)&&!isDrink(r));
  if(rs.length<3){toast('Add a few more recipes first, then I can plan the week.');return}
  if(!days.length){toast('That week is in the past.');return}
  sheet(hd('Plan the week')+`<p class="sm mute">Maslife picks dinners from your recipe book that fit what each adult has left that day, protein first. Lunches are leftovers. You can keep ✓ or swap ✕ each one.</p>
@@ -908,7 +945,7 @@ const ozT=g=>{const o=g/28.35;return(o<3?Math.max(.5,Math.round(o*2)/2):Math.rou
 const cupT=c=>{const q=Math.round(c*4)/4;return c<.2?Math.max(1,Math.round(c*16))+' tbsp':frac(q)+(q>1?' cups':' cup')};
 const pieceT=p=>`${frac(Math.round(p.k*4)/4)} ${p.k>1.12?(p.w==='potato'?'potatoes':p.w.endsWith('y')?p.w.slice(0,-1)+'ies':p.w+'s'):p.w}`;
 // "3 tacos, 14 oz" / "14 oz, 2 cups"; short = the one most useful measure
-function sizeT(r,a,short){const z=sizeOf(r,a);if(!z||z.g<5)return'';if(short)return z.pieces?pieceT(z.pieces):ozT(z.g);
+function sizeT(r,a,short){if(r?.food){const z=r.food.ServingDesc;return !z||/^(1 )?serving$/i.test(z)?'':(a===1?'':frac(a)+' × ')+z}const z=sizeOf(r,a);if(!z||z.g<5)return'';if(short)return z.pieces?pieceT(z.pieces):ozT(z.g);
  return[z.pieces&&pieceT(z.pieces),ozT(z.g),z.cups&&cupT(z.cups)].filter(Boolean).join(', ')}
 const partsT=(r,a)=>{const z=sizeOf(r,a);return z&&z.parts.length>1?z.parts.map(p=>`${esc(p.n)} ${ozT(p.g)}${p.meat?'':` (${cupT(p.c)})`}`).join(' · '):''};
 const sizeBlock=(r,a)=>{const t=sizeT(r,a),q=partsT(r,a);return t?`<br>About <b>${t}</b>${q?`<br><span class="xs mute">${q}</span>`:''}`:''};
@@ -1128,7 +1165,7 @@ function recipeEditor(r,ings,unmatched){
 function recipeView(rid,ctx){
  const r=recipe(rid);if(!r)return;const u=perUnit(r),ig=ingsOf(rid),st=steps(r),b=openBatch(rid);
  const bn=ctx&&ctx.meal==='dinner'?batchNeed(ctx.date):null;let scale=bn?bn.scale:1;
- const who=ctx?(ctx.meal==='lunch'?eatersOn(ctx.date):eatersOn(ctx.date)):[];
+ const who=ctx?eatersOn(ctx.date).filter(pid=>ctx.meal!=='snack'||portionIn(ctx.date,'snack',pid)>0):[];
  const rate=pid=>{const k=pid==='keith'?'RatingKeith':pid==='la'?'RatingLA':null;if(!k)return '';return `<div class="row" style="justify-content:space-between"><span class="sm">${esc(pname(pid))}</span><span class="row" style="gap:2px">${[1,2,3,4,5].map(i=>`<button class="x" style="font-size:21px;color:${i<=n(r[k])?'#f2b01e':'var(--line)'}" data-rate="${k}" data-v="${i}" aria-label="${i} stars">★</button>`).join('')}</span></div>`};
  const draw=()=>hd(esc(r.Name))+`<div class="hero ${r.PhotoFileID?'':'noimg'}" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div>
   ${ctx?`<div class="card ctx"><div class="xs mute b">${MEALNAME[ctx.meal].toUpperCase()} · ${fmtDay(ctx.date).toUpperCase()}</div>
@@ -1156,7 +1193,7 @@ function recipeView(rid,ctx){
  sheet(draw(),ctx?()=>dayView(ctx.date):null);wire()}
 // put a recipe on the calendar: which meal (guessed from the recipe), then which day
 function planRecipe(rid,meal){
- const r=recipe(rid);meal=meal||(isBreakfast(r)?'breakfast':isLunch(r)?'lunch':'dinner');
+ const r=recipe(rid);meal=meal||(isSnack(r)?'snack':isBreakfast(r)?'breakfast':isLunch(r)?'lunch':'dinner');
  sheet(hd('Plan '+esc(r.Name))+`<div class="seg">${PLANMEALS.map(m=>`<button data-pm="${m}" class="${m===meal?'on':''}">${MEALNAME[m]}</button>`).join('')}</div>`+[...Array(28)].map((_,i)=>addDays(today(),i)).map(d=>{const p=planRow(d,meal),x=p&&recipe(p.RecipeID);return `<button class="opt" data-pd="${d}"><span class="grow"><b>${fmtDay(d)}</b>${skipped(d)?' <span class="xs mute">· away</span>':''}${x?`<br><span class="xs mute">replaces ${esc(x.Name)}</span>`:''}</span></button>`}).join(''));
  $$('#sh [data-pm]').forEach(b=>b.onclick=()=>planRecipe(rid,b.dataset.pm));
  $$('#sh [data-pd]').forEach(x=>x.onclick=()=>{const d=x.dataset.pd;setMeal(d,meal,rid);if(skipped(d))setDay(d,{Skip:''});close();commit();toast(`${MEALNAME[meal]} on ${fmtDay(d)}`)})}
@@ -1242,7 +1279,8 @@ function buyAmount(parts,key){
  let us=Object.keys(parts);if(!us.length)return'';
  const by=us.sort((a,b)=>(BUY.indexOf(a)+99)%99-(BUY.indexOf(b)+99)%99)[0],main=parts[by],rest=us.slice(1);let q=main.q;
  // different units of the same thing: convert by weight
- const w=main.g/main.q;if(rest.length&&(!w||rest.some(u=>!parts[u].g)))return us.map(u=>fmtAmt(r1(parts[u].q),u)).join(' + ');
+ const w=main.g/main.q;if(rest.length&&(!w||rest.some(u=>!parts[u].g)))return us.map(u=>u==='serving'?r0(Math.ceil(parts[u].q))+' '+plural(Math.ceil(parts[u].q),u):fmtAmt(r1(parts[u].q),u)).join(' + ');
+ if(by==='serving')return Math.ceil(q)+' '+plural(Math.ceil(q),by);
  for(const u of rest)q+=parts[u].g/w;
  if(by==='oz'&&q>=16)return fmtAmt(r1(q/16),'lb');
  if(/^(can|jar|bag|package|whole|head|bunch)$/.test(by))q=Math.max(1,Math.ceil(q-.1));
@@ -1256,8 +1294,10 @@ function buildShopping(){
  const days=shopDays(),stp=new Set([...staples()].flatMap(x=>[x,shopKey(x)])),map=new Map(),mult=new Map(),units=new Map();
  for(const d of days){if(skipped(d))continue;
   const din=planOn(d);if(din&&recipe(din.RecipeID)){const bn=batchNeed(d);mult.set(din.RecipeID,(mult.get(din.RecipeID)||0)+(bn?.scale||1))}
-  for(const meal of ['breakfast','lunch']){const row=planRow(d,meal);if(!row||!recipe(row.RecipeID))continue;let u=0;for(const pid of eatersOn(d))u+=portionIn(d,meal,pid);units.set(row.RecipeID,(units.get(row.RecipeID)||0)+u)}}
- for(const [rid,u] of units){const r=recipe(rid),base=n(r.YieldCups)||n(r.Servings)||4;mult.set(rid,(mult.get(rid)||0)+(base<=2?Math.ceil(u/base*4)/4:Math.max(.5,Math.ceil(u/base*2)/2)))}
+  for(const meal of ['breakfast','lunch','snack']){const row=planRow(d,meal);if(!row||!recipe(row.RecipeID))continue;let u=0;for(const pid of eatersOn(d))u+=portionIn(d,meal,pid);units.set(row.RecipeID,(units.get(row.RecipeID)||0)+u)}}
+ for(const [rid,u] of units){const r=recipe(rid);if(!u)continue;
+  if(r.food){const k=shopKey(r.Name);if(!k||stp.has(k))continue;const e=map.get(k)||{item:r.Name,parts:{},section:/yogurt|cheese|milk|egg/i.test(r.Name)?'Dairy & Eggs':/apple|banana|berr|grape|orange|fruit|carrot|celery/i.test(r.Name)?'Produce':'Pantry',from:new Set(),names:new Set([normItem(r.Name)])};const x=e.parts.serving=e.parts.serving||{q:0,g:0};x.q+=u;e.from.add('Snacks');map.set(k,e);continue}
+  const base=n(r.YieldCups)||n(r.Servings)||4;mult.set(rid,(mult.get(rid)||0)+(base<=2?Math.ceil(u/base*4)/4:Math.max(.5,Math.ceil(u/base*2)/2)))}
  for(const [rid,m] of mult){const r=recipe(rid);
   for(const g of ingsOf(rid)){if(g.Staple==='Y'||g.Optional==='Y')continue;const name=g.Label||g.Item||g.RawText,key=shopKey(name);if(!key||/^(water|ice)$/.test(key)||stp.has(key))continue;
    let q=parseQty(g.Qty),u=String(g.Unit||'').toLowerCase().replace(/s$/,'')||'whole',w=n(g.Grams)*m;
@@ -1296,7 +1336,7 @@ function ensureDefaults(){
  if(ch){persist();flush();render()}}
 
 function rShop(){
- const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>['breakfast','lunch','dinner'].filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
+ const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>PLANMEALS.filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
  let h=`<div class="datenav"><button id="sPrev" aria-label="Previous week">‹</button><button class="d" id="sNow">Week of ${pdate(SHOPWEEK).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</button><button id="sNext" aria-label="Next week">›</button></div>
  <div class="sdays" role="group" aria-label="Days to shop for">${days.map(d=>`<button data-sd="${d}" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" ${skipped(d)?'disabled':''}><span>${DOW[pdate(d).getDay()]}</span><b>${pdate(d).getDate()}</b></button>`).join('')}</div>
  <div class="row wrapx" style="margin-bottom:10px"><button class="btn pri grow" id="sBuild" ${planned?'':'disabled'}>↻ ${items.length?'Update':'Build'} list${planned?` · ${planned} meal${planned===1?'':'s'}`:''}</button></div>`;

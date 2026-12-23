@@ -1,5 +1,7 @@
 // ============================================================
-// MASLIFE BACKEND · v9 · 2026-12-23 12:11 CT
+// MASLIFE BACKEND · v10 · 2026-12-23 15:05 CT
+// v10: snacks. Plans sent from chat can include a snack for each day, from the recipe book or your saved
+//     foods, and say who it's for. No need to run setupTriggers again.
 // v9: "Send to Maslife": Claude can read the calendar and send a plan you agreed on in chat
 //     (planView, planSend). It never replaces a planned meal unless the swap was named, and never
 //     touches past days or meals already logged. No need to run setupTriggers again.
@@ -43,7 +45,7 @@
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 //   CLAUDE_KEY    – made by setupTriggers; lets Claude use the inbox and the meal calendar only
 // ============================================================
-var SCRIPT_VERSION = 'v9 · 2026-12-23 12:11';
+var SCRIPT_VERSION = 'v10 · 2026-12-23 15:05';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -405,7 +407,7 @@ var CLAUDE_ACTIONS = {
       });
       days.push(day);
     }
-    var foods = readTab_('Foods'), daily = [];
+    var foods = st.foods, daily = [];
     try { daily = JSON.parse(st.setting('Daily') || '[]'); } catch (e) {}
     return {
       today: st.today, days: days, foodNotes: familyNotes_(),
@@ -414,6 +416,9 @@ var CLAUDE_ACTIONS = {
         var f = foods.filter(function (y) { return y.FoodID === x.food; })[0];
         return f && { person: x.pid, meal: x.meal, name: f.Name, cal: round_(num_(f.Cal) * num_(x.amt), 0), protein: round_(num_(f.Protein) * num_(x.amt), 1) };
       }).filter(Boolean),
+      snackFoods: foods.filter(function (f) { return num_(f.Cal) && !daily.some(function (x) { return x.food === f.FoodID; }); }).map(function (f) {
+        return { id: 'food:' + f.FoodID, name: f.Name, per: f.ServingDesc || 'serving', cal: num_(f.Cal), protein: num_(f.Protein), carbs: num_(f.Carbs), fat: num_(f.Fat) };
+      }),
       recipes: st.recipes.filter(function (x) { return x.Status !== 'archived'; }).map(perServing_)
     };
   },
@@ -493,7 +498,7 @@ var CLAUDE_ACTIONS = {
   }
 };
 // ---------- calendar helpers for planView / planSend (same rules as the app's plan model) ----------
-var PLAN_MEALS = ['breakfast', 'lunch', 'dinner'];
+var PLAN_MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 function isDate_(d) { return /^\d{4}-\d\d-\d\d$/.test(d || '') && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) === d; }
 function addDays_(d, k) { return new Date(new Date(d + 'T12:00:00Z').getTime() + k * 864e5).toISOString().slice(0, 10); }
 function weekStart_(d) { return addDays_(d, -new Date(d + 'T12:00:00Z').getUTCDay()); }
@@ -512,7 +517,12 @@ function planState_() {
   var st = { today: fmtDate_(new Date()), recipes: readTab_('Recipes'), people: readTab_('People').filter(function (p) { return p.Active !== 'N'; }) };
   var day = function (d) { return dayRows.filter(function (x) { return x.Date === d; })[0] || {}; };
   st.setting = function (k) { return (sets.filter(function (x) { return x.Key === k; })[0] || {}).Value; };
-  st.recipe = function (id) { return st.recipes.filter(function (x) { return x.RecipeID === id; })[0]; };
+  // 'food:ID' is a saved food planned as a snack; the app treats it as a one-serving recipe
+  st.foods = readTab_('Foods');
+  st.recipe = function (id) {
+    if (/^food:/.test(id)) { var f = st.foods.filter(function (x) { return 'food:' + x.FoodID === id; })[0]; return f && { RecipeID: id, Name: f.Name, Status: 'active' }; }
+    return st.recipes.filter(function (x) { return x.RecipeID === id; })[0];
+  };
   st.name = function (id) { return (st.recipe(id) || {}).Name || ''; };
   // a row whose recipe was deleted shows as an empty slot in the app
   st.row = function (d, m) { return plan.filter(function (x) { return x.Date === d && x.Meal === m && x.Status !== 'removed'; })[0]; };
@@ -543,12 +553,13 @@ function planCheck_(st, meals, days, fresh) {
   meals.forEach(function (m) {
     var at = m.date + ' ' + m.meal, id = ids[m.recipe] || m.recipe, old = st.row(m.date, m.meal);
     dateOk(m.date);
-    if (PLAN_MEALS.indexOf(m.meal) < 0) throw new Error('meal must be breakfast, lunch or dinner: ' + at);
+    if (PLAN_MEALS.indexOf(m.meal) < 0) throw new Error('meal must be breakfast, lunch, dinner or snack: ' + at);
     if (seen[at]) throw new Error('Two meals for ' + at); seen[at] = m;
     if (dayBy[m.date] && dayBy[m.date].away) throw new Error(m.date + ' is marked away and has a meal');
     if (id === 'leftovers' && m.meal !== 'lunch') throw new Error('Only lunch can be leftovers: ' + at);
     if (id !== 'leftovers' && id !== 'clear' && !keys[m.recipe]) {
       var rec = st.recipe(id);
+      if (/^food:/.test(id) && m.meal !== 'snack') throw new Error('Saved foods can only be planned as a snack: ' + at);
       if (!rec || rec.Status === 'archived') throw new Error('No such recipe for ' + at + ': ' + m.recipe);
     }
     Object.keys(m.portions || {}).forEach(function (p) {
@@ -642,12 +653,12 @@ var RECIPE_SHAPE = [
   'name each one by its token. If a step uses only part of an ingredient, write the amount yourself: "Add half of {4} (¼ cup)".',
   'Include heat level, pan size and doneness cues; "timer_min" when the step waits (simmer 20 min → 20).',
   '"yield_cups": total cooked volume in US cups for stews/chili/casseroles/bowls/pasta, else null (then give servings).',
-  'Tags from: quick (≤30 min), high protein, one pot, slow cooker, instant pot, sheet pan, grill, soup, chili, casserole, salad, breakfast, freezer friendly, kid friendly, meal prep.'
+  'Tags from: quick (≤30 min), high protein, one pot, slow cooker, instant pot, sheet pan, grill, soup, chili, casserole, salad, breakfast, snack, freezer friendly, kid friendly, meal prep.'
 ].join('\n');
 var RECIPE_PROMPT = ['You turn recipes into structured data for a family meal-planning app. Read the photo(s), video and/or text.',
   'Return ONLY JSON with this shape:', RECIPE_SHAPE,
   'Keep the cook\'s recipe: never invent ingredients. If something is unreadable, include what you can and say so in notes.'].join('\n');
-var IDEA_PROMPT = ['Write one complete, tested-style home recipe for a family meal-planning app (two adults losing weight on high protein, and a 9-year-old).',
+var IDEA_PROMPT = ['Write one complete, tested-style home recipe for a family meal-planning app (two adults losing weight on high protein, and one child).',
   'Return ONLY JSON with this shape:', RECIPE_SHAPE,
   'Make it genuinely tasty and practical: about 30–40 minutes on weeknights, easy cleanup, normal grocery-store (H-E-B) ingredients.'].join('\n');
 var HEALTHIER_PROMPT = ['Make a lighter, higher-protein version of this family recipe that still tastes like the original.',
