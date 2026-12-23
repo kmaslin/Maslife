@@ -263,7 +263,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1545';
+const BUILD='2026.12.23-1810';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -390,9 +390,23 @@ function plannedMeals(pid,date){
 function recipeLogRow(pid,rid,meal,amount,date,method,id){
  const r=recipe(rid),u=perUnit(r);
  return{LogID:id||uid('l'),Date:date,Meal:meal,PersonID:pid,Kind:'recipe',RefID:rid,Description:r?.Name||'Recipe',Amount:amount,Unit:u.unit,Cal:r0(u.cal*amount),Protein:r1(u.pro*amount),Carbs:r1(u.carb*amount),Fat:r1(u.fat*amount),Fiber:'',Method:method,Estimated:''}}
-// everything that counts for a day: logged rows + planned meals nobody changed
+// Every-day items (morning coffee) count on their own too. Settings 'Daily' holds [{pid,food,meal,amt,from}]; a FoodLog row
+// with the item's own id overrides one day, the same way planned meals work.
+function dailyList(){try{const v=JSON.parse(setting('Daily')||'[]');return Array.isArray(v)?v:[]}catch{return[]}}
+const saveDaily=v=>put('Settings',{Key:'Daily',Value:JSON.stringify(v)});
+const otherDaily=(pid,fid,meal)=>dailyList().filter(x=>!(x.pid===pid&&x.food===fid&&x.meal===meal));
+const setDaily=(pid,fid,meal,amt,from)=>saveDaily([...otherDaily(pid,fid,meal),{pid,food:fid,meal,amt,from}]);
+const stopDaily=(pid,fid,meal)=>saveDaily(otherDaily(pid,fid,meal));
+function dailyItems(pid,date){
+ return dailyList().filter(x=>x.pid===pid&&x.from<=date).map(x=>({...x,f:D.Foods.find(f=>f.FoodID===x.food)})).filter(x=>x.f)
+  .map(x=>{const id=planLogId(date,x.meal,pid)+'-'+x.food;return{...x,id,log:D.FoodLog.find(l=>l.LogID===id)}})}
+function foodLogRow(pid,f,amt,meal,date,method,id){
+ return{LogID:id||uid('l'),Date:date,Meal:meal,PersonID:pid,Kind:'food',RefID:f.FoodID||'',Description:f.Name,Amount:amt,Unit:f.ServingDesc||'serving',Cal:r0(n(f.Cal)*amt),Protein:r1(n(f.Protein)*amt),Carbs:r1(n(f.Carbs)*amt),Fat:r1(n(f.Fat)*amt),Fiber:r1(n(f.Fiber)*amt),Method:method,Estimated:''}}
+const logDaily=(pid,x,date,amt,skip)=>put('FoodLog',{...foodLogRow(pid,x.f,skip?0:amt,x.meal,date,'daily',x.id),...(skip?{Kind:'skip'}:{})});
+// everything that counts for a day: logged rows + planned meals and every-day items nobody changed
 function eatenOn(pid,date){
- return[...logsFor(pid,date).filter(l=>l.Kind!=='skip'),...plannedMeals(pid,date).filter(m=>!m.log).map(m=>({...recipeLogRow(pid,m.rid,m.meal,portionIn(date,m.meal,pid),date,'plan','plan'),planned:true}))]}
+ return[...logsFor(pid,date).filter(l=>l.Kind!=='skip'),...plannedMeals(pid,date).filter(m=>!m.log).map(m=>({...recipeLogRow(pid,m.rid,m.meal,portionIn(date,m.meal,pid),date,'plan','plan'),planned:true})),
+  ...dailyItems(pid,date).filter(x=>!x.log).map(x=>({...foodLogRow(pid,x.f,n(x.amt),x.meal,date,'daily',x.id),daily:true}))]}
 function dayTotals(pid,date){const t={cal:0,pro:0,carb:0,fat:0,fib:0};for(const l of eatenOn(pid,date)){t.cal+=n(l.Cal);t.pro+=n(l.Protein);t.carb+=n(l.Carbs);t.fat+=n(l.Fat);t.fib+=n(l.Fiber)}return t}
 function useBatch(rid,amount){const b=openBatch(rid);if(b){const left=Math.max(0,r1(n(b.CupsLeft)-amount));put('Batches',{...b,CupsLeft:left,Status:left<=0?'done':'open'})}}
 function unlog(l){
@@ -405,10 +419,11 @@ function skipMeal(pid,date,meal,rid){
  const m=plannedMeals(pid,date).find(x=>x.meal===meal&&(x.rid===rid||x.log?.RefID===rid));if(!m)return;if(m.log)unlog(m.log);
  put('FoodLog',{...recipeLogRow(pid,rid,meal,0,date,'tap',planLogId(date,meal,pid)),Kind:'skip'})}
 function settlePlan(){
- let k=0;for(let i=14;i>=1;i--){const d=addDays(today(),-i);for(const p of people())for(const m of plannedMeals(p.PersonID,d))if(!m.log){logRecipe(p.PersonID,m.rid,m.meal,portionIn(d,m.meal,p.PersonID),d,'plan');k++}}
+ let k=0;for(let i=14;i>=1;i--){const d=addDays(today(),-i);for(const p of people())for(const m of plannedMeals(p.PersonID,d))if(!m.log){logRecipe(p.PersonID,m.rid,m.meal,portionIn(d,m.meal,p.PersonID),d,'plan');k++}
+  for(const p of people())for(const x of dailyItems(p.PersonID,d))if(!x.log){logDaily(p.PersonID,x,d,n(x.amt));k++}}
  if(k)commit()}
 function logFood(pid,f,servings,meal,date=VDATE,method='tap'){
- put('FoodLog',{LogID:uid('l'),Date:date,Meal:meal,PersonID:pid,Kind:'food',RefID:f.FoodID||'',Description:f.Name,Amount:servings,Unit:f.ServingDesc||'serving',Cal:r0(n(f.Cal)*servings),Protein:r1(n(f.Protein)*servings),Carbs:r1(n(f.Carbs)*servings),Fat:r1(n(f.Fat)*servings),Fiber:r1(n(f.Fiber)*servings),Method:method,Estimated:''});
+ put('FoodLog',foodLogRow(pid,f,servings,meal,date,method));
  if(f.FoodID){const ff=D.Foods.find(x=>x.FoodID===f.FoodID);if(ff)put('Foods',{...ff,TimesUsed:n(ff.TimesUsed)+1,LastUsed:date})}}
 const mealNow=()=>{const h=new Date().getHours();return h<10?'breakfast':h<14?'lunch':h<16?'snack':h<21?'dinner':'snack'};
 
@@ -446,7 +461,8 @@ function mealsOn(date){
  return out}
 function plannedFor(pid,date){
  if(skipped(date)||!eatersOn(date).includes(pid))return null;const t={cal:0,pro:0,carb:0,fat:0};
- for(const m of mealsOn(date)){const u=perUnit(recipe(m.rid)),a=portionIn(date,m.meal,pid);t.cal+=u.cal*a;t.pro+=u.pro*a;t.carb+=u.carb*a;t.fat+=u.fat*a}return t}
+ for(const m of mealsOn(date)){const u=perUnit(recipe(m.rid)),a=portionIn(date,m.meal,pid);t.cal+=u.cal*a;t.pro+=u.pro*a;t.carb+=u.carb*a;t.fat+=u.fat*a}
+ for(const x of dailyItems(pid,date)){const a=n(x.amt);t.cal+=n(x.f.Cal)*a;t.pro+=n(x.f.Protein)*a;t.carb+=n(x.f.Carbs)*a;t.fat+=n(x.f.Fat)*a}return t}
 // how much to cook tonight: everyone's dinner + tomorrow's leftover lunches
 function batchNeed(date){
  const d=planOn(date);if(!d)return null;const r=recipe(d.RecipeID);if(!r)return null;
@@ -633,14 +649,16 @@ function rToday(){
  // quick add
  h+=`<div class="quick"><button id="qPlate"><span>📷</span>Plate</button><button id="qSay"><span>💬</span>I had…</button><button id="qLabel"><span>🏷️</span>Label</button><button id="qFav"><span>⭐</span>Usuals</button></div>`;
  // meals
- const eat_=eatenOn(ME,VDATE),pms=plannedMeals(ME,VDATE);
- for(const m of MEALS){const ls_=eat_.filter(l=>l.Meal===m),sk_=pms.filter(x=>x.meal===m&&x.log?.Kind==='skip'),mc=ls_.reduce((a,l)=>a+n(l.Cal),0);
-  h+=`<div class="card meal"><h3><span>${MEALNAME[m]}</span><span class="sm mute">${ls_.length?r0(mc)+' cal':''}</span></h3>${ls_.map(l=>{const pm=pms.some(x=>x.meal===m&&(l.planned||x.log===l));
-    return `<div class="li"><div class="grow" ${pm?`role="button" tabindex="0" data-planrow="${esc(l.RefID)}" data-meal="${m}" data-amt="${n(l.Amount)}"`:''}><b>${esc(l.Description)}</b><span class="xs mute">${frac(l.Amount)} ${esc(plural(l.Amount,l.Unit))}${pm?' · from the plan':''}${l.Estimated==='Y'?' · estimate':''}</span></div><div class="k"><b>${r0(l.Cal)}</b> cal<br>${r0(l.Protein)} g P</div><button class="x" ${pm?`data-skip="${esc(l.RefID)}" data-meal="${m}" aria-label="Didn’t eat this"`:`data-dellog="${esc(l.LogID)}" aria-label="Remove"`}>✕</button></div>`}).join('')
+ const eat_=eatenOn(ME,VDATE),pms=plannedMeals(ME,VDATE),dys=dailyItems(ME,VDATE);
+ for(const m of MEALS){const ls_=eat_.filter(l=>l.Meal===m),sk_=[...pms,...dys].filter(x=>x.meal===m&&x.log?.Kind==='skip'),mc=ls_.reduce((a,l)=>a+n(l.Cal),0);
+  h+=`<div class="card meal"><h3><span>${MEALNAME[m]}</span><span class="sm mute">${ls_.length?r0(mc)+' cal':''}</span></h3>${ls_.map(l=>{const dy=dys.find(x=>x.meal===m&&x.id===l.LogID),pm=!dy&&pms.some(x=>x.meal===m&&(l.planned||x.log===l));
+    return `<div class="li"><div class="grow" ${pm?`role="button" tabindex="0" data-planrow="${esc(l.RefID)}" data-meal="${m}" data-amt="${n(l.Amount)}"`:dy?`role="button" tabindex="0" data-daily="${esc(dy.id)}"`:''}><b>${esc(l.Description)}</b><span class="xs mute">${frac(l.Amount)} ${esc(plural(l.Amount,l.Unit))}${pm?' · from the plan':dy?' · every day':''}${l.Estimated==='Y'?' · estimate':''}</span></div><div class="k"><b>${r0(l.Cal)}</b> cal<br>${r0(l.Protein)} g P</div><button class="x" ${pm?`data-skip="${esc(l.RefID)}" data-meal="${m}" aria-label="Didn’t eat this"`:dy?`data-skipdaily="${esc(dy.id)}" aria-label="Not this day"`:`data-dellog="${esc(l.LogID)}" aria-label="Remove"`}>✕</button></div>`}).join('')
    +sk_.map(x=>`<div class="li"><div class="grow mute"><b><s>${esc(x.log.Description)}</s></b><span class="xs mute">didn’t eat it</span></div><button class="btn sm ghost" data-unskip="${esc(x.log.LogID)}">Undo</button></div>`).join('')||`<div class="li"><span class="sm mute grow">Nothing planned</span></div>`}
   <button class="btn sm ghost" data-addmeal="${m}">+ Add</button></div>`}
  $('#v-today').innerHTML=h;
  $$('[data-planrow]').forEach(b=>b.onclick=()=>portionSheet(ME,b.dataset.planrow,b.dataset.meal,n(b.dataset.amt)));
+ $$('[data-daily]').forEach(b=>b.onclick=()=>dailySheet(ME,dys.find(x=>x.id===b.dataset.daily)));
+ $$('[data-skipdaily]').forEach(b=>b.onclick=()=>{logDaily(ME,dys.find(x=>x.id===b.dataset.skipdaily),VDATE,0,true);commit();toast('Not counted this day')});
  $$('[data-unskip]').forEach(b=>b.onclick=()=>{del('FoodLog',b.dataset.unskip);commit()});
  $$('[data-skip]').forEach(b=>b.onclick=()=>{skipMeal(ME,VDATE,b.dataset.meal,b.dataset.skip);commit();toast('Not counted. Tap + Add if you had something else.',4000)});
  $('#dPrev').onclick=()=>{VDATE=addDays(VDATE,-1);render()};$('#dNext').onclick=()=>{VDATE=addDays(VDATE,1);render()};$('#dPick').onclick=()=>{VDATE=today();render()};
@@ -652,6 +670,15 @@ function rToday(){
  if($('#cookedIt'))$('#cookedIt').onclick=()=>cookedSheet(pl.RecipeID,batchNeed(VDATE)?.scale||1);
  $('#qPlate').onclick=()=>plateFlow(mealNow());$('#qSay').onclick=()=>saySheet(mealNow());$('#qLabel').onclick=()=>labelFlow(mealNow());$('#qFav').onclick=()=>usualsSheet(mealNow())}
 
+function dailySheet(pid,x){
+ const date=VDATE,f=x.f;
+ sheet(hd(esc(f.Name))+`<p class="sm mute" style="margin:2px 0 10px">Counts every day at ${MEALNAME[x.meal].toLowerCase()} · ${r0(f.Cal)} cal per ${esc(f.ServingDesc||'serving')}</p>
+  <label>How much? (${esc(f.ServingDesc||'servings')})</label>${stepper('dyAmt',n(x.log?x.log.Amount:x.amt),.5)}<p class="sm" id="dyTot" style="margin-top:8px"></p>
+  <label class="row" style="color:var(--ink);margin-top:10px"><input type="checkbox" style="width:20px;height:20px" id="dyAll" checked> Use this amount from now on</label>
+  <div class="acts"><button class="btn bad" id="dyStop">Stop counting it</button><button class="btn pri" id="dyOk">Save</button></div>`);
+ const upd=()=>{const a=n($('#dyAmt').value);$('#dyTot').innerHTML=`<b>${r0(n(f.Cal)*a)}</b> cal · <b>${r0(n(f.Carbs)*a)}</b> g carbs · <b>${r1(n(f.Fat)*a)}</b> g fat`};$('#dyAmt').addEventListener('input',upd);upd();wireSteppers();
+ $('#dyStop').onclick=()=>{stopDaily(pid,x.food,x.meal);if(x.log)del('FoodLog',x.id);close();commit();toast('No longer counted every day')};
+ $('#dyOk').onclick=()=>{const a=n($('#dyAmt').value);if(!a)return;logDaily(pid,x,date,a);if($('#dyAll').checked)setDaily(pid,x.food,x.meal,a,x.from);close();commit();toast('Saved')}}
 function portionSheet(pid,rid,meal,amt){
  const date=VDATE,r=recipe(rid),u=perUnit(r),pm=plannedMeals(pid,date).find(m=>m.meal===meal&&m.rid===rid),log=pm?.log||logsFor(pid,date).find(l=>l.Meal===meal&&l.RefID===rid),done=log&&log.Kind!=='skip'?log:null;
  sheet(hd(esc(firstName(pid))+' · '+MEALNAME[meal])+`<p class="b" style="margin:0">${esc(r.Name)}</p><p class="sm mute" style="margin:2px 0 10px">${r0(u.cal)} cal · ${r1(u.pro)} g protein per ${u.unit}</p>
@@ -682,8 +709,8 @@ function usualsSheet(meal){
  sheet(hd('Usuals')+(fs.map(f=>`<div class="li"><div class="grow"><b>${esc(f.Name)}</b><span class="xs mute">${esc(f.ServingDesc||'1 serving')} · ${r0(f.Cal)} cal · ${r0(f.Protein)} g P</span></div><button class="btn sm soft" data-f="${esc(f.FoodID)}">Log</button><button class="x" data-df="${esc(f.FoodID)}" aria-label="Delete">✕</button></div>`).join('')||`<p class="empty">Nothing saved yet. Foods you log by label or text can be saved here for one-tap logging.</p>`)
   +`<label>Meal</label><select id="uMeal">${MEALS.map(m=>`<option value="${m}" ${m===meal?'selected':''}>${MEALNAME[m]}</option>`).join('')}</select>`);
  $$('#sh [data-f]').forEach(b=>b.onclick=()=>{const f=D.Foods.find(x=>x.FoodID===b.dataset.f);const m=$('#uMeal').value;
-  sheet(hd(esc(f.Name))+`<p class="sm mute">${esc(f.ServingDesc||'1 serving')} = ${r0(f.Cal)} cal · ${r1(f.Protein)} g protein</p><label>Servings</label>${stepper('uAmt',1,.5)}<div class="acts"><button class="btn pri" id="uOk">Log it</button></div>`);wireSteppers();
-  $('#uOk').onclick=()=>{logFood(ME,f,n($('#uAmt').value)||1,m);close();commit();toast('Logged '+f.Name)}});
+  sheet(hd(esc(f.Name))+`<p class="sm mute">${esc(f.ServingDesc||'1 serving')} = ${r0(f.Cal)} cal · ${r1(f.Protein)} g protein</p><label>Servings</label>${stepper('uAmt',1,.5)}<label class="row" style="color:var(--ink);margin-top:10px"><input type="checkbox" style="width:20px;height:20px" id="uDaily"> Count this every day</label><div class="acts"><button class="btn pri" id="uOk">Log it</button></div>`);wireSteppers();
+  $('#uOk').onclick=()=>{const a=n($('#uAmt').value)||1;if($('#uDaily').checked)setDaily(ME,f.FoodID,m,a,VDATE);else logFood(ME,f,a,m);close();commit();toast('Logged '+f.Name)}});
  $$('#sh [data-df]').forEach(b=>b.onclick=()=>{if(confirm('Remove this from your usuals?')){del('Foods',b.dataset.df);commit();usualsSheet(meal)}})}
 
 // --- AI logging flows ---
@@ -1052,7 +1079,11 @@ function ensureDefaults(){
  for(const p of D.People)if(!p.Kind&&p.PersonID!=='iain'){put('People',{...p,Kind:'adult',TrackWeight:'Y'});ch=true}
  if(setting('FoodNotes')==null){put('Settings',{Key:'FoodNotes',Value:'We like variety and bold flavors, not bland or repetitive. Easy to cook and clean up. Tired of sheet-pan chicken and broccoli. Iain (9) loves mac and cheese and chicken tenders with ranch; eats salmon when Mom makes it and steak when Dad makes it.'});ch=true}
  if(setting('DefaultEaters')==null){put('Settings',{Key:'DefaultEaters',Value:people().map(p=>p.PersonID).join(',')});ch=true}
- if(ch){persist();flush()}}
+ const kc=D.People.find(p=>/^keith/i.test(p.Name||''));
+ if(kc&&setting('SeededCoffee')!=='Y'){
+  put('Foods',{FoodID:'f-coffee',Name:'Coffee with Chantilly sweet cream creamer',ServingDesc:'tbsp creamer',ServingGrams:'',Cal:40,Protein:0,Carbs:5,Fat:1.5,Fiber:0,Favorite:'Y',UsualFor:'breakfast',TimesUsed:0});
+  setDaily(kc.PersonID,'f-coffee','breakfast',2,today());put('Settings',{Key:'SeededCoffee',Value:'Y'});ch=true}
+ if(ch){persist();flush();render()}}
 
 function rShop(){
  const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),planned=days.filter(planOn).length;
@@ -1112,7 +1143,7 @@ function weights(pid){return D.Weights.filter(w=>w.PersonID===pid&&n(w.WeightLb)
 function trend(pid){const byDay=new Map();for(const w of weights(pid))if(!byDay.has(w.Date))byDay.set(w.Date,n(w.WeightLb));
  const pts=[...byDay].map(([d,v])=>({d,v}));let t=null,prev=null;for(const p of pts){if(t==null)t=p.v;else{const gap=Math.max(1,(pdate(p.d)-pdate(prev))/864e5);const a=1-Math.pow(.9,gap);t=t+a*(p.v-t)}p.t=t;prev=p.d}return pts}
 // only days where breakfast, lunch and dinner are all accounted for (planned, logged or skipped), so half-tracked days don't skew the burn estimate
-function intakeAvg(pid,days){let s=0,k=0;for(let i=1;i<=days;i++){const d=addDays(today(),-i),L=logsFor(pid,d),E=eatenOn(pid,d);if(['breakfast','lunch','dinner'].every(m=>L.some(l=>l.Meal===m)||E.some(l=>l.Meal===m))){s+=E.reduce((a,l)=>a+n(l.Cal),0);k++}}return k?{avg:s/k,days:k}:null}
+function intakeAvg(pid,days){let s=0,k=0;for(let i=1;i<=days;i++){const d=addDays(today(),-i),real=l=>l.Method!=='daily',L=logsFor(pid,d).filter(real),E=eatenOn(pid,d);if(['breakfast','lunch','dinner'].every(m=>L.some(l=>l.Meal===m)||E.some(l=>l.Meal===m&&real(l)))){s+=E.reduce((a,l)=>a+n(l.Cal),0);k++}}return k?{avg:s/k,days:k}:null}
 function rProgress(){
  const p=person(ME),pts=trend(ME),last=pts[pts.length-1];
  if(p.TrackWeight==='N'){$('#v-progress').innerHTML='';return}
