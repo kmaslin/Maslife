@@ -18,3 +18,4 @@ Keith pastes the backend by hand, so every backend file must make the version ob
 - "Send to Claude" inbox: see `tools/INBOX.md`. Its key (`CLAUDE_KEY`) lives in Script Properties and the cloud environment only.
 - Accepted planned meals count as eaten automatically; FoodLog rows are exceptions or settled past days.
 - Minimize taps. Keep UI changes from disturbing existing behavior.
+- Portions show an estimated cooked weight and volume (`sizeOf` in index.html). For handheld food, put "1 serving is 2 tacos" in the recipe's notes and the app shows the count.
