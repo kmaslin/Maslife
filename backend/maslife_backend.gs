@@ -1,5 +1,8 @@
 // ============================================================
-// MASLIFE BACKEND · v4 · 2026-12-22 17:25 CT
+// MASLIFE BACKEND · v5 · 2026-12-23 09:40 CT
+// v5: Withings callback is now the Maslife app itself (https://kmaslin.github.io/Maslife/)
+//     because Withings can't verify Apps Script addresses; the app hands the code to
+//     the new withingsExchange action. WITHINGS_CALLBACK property no longer needed.
 // v4: Withings sync. Each person connects their own Withings account once
 //     (Settings in the app); weigh-ins, body fat and muscle mass sync hourly
 //     plus a "Sync now" button. Needs Script Properties WITHINGS_CLIENT_ID and
@@ -23,7 +26,7 @@
 //   USDA_KEY      – free key from fdc.nal.usda.gov/api-key-signup
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 // ============================================================
-var SCRIPT_VERSION = 'v4 · 2026-12-22 17:25';
+var SCRIPT_VERSION = 'v5 · 2026-12-23 09:40';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -247,6 +250,17 @@ var ACTIONS = {
   withingsSync: function (req) {
     var res = withingsSyncAll(req.person || null);
     return { added: res.added, people: res.people, withings: withingsStatus_() };
+  },
+  // The app received ?code=&state= back from Withings: {code, state}
+  withingsExchange: function (req) {
+    var pid = CacheService.getScriptCache().get('wstate:' + req.state);
+    if (!pid) throw new Error('That Withings link expired. Tap Connect again.');
+    var b = wPost_('/v2/oauth2', { action: 'requesttoken', grant_type: 'authorization_code', client_id: prop_('WITHINGS_CLIENT_ID'),
+      client_secret: prop_('WITHINGS_SECRET'), code: req.code, redirect_uri: callbackUrl_() });
+    wSave_(pid, { access: b.access_token, refresh: b.refresh_token, expires: Date.now() + (b.expires_in - 300) * 1000, userid: b.userid, lastUpdate: 0 });
+    CacheService.getScriptCache().remove('wstate:' + req.state);
+    var r = withingsSyncAll(pid);
+    return { person: pid, added: r.added, withings: withingsStatus_() };
   },
   withingsDisconnect: function (req) {
     PropertiesService.getScriptProperties().deleteProperty('WITHINGS_TOKENS_' + String(req.person).toLowerCase());
@@ -591,7 +605,8 @@ function ensureSchema() {
 // Withings (OAuth 2, Public API). Tokens live in Script Properties, one per person.
 // ============================================================
 var WITHINGS_API = 'https://wbsapi.withings.net';
-function callbackUrl_() { return prop_('WITHINGS_CALLBACK') || ScriptApp.getService().getUrl(); }
+var APP_URL = 'https://kmaslin.github.io/Maslife/';
+function callbackUrl_() { return APP_URL; }
 function wTokens_(pid) { try { return JSON.parse(prop_('WITHINGS_TOKENS_' + pid) || 'null'); } catch (e) { return null; } }
 function wSave_(pid, t) { PropertiesService.getScriptProperties().setProperty('WITHINGS_TOKENS_' + pid, JSON.stringify(t)); }
 

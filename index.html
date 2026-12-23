@@ -228,7 +228,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.22-1730';
+const BUILD='2026.12.23-0940';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
@@ -850,8 +850,20 @@ function shortcutHelp(){
  $('#cpU').onclick=()=>copy(API,'Address copied')}
 function applyTheme(){const t=ls.get('maslife.theme');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 
+// ================= Withings comes back here with ?code=&state= =================
+async function withingsReturn(){
+ const q=new URLSearchParams(location.search);if(!q.get('state')||!(q.get('code')||q.get('error')))return;
+ history.replaceState(null,'',location.pathname);
+ if(q.get('error')){toast('Withings wasn’t connected: '+q.get('error'),5000);return}
+ if(!ls.get(K.pass)){toast('Unlock Maslife, then tap Connect again.',5000);return}
+ sheet(hd('Connecting Withings…')+`<div class="spin"></div><p class="mute sm" style="text-align:center">Bringing in your weigh-ins.</p>`);
+ try{const d=await api({action:'withingsExchange',code:q.get('code'),state:q.get('state')},120000);if(!d.ok)throw new Error(d.error);
+  WS=d.withings;ls.set('maslife.withings',WS);
+  sheet(hd('Withings connected ✓')+`<p>Brought in <b>${d.added}</b> weigh-in${d.added===1?'':'s'} for ${esc(pname(d.person))}. New ones sync every hour.</p><div class="acts"><button class="btn pri" data-close>Great</button></div>`,()=>{ME=d.person;ls.set(K.me,ME);go('progress')});load()}
+ catch(e){sheet(hd('Couldn’t connect Withings')+`<p>${esc(e.message)}</p><div class="acts"><button class="btn" data-close>OK</button></div>`)}}
+
 // ================= start =================
-applyTheme();render();load();checkVersion();
+applyTheme();render();withingsReturn().then(load);checkVersion();
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
