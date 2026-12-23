@@ -3398,5 +3398,130 @@
     "timer_min": null
    }
   ]
+ },
+ {
+  "name": "Loaded Tuna & Beans Jacket Potato",
+  "source": "December 2026, Keith (Spudbros style)",
+  "tags": [
+   "high protein",
+   "kid friendly"
+  ],
+  "prep_min": 15,
+  "cook_min": 65,
+  "yield_cups": null,
+  "servings": 4,
+  "notes": "Use the UK Heinz Beanz; US baked beans are sweeter. Plan portions: Keith 1 potato, Leigh Ann ¾. For Iain, mix his tuna with plain mayo before adding the sriracha. Leftovers: store potatoes and toppings separately.",
+  "ingredients": [
+   {
+    "raw": "4 russet potatoes (10 oz each)",
+    "qty": 4,
+    "unit": "whole",
+    "label": "russet potatoes",
+    "item": "potatoes russet flesh and skin raw",
+    "grams": 1132,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tsp olive oil",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 9,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp salt",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ cup light mayo",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "light mayo",
+    "item": "mayonnaise light",
+    "grams": 120,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp sriracha",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "sriracha",
+    "item": "sauce hot chile sriracha",
+    "grams": 34,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 cans (5 oz) chunk light tuna in water, drained",
+    "qty": 4,
+    "unit": "can",
+    "label": "tuna",
+    "item": "tuna light canned in water drained",
+    "grams": 452,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 can (415 g) Heinz Beanz in tomato sauce (UK)",
+    "qty": 1,
+    "unit": "can",
+    "label": "Heinz baked beans",
+    "item": "beans baked canned plain",
+    "grams": 415,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup shredded sharp English cheddar",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "sharp English cheddar",
+    "item": "cheddar cheese",
+    "grams": 85,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 400°F. Prick {1} all over with a fork, then rub with {2} and {3}.",
+    "timer_min": null
+   },
+   {
+    "text": "Bake the potatoes right on the rack until the skin is crisp and a knife slides in easily.",
+    "timer_min": 65
+   },
+   {
+    "text": "Stir {4} and {5} together. This is the sriracha mayo. Set aside about a third of it for the drizzle.",
+    "timer_min": null
+   },
+   {
+    "text": "Mix {6} with the rest of the sriracha mayo.",
+    "timer_min": null
+   },
+   {
+    "text": "Warm {7} in a small pan over medium-low, stirring.",
+    "timer_min": 5
+   },
+   {
+    "text": "Cut a deep cross in each potato, squeeze it open and fluff the inside with a fork.",
+    "timer_min": null
+   },
+   {
+    "text": "Divide {8} between the hot potatoes (3 tbsp each). Add the beans (a scant ½ cup each) and the tuna, then drizzle with the saved sriracha mayo (about 2 tsp each).",
+    "timer_min": null
+   }
+  ]
  }
 ]
