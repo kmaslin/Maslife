@@ -1,5 +1,10 @@
 // ============================================================
-// MASLIFE BACKEND · v5 · 2026-12-23 09:40 CT
+// MASLIFE BACKEND · v6 · 2026-12-23 10:30 CT
+// v6: plan-first redesign. New Days tab (who's eating, travel days); recipe steps
+//     carry ingredient amounts ({1} tokens the app fills in, scaled); imports from
+//     YouTube videos and "describe a dish"; healthier-version and new-recipe-ideas
+//     actions; weekly planner covers breakfast + dinner for each eater.
+//     Run setupTriggers once after pasting (adds the new tab and columns).
 // v5: Withings callback is now the Maslife app itself (https://kmaslin.github.io/Maslife/)
 //     because Withings can't verify Apps Script addresses; the app hands the code to
 //     the new withingsExchange action. WITHINGS_CALLBACK property no longer needed.
@@ -26,18 +31,19 @@
 //   USDA_KEY      – free key from fdc.nal.usda.gov/api-key-signup
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 // ============================================================
-var SCRIPT_VERSION = 'v5 · 2026-12-23 09:40';
+var SCRIPT_VERSION = 'v6 · 2026-12-23 10:30';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
-  People: ['PersonID','Name','Active','HeightIn','StartWeightLb','GoalWeightLb','CalTarget','ProteinTarget','CarbTarget','FatTarget','FiberTarget','WithingsUserID','Color','Notes','Updated'],
+  People: ['PersonID','Name','Active','Kind','TrackWeight','HeightIn','StartWeightLb','GoalWeightLb','CalTarget','ProteinTarget','CarbTarget','FatTarget','FiberTarget','WithingsUserID','Color','Notes','Updated'],
   Weights: ['WeightID','PersonID','Date','Time','WeightLb','BodyFatPct','MuscleLb','Source','ExternalID','Notes','Created'],
   Recipes: ['RecipeID','Name','Status','Source','SourceURL','PhotoFileID','Servings','YieldCups','PrepMin','CookMin','TotalMin','Tags','MakesLeftovers','Instructions','TotalCal','TotalProtein','TotalCarbs','TotalFat','TotalFiber','CalPerCup','ProteinPerCup','CarbsPerCup','FatPerCup','FiberPerCup','RatingKeith','RatingLA','Notes','TimesCooked','LastCooked','Created','Updated'],
-  Ingredients: ['IngredientID','RecipeID','Line','RawText','Qty','Unit','Item','Grams','FDCID','Cal','Protein','Carbs','Fat','Fiber','Section','Staple','Optional','Updated'],
+  Ingredients: ['IngredientID','RecipeID','Line','RawText','Qty','Unit','Label','Item','Grams','FDCID','Cal','Protein','Carbs','Fat','Fiber','Section','Staple','Optional','Updated'],
   Batches: ['BatchID','RecipeID','CookedDate','YieldCups','CupsLeft','Changes','CalPerCup','ProteinPerCup','CarbsPerCup','FatPerCup','Status','Created'],
   Foods: ['FoodID','Name','Brand','ServingDesc','ServingGrams','Cal','Protein','Carbs','Fat','Fiber','FDCID','Barcode','Favorite','UsualFor','TimesUsed','LastUsed','Created'],
   FoodLog: ['LogID','Date','Meal','PersonID','Kind','RefID','Description','Amount','Unit','Cal','Protein','Carbs','Fat','Fiber','Method','Estimated','PhotoFileID','Created'],
-  MealPlan: ['PlanID','WeekStart','Date','Meal','RecipeID','IsLeftover','BatchRef','PortionsJSON','StartBy','PrepAhead','Status','Notes','Updated'],
+  MealPlan: ['PlanID','WeekStart','Date','Meal','RecipeID','IsLeftover','BatchRef','PortionsJSON','StartBy','PrepAhead','Status','Notes','Scale','Updated'],
+  Days: ['Date','Eaters','Skip','Note','Updated'],
   Shopping: ['ItemID','WeekStart','Item','Qty','Unit','Section','FromRecipes','Have','Checked','HEBProduct','EstPrice','Notes','Updated'],
   HEBProducts: ['Key','ProductName','Size','Price','URL','Store','LastBought','Notes','Updated'],
   Pantry: ['Item','Staple','OnHand','Section','Updated'],
@@ -47,9 +53,9 @@ var SCHEMA = {
   NutrientCache: ['Key','FDCID','Description','Cal100','Protein100','Carbs100','Fat100','Fiber100','Updated']
 };
 // primary key column for each tab (first column unless noted)
-var KEYS = { Pantry: 'Item', Settings: 'Key', HEBProducts: 'Key', NutrientCache: 'Key' };
+var KEYS = { Pantry: 'Item', Settings: 'Key', HEBProducts: 'Key', NutrientCache: 'Key', Days: 'Date' };
 // tabs the app is allowed to write directly
-var WRITABLE = ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
+var WRITABLE = ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings'];
 
 // ============================================================
 // HTTP entry points
@@ -103,7 +109,7 @@ var ACTIONS = {
 
   // Everything the app needs on load. Optional req.tabs = ['Recipes',...]
   getAll: function (req) {
-    var tabs = req.tabs || ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Shopping','HEBProducts','Pantry','Targets','Settings'];
+    var tabs = req.tabs || WRITABLE;
     var data = {};
     tabs.forEach(function (t) { if (SCHEMA[t]) data[t] = readTab_(t); });
     return { data: data, aiReady: !!prop_('GEMINI_KEY'), usdaReady: !!prop_('USDA_KEY'), withings: withingsStatus_() };
@@ -159,34 +165,52 @@ var ACTIONS = {
   // ---------------- AI: recipes ----------------
   // {text?, url?, images?:[{mime,data(base64)}]} → draft recipe + ingredients with nutrition
   parseRecipe: function (req) {
-    var source = 'text', srcUrl = '', pageText = req.text || '';
+    var source = 'text', srcUrl = '', pageText = req.text || '', video = null;
     if (req.url) {
-      source = 'url'; srcUrl = req.url;
-      var page = fetchRecipePage_(req.url);
-      if (page.recipe) pageText = page.recipe;   // structured recipe data found on the page
-      else pageText = page.text;
+      srcUrl = req.url;
+      if (/youtube\.com|youtu\.be/i.test(req.url)) { source = 'youtube'; video = req.url; }
+      else {
+        source = 'url';
+        var page = fetchRecipePage_(req.url);
+        if (page.recipe) pageText = page.recipe;   // structured recipe data found on the page
+        else pageText = page.text;
+      }
     }
     if (req.images && req.images.length) source = 'photo';
-    var parts = [{ text: RECIPE_PROMPT + (pageText ? '\n\nRECIPE SOURCE TEXT:\n' + pageText.slice(0, 30000) : '') }];
+    if (req.describe) source = 'idea';
+    var head = req.describe ? IDEA_PROMPT + '\n\nWHAT THEY WANT: ' + req.describe + familyNotes_() : RECIPE_PROMPT;
+    var parts = [{ text: head + (video ? '\n\nThe recipe is in this cooking video. Watch it and write down exactly what the cook uses and does.' : '') +
+      (pageText ? '\n\nRECIPE SOURCE TEXT:\n' + pageText.slice(0, 30000) : '') }];
+    if (video) parts.push({ file_data: { file_uri: video } });
     (req.images || []).forEach(function (im) { parts.push({ inline_data: { mime_type: im.mime || 'image/jpeg', data: im.data } }); });
     var g = gemini_(parts, true);
-    var draft = g.json || {};
-    var ings = (draft.ingredients || []).map(function (x, i) {
-      return { IngredientID: '', Line: i + 1, RawText: x.raw || '', Qty: x.qty || '', Unit: x.unit || '',
-        Item: x.item || '', Grams: num_(x.grams), Section: x.section || '', Staple: x.pantry_staple ? 'Y' : '',
-        Optional: x.optional ? 'Y' : '', usdaQuery: x.usda_query || x.item || '' };
-    });
-    var miss = addNutrition_(ings);
-    var recipe = {
-      RecipeID: '', Name: draft.name || 'Untitled recipe', Status: 'draft', Source: source, SourceURL: srcUrl,
-      Servings: num_(draft.servings), YieldCups: num_(draft.yield_cups), PrepMin: num_(draft.prep_min),
-      CookMin: num_(draft.cook_min), TotalMin: num_(draft.total_min) || (num_(draft.prep_min) + num_(draft.cook_min)) || '',
-      Tags: (draft.tags || []).join(', '), MakesLeftovers: draft.makes_leftovers ? 'Y' : '',
-      Instructions: JSON.stringify(draft.steps || []), Notes: draft.notes || ''
-    };
-    applyTotals_(recipe, ings);
-    ings.forEach(function (x) { delete x.usdaQuery; });
-    return { recipe: recipe, ingredients: ings, unmatched: miss, model: g.model };
+    var out = draftToRecipe_(g.json || {}, source, srcUrl);
+    out.model = g.model;
+    return out;
+  },
+
+  // {recipe, ingredients} → a lighter version with the swaps explained
+  healthier: function (req) {
+    var r = req.recipe || {};
+    var text = 'RECIPE: ' + r.Name + '\nMAKES: ' + (r.YieldCups ? r.YieldCups + ' cups' : (r.Servings || '?') + ' servings') +
+      '\nINGREDIENTS:\n' + (req.ingredients || []).map(function (g, i) { return (i + 1) + '. ' + (g.RawText || g.Item) + (g.Grams ? ' (~' + g.Grams + ' g)' : ''); }).join('\n') +
+      '\nSTEPS:\n' + (function () { try { return JSON.parse(r.Instructions || '[]').map(function (s) { return s.text || s; }).join('\n'); } catch (e) { return ''; } })();
+    var g = gemini_([{ text: HEALTHIER_PROMPT + familyNotes_() + '\n\n' + text }], true);
+    var out = draftToRecipe_(g.json || {}, 'healthier', r.SourceURL || '');
+    out.swaps = (g.json && g.json.swaps) || [];
+    out.model = g.model;
+    return out;
+  },
+
+  // {likes:[names], dislikes:[names], have:[names], request?, count?} → new full recipes
+  suggestRecipes: function (req) {
+    var n = Math.min(4, req.count || 3);
+    var ctx = 'THE FAMILY RATED THESE HIGHLY: ' + (req.likes || []).join('; ') + '\nTHEY DID NOT LIKE: ' + (req.dislikes || []).join('; ') +
+      '\nALREADY IN THEIR BOOK (do not repeat): ' + (req.have || []).join('; ') + '\nIDEAS THEY TURNED DOWN BEFORE: ' + (req.declined || []).join('; ') +
+      (req.request ? '\nTHIS TIME THEY ASKED FOR: ' + req.request : '') + familyNotes_();
+    var g = gemini_([{ text: SUGGEST_PROMPT.replace('{N}', n) + '\n\n' + ctx }], true);
+    var list = ((g.json && g.json.recipes) || []).slice(0, n).map(function (d) { var o = draftToRecipe_(d, 'idea', ''); o.why = d.why || ''; return o; });
+    return { ideas: list, model: g.model };
   },
 
   // Recompute nutrition for edited ingredient lines: {ingredients:[...]} (uses Grams + Item)
@@ -304,6 +328,62 @@ var RECIPE_PROMPT = [
   'If part of the photo is unreadable, include what you can and say so in notes. Never invent ingredients.'
 ].join('\n');
 
+// Draft JSON from Gemini → recipe + ingredient rows with USDA nutrition
+function draftToRecipe_(draft, source, srcUrl) {
+  var ings = (draft.ingredients || []).map(function (x, i) {
+    return { IngredientID: '', Line: i + 1, RawText: x.raw || '', Qty: x.qty == null ? '' : String(x.qty), Unit: x.unit || '',
+      Label: x.label || x.item || '', Item: x.item || x.label || '', Grams: num_(x.grams), Section: x.section || '',
+      Staple: x.pantry_staple ? 'Y' : '', Optional: x.optional ? 'Y' : '', usdaQuery: x.usda_query || x.item || '' };
+  });
+  var miss = addNutrition_(ings);
+  var recipe = {
+    RecipeID: '', Name: draft.name || 'Untitled recipe', Status: 'draft', Source: source, SourceURL: srcUrl || '',
+    Servings: num_(draft.servings) || '', YieldCups: num_(draft.yield_cups) || '', PrepMin: num_(draft.prep_min) || '',
+    CookMin: num_(draft.cook_min) || '', TotalMin: num_(draft.total_min) || (num_(draft.prep_min) + num_(draft.cook_min)) || '',
+    Tags: (draft.tags || []).join(', '), MakesLeftovers: draft.makes_leftovers ? 'Y' : '',
+    Instructions: JSON.stringify(draft.steps || []), Notes: draft.notes || ''
+  };
+  applyTotals_(recipe, ings);
+  ings.forEach(function (x) { delete x.usdaQuery; });
+  return { recipe: recipe, ingredients: ings, unmatched: miss };
+}
+// Family likes/dislikes typed in the app's Settings ("FoodNotes")
+function familyNotes_() {
+  var n = (readTab_('Settings').filter(function (s) { return s.Key === 'FoodNotes'; })[0] || {}).Value;
+  return n ? '\nFAMILY FOOD NOTES: ' + n : '';
+}
+
+var RECIPE_SHAPE = [
+  '{"name":str,"servings":num|null,"yield_cups":num|null,"prep_min":num|null,"cook_min":num|null,"total_min":num|null,',
+  ' "tags":[str],"makes_leftovers":bool,"notes":str,',
+  ' "ingredients":[{"raw":str,"qty":num|str,"unit":str,"label":str,"item":str,"grams":num,"usda_query":str,"section":str,"pantry_staple":bool,"optional":bool}],',
+  ' "steps":[{"text":str,"timer_min":num|null}]}',
+  'INGREDIENTS: one per line, nothing combined. "qty" is a number when possible (1.5, 0.25), "unit" a US unit (cup, tbsp, tsp, oz, lb, can, clove, whole).',
+  '"label" = the short name a cook would say ("flour", "chicken thighs"). "item"/"usda_query" = a generic name USDA FoodData Central knows',
+  '("chicken thigh raw", "black beans canned drained"). "grams" = grams that actually go in the pot (drained cans, raw meat; 1 cup liquid ≈ 240 g).',
+  '"section" = Produce, Meat & Seafood, Dairy & Eggs, Bakery, Pantry, Canned Goods, Spices, Oils & Vinegar, Frozen, Beverages or Other.',
+  '"pantry_staple" = true for salt, pepper, common dried spices, oil, cooking spray.',
+  'STEPS: short imperative sentences. EVERY time a step uses an ingredient, write its number in braces, e.g. "Whisk {1}, {2} and {3}."',
+  'The app replaces {1} with "flour (1 cup)", scaled to the batch, so the cook never scrolls back up. Never write "combine the dry ingredients":',
+  'name each one by its token. If a step uses only part of an ingredient, write the amount yourself: "Add half of {4} (¼ cup)".',
+  'Include heat level, pan size and doneness cues; "timer_min" when the step waits (simmer 20 min → 20).',
+  '"yield_cups": total cooked volume in US cups for stews/chili/casseroles/bowls/pasta, else null (then give servings).',
+  'Tags from: quick (≤30 min), high protein, one pot, slow cooker, instant pot, sheet pan, grill, soup, chili, casserole, salad, breakfast, freezer friendly, kid friendly, meal prep.'
+].join('\n');
+var RECIPE_PROMPT = ['You turn recipes into structured data for a family meal-planning app. Read the photo(s), video and/or text.',
+  'Return ONLY JSON with this shape:', RECIPE_SHAPE,
+  'Keep the cook\'s recipe: never invent ingredients. If something is unreadable, include what you can and say so in notes.'].join('\n');
+var IDEA_PROMPT = ['Write one complete, tested-style home recipe for a family meal-planning app (two adults losing weight on high protein, and a 9-year-old).',
+  'Return ONLY JSON with this shape:', RECIPE_SHAPE,
+  'Make it genuinely tasty and practical: about 30–40 minutes on weeknights, easy cleanup, normal grocery-store (H-E-B) ingredients.'].join('\n');
+var HEALTHIER_PROMPT = ['Make a lighter, higher-protein version of this family recipe that still tastes like the original.',
+  'Swap in leaner proteins, more vegetables, Greek yogurt for sour cream, less oil/cheese/sugar where it barely matters, smarter starches.',
+  'Keep it kid friendly and the same number of portions. Return ONLY JSON with this shape:', RECIPE_SHAPE,
+  'plus "swaps":[str], each a short line like "Sour cream (1 cup) → plain Greek yogurt (1 cup): −310 cal, +20 g protein".'].join('\n');
+var SUGGEST_PROMPT = ['Suggest {N} NEW dinner recipes this family would love, based on what they rate highly and what they don\'t like.',
+  'Stay close to their tastes but add variety (different proteins, cuisines and cooking styles). Weeknight friendly, high protein, family friendly.',
+  'Return ONLY JSON: {"recipes":[ RECIPE + "why": short reason it fits them ]} where each RECIPE has this shape:', RECIPE_SHAPE].join('\n');
+
 var PLATE_PROMPT = [
   'Estimate what is in this bowl/plate for a food log. If a KNOWN DISH is given, it is that dish: estimate only the amount.',
   'Return ONLY JSON: {"items":[{"name":str,"amount":num,"unit":"cup"|"g"|"piece"|"oz"|"tbsp","grams":num,"usda_query":str}],',
@@ -320,10 +400,11 @@ var FOODTEXT_PROMPT = [
 ].join('\n');
 
 var PLAN_PROMPT = [
-  'Plan a week of dinners for a family from THEIR OWN recipe list only (use recipe ids). Dinner leftovers cover the next day\'s lunch.',
-  'Goals: hit each person\'s daily protein, stay near calorie targets, respect busy nights (maxMin), avoid repeating a recipe,',
-  'prefer recipes not cooked recently, and share ingredients across the week when possible. Honor any request text.',
-  'Return ONLY JSON: {"days":[{"date":"YYYY-MM-DD","recipe_id":str,"why":str,"portions":{"<personId>":cups},"prep_ahead":str|null}],"summary":str}'
+  'Plan meals for a family from THEIR OWN recipe list only (use recipe ids). Each night needs a dinner; dinner leftovers cover the next day\'s lunch.',
+  'If breakfast recipes are given, also pick a breakfast for each day (repeating a make-ahead breakfast is fine).',
+  'Goals, in order: hit each person\'s daily protein target, keep each person near (not over) their calorie target, respect busy nights (maxMin),',
+  'do not repeat a dinner within the plan, prefer highly rated and not-recently-cooked recipes, share fresh ingredients across the week. Honor the request.',
+  'Return ONLY JSON: {"days":[{"date":"YYYY-MM-DD","dinner_id":str,"breakfast_id":str|null,"why":str,"prep_ahead":str|null}],"summary":str}'
 ].join('\n');
 
 var SHOP_PROMPT = [
