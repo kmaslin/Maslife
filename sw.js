@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (/script\.google(usercontent)?\.com$/.test(url.hostname)) return; // live data: never cached here
 
+  if (url.pathname.endsWith('/version.json')) return; // update check: always live
+
   // The app page: try the network first so updates arrive, fall back to the saved copy offline.
   if (req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith(fetch(req).then(res => {

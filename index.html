@@ -227,7 +227,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <header><div class="wrap">
  <div class="top">
   <div class="logo"><img src="logo.png" alt="Maslife" width="122" height="56"></div>
-  <button class="sync" id="sync" aria-label="Sync status">Loading…</button>
+  <button class="sync" id="sync" title="Refresh">Loading…</button>
   <button class="gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </div>
  <div class="who" id="who"></div>
@@ -263,7 +263,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1816';
+const BUILD='2026.12.23-1825';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -343,7 +343,21 @@ async function load(){
 function pill(){const el=$('#sync');const m={ok:['Synced','#3ff0d2'],saving:['Saving…','#fff'],loading:['Loading…','#fff'],offline:[pending.length?pending.length+' waiting':'Offline','#f0b35a'],locked:['Locked','#f0b35a'],error:['Sync error','#ff6b5e']}[syncState]||['',''];el.textContent=m[0];el.style.setProperty('--c',m[1])}
 addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#ov').classList.contains('on')){const last=ls.get(K.sync)||0;if(Date.now()-last>60000)load();checkVersion()}});
-async function checkVersion(){try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(v.build&&v.build!==BUILD&&!$('#ov').classList.contains('on')&&!$('#cook').classList.contains('on')){const k='maslife.reloadedFor';if(sessionStorage.getItem(k)===v.build)return;sessionStorage.setItem(k,v.build);location.reload()}}catch(e){}}
+// Only reload once the new page itself is being served; browsers and GitHub can hand out the old one for a while after an update.
+async function checkVersion(asked){
+ const busy=()=>$('#ov').classList.contains('on')||$('#cook').classList.contains('on');
+ try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(!v.build||v.build===BUILD||busy())return false;
+  const k='maslife.reloadedFor';if(!asked&&sessionStorage.getItem(k)===v.build)return false;
+  const page=await(await fetch(location.pathname,{cache:'reload'})).text();if(!page.includes(`BUILD='${v.build}'`))return'soon';if(busy())return false;
+  sessionStorage.setItem(k,v.build);location.reload();return true}catch(e){return false}}
+// tapping Synced: save anything waiting, get the latest data, then pick up a new app version if there is one
+let refreshing=false;
+$('#sync').onclick=async()=>{
+ if(!ls.get(K.pass)){showLogin();return}if(refreshing)return;refreshing=true;
+ try{await load();if(syncState==='ok'){const u=await checkVersion(true);if(u==='soon')toast('Data is up to date. An app update is on its way, try again in a few minutes.',4500);else if(!u)toast('Up to date')}
+  else if(syncState==='offline')toast(pending.length?'Can’t reach the Sheet. Your changes are saved here and will sync later.':'Can’t reach the Sheet right now.',4000);
+  else if(syncState==='error')toast('The Sheet had a problem. Try again in a minute.',4000)}
+ finally{refreshing=false}};
 
 // ================= login =================
 function showLogin(wrong){$('#login').classList.add('on');syncState='locked';pill();$('#loginMsg').textContent=wrong?'That passcode didn’t work. Try again.':'Enter the family passcode once on this device.';setTimeout(()=>$('#loginPw').focus(),60)}
