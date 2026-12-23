@@ -263,7 +263,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1530';
+const BUILD='2026.12.23-1545';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -734,10 +734,20 @@ async function labelFlow(meal){
 function fmtAmt(q,unit,scale=1){const v=parseQty(q);const u=String(unit||'').trim();
  if(v==null)return [q,u&&u!=='whole'?u:''].filter(Boolean).join(' ')||'to taste';
  const x=v*scale,num=/^(lb|oz|g|kg|ml)$/.test(u)?String(r1(x)):frac(x),xr=/^(lb|oz|g|kg|ml)$/.test(u)?r1(x):Math.round(x*4)/4;
- if(!u||u==='whole')return num;const pl=xr>1&&/^(cup|clove|can|jar|sprig|slice|bunch|head|package|stick)$/.test(u)?u+'s':u;return num+' '+pl}
-function ingLine(g,scale=1){if(scale===1&&g.RawText)return esc(g.RawText);return `<b>${esc(fmtAmt(g.Qty,g.Unit,scale))}</b> ${esc(g.Label||g.Item||'')}`}
+ if(!u||u==='whole')return num;const pl=xr>1&&num!=='1'&&/^(cup|clove|can|jar|sprig|slice|bunch|head|package|stick)$/.test(u)?u+'s':u;return num+' '+pl}
+// Weight for anything measured by count or cup (potatoes, avocado, rice, cheese…), from the grams used for nutrition, scaled.
+// Skipped where a weight doesn't help: spoons, cans, liquids, lemons/limes, garlic, green onions, herbs, eggs.
+const NO_WT=/\b(lemons?|limes?|garlic|scallions?|green onions?|jalape\S*|chipotle|cilantro|coriander|parsley|basil|rosemary|thyme|eggs?|broth|stock|milk|water|juice|sauce|salsa|vinegar|wine|spray)\b/i;
+function wtOf(g,scale=1){
+ const u=String(g.Unit||'').toLowerCase().replace(/s$/,''),x=n(g.Grams)*scale;
+ if(!x||g.Staple==='Y'||!/^(|whole|cup|head|bunch|slice|piece|medium|large|small|package|stick)$/.test(u)||NO_WT.test((g.Label||'')+' '+(g.Item||'')))return'';
+ const oz=x/28.35;return oz>=15.8?r1(oz/16)+' lb':oz<.5?'':(oz<3?Math.round(oz*2)/2:Math.round(oz))+' oz'}
+const amtOf=(g,scale)=>{const w=wtOf(g,scale),a=fmtAmt(g.Qty,g.Unit,scale);return w&&a?`${w}, ${a}${/^(|whole)$/i.test(String(g.Unit||''))?' whole':''}`:w||a};
+function ingLine(g,scale=1){
+ if(scale===1&&g.RawText){const w=/[\d½¼¾⅓⅔⅛]\s*(lb|oz|g|kg|pound|ounce|gram)s?\b/i.test(g.RawText)?'':wtOf(g);return(w?`<b>${w}</b> · `:'')+esc(g.RawText)}
+ const w=wtOf(g,scale),a=fmtAmt(g.Qty,g.Unit,scale);return w?`<b>${w}</b> ${esc(g.Label||g.Item||'')} (${esc(a)})`:`<b>${esc(a)}</b> ${esc(g.Label||g.Item||'')}`}
 // steps carry {n} tokens → "flour (1 cup)", scaled to the batch
-function stepHtml(text,ings,scale=1){return esc(text).replace(/\{(\d+)\}/g,(m,k)=>{const g=ings[+k-1];if(!g)return m;return `<b>${esc(g.Label||g.Item||'')}</b> <span class="amt">(${esc(fmtAmt(g.Qty,g.Unit,scale))})</span>`})}
+function stepHtml(text,ings,scale=1){return esc(text).replace(/\{(\d+)\}/g,(m,k)=>{const g=ings[+k-1];if(!g)return m;return `<b>${esc(g.Label||g.Item||'')}</b> <span class="amt">(${esc(amtOf(g,scale))})</span>`})}
 function saveRecipeData(r,ings,status){
  if(!r.RecipeID)r.RecipeID=uid('r');r.Status=status||r.Status||'active';
  Object.assign(r,recipeTotals(ings));perCupFields(r);
