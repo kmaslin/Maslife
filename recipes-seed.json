@@ -3410,15 +3410,15 @@
   "cook_min": 65,
   "yield_cups": null,
   "servings": 4,
-  "notes": "Use the UK Heinz Beanz; US baked beans are sweeter. Plan portions: Keith 1 potato, Leigh Ann ¾. For Iain, mix his tuna with plain mayo before adding the sriracha. Leftovers: store potatoes and toppings separately.",
+  "notes": "Once a week or so because of mercury; use chunk light, not albacore; Iain 1 can of tuna or less. Use the UK Heinz Beanz; US baked beans are sweeter. Plan portions: Keith 1 potato, Leigh Ann ¾. For Iain, mix his tuna with plain mayo before adding the sriracha. Leftovers: store potatoes and toppings separately.",
   "ingredients": [
    {
-    "raw": "4 russet potatoes (10 oz each)",
-    "qty": 4,
-    "unit": "whole",
+    "raw": "2 lb russet potatoes (4 potatoes, about 8 oz each)",
+    "qty": 2,
+    "unit": "lb",
     "label": "russet potatoes",
     "item": "potatoes russet flesh and skin raw",
-    "grams": 1132,
+    "grams": 907,
     "section": "Produce",
     "pantry_staple": false
    },
@@ -3463,12 +3463,12 @@
     "pantry_staple": false
    },
    {
-    "raw": "4 cans (5 oz) chunk light tuna in water, drained",
-    "qty": 4,
+    "raw": "6 cans (5 oz each) chunk light tuna in water, drained (about 1½ lb drained)",
+    "qty": 6,
     "unit": "can",
     "label": "tuna",
     "item": "tuna light canned in water drained",
-    "grams": 452,
+    "grams": 678,
     "section": "Canned Goods",
     "pantry_staple": false
    },
@@ -3483,7 +3483,7 @@
     "pantry_staple": false
    },
    {
-    "raw": "¾ cup shredded sharp English cheddar",
+    "raw": "¾ cup (3 oz) shredded sharp English cheddar",
     "qty": 0.75,
     "unit": "cup",
     "label": "sharp English cheddar",
@@ -3491,23 +3491,33 @@
     "grams": 85,
     "section": "Dairy & Eggs",
     "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp plain nonfat Greek yogurt",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 30,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
    }
   ],
   "steps": [
    {
-    "text": "Heat the oven to 400°F. Prick {1} all over with a fork, then rub with {2} and {3}.",
+    "text": "Heat the oven to 400°F. Prick {1} all over with a fork (one 8 oz potato per serving), then rub with {2} and {3}.",
     "timer_min": null
    },
    {
     "text": "Bake the potatoes right on the rack until the skin is crisp and a knife slides in easily.",
-    "timer_min": 65
+    "timer_min": 55
    },
    {
     "text": "Stir {4} and {5} together. This is the sriracha mayo. Set aside about a third of it for the drizzle.",
     "timer_min": null
    },
    {
-    "text": "Mix {6} with the rest of the sriracha mayo.",
+    "text": "Mix {6} with {9} and the rest of the sriracha mayo.",
     "timer_min": null
    },
    {
@@ -3522,6 +3532,7 @@
     "text": "Divide {8} between the hot potatoes (3 tbsp each). Add the beans (a scant ½ cup each) and the tuna, then drizzle with the saved sriracha mayo (about 2 tsp each).",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
