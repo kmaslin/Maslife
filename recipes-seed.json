@@ -180,7 +180,7 @@
     "qty": 1,
     "unit": "cup",
     "label": "corn",
-    "item": "corn frozen",
+    "item": "corn sweet yellow frozen kernels cut off cob unprepared",
     "grams": 145,
     "section": "Frozen",
     "pantry_staple": false
@@ -190,7 +190,7 @@
     "qty": 3,
     "unit": "cup",
     "label": "cooked brown rice",
-    "item": "rice brown cooked",
+    "item": "rice brown long-grain cooked",
     "grams": 585,
     "section": "Pantry",
     "pantry_staple": false
@@ -200,7 +200,7 @@
     "qty": 1,
     "unit": "cup",
     "label": "salsa",
-    "item": "salsa",
+    "item": "sauce salsa ready-to-serve",
     "grams": 250,
     "section": "Pantry",
     "pantry_staple": false
@@ -210,7 +210,7 @@
     "qty": 0.75,
     "unit": "cup",
     "label": "cheddar",
-    "item": "cheddar cheese shredded",
+    "item": "cheddar cheese",
     "grams": 85,
     "section": "Dairy & Eggs",
     "pantry_staple": false
@@ -253,7 +253,8 @@
     "text": "Build bowls: {5}, the turkey mix, then {6}, {7}, {8} and a spoon of {9} (instead of sour cream).",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Pan-Seared Salmon with Zucchini & Quinoa",
@@ -520,7 +521,7 @@
     "qty": 3,
     "unit": "cup",
     "label": "cooked rice",
-    "item": "rice white cooked",
+    "item": "rice white long-grain regular cooked",
     "grams": 474,
     "section": "Pantry",
     "pantry_staple": false
@@ -561,7 +562,8 @@
     "text": "Return the protein, pour in the sauce and toss 1 minute until glossy. Serve over {13} topped with {14}.",
     "timer_min": 1
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Lean Burgers with Side Salad",
@@ -780,7 +782,7 @@
     "qty": 0.25,
     "unit": "cup",
     "label": "milk",
-    "item": "milk 2%",
+    "item": "milk reduced fat fluid 2% milkfat",
     "grams": 60,
     "section": "Dairy & Eggs",
     "pantry_staple": false
@@ -847,7 +849,8 @@
     "text": "Rest the meat 5 minutes, slice against the grain, and serve with the mash and asparagus.",
     "timer_min": 5
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Baked Turkey Pasta",
@@ -1242,7 +1245,7 @@
     "qty": 0.5,
     "unit": "cup",
     "label": "salsa",
-    "item": "salsa",
+    "item": "sauce salsa ready-to-serve",
     "grams": 125,
     "section": "Pantry",
     "pantry_staple": false
@@ -1269,7 +1272,8 @@
     "text": "Warm {11} in a dry skillet and serve with {12} and {13}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Asian Turkey Lettuce Wraps",
@@ -1310,7 +1314,7 @@
     "qty": 1,
     "unit": "cup",
     "label": "cooked brown rice",
-    "item": "rice brown cooked",
+    "item": "rice brown long-grain cooked",
     "grams": 195,
     "section": "Pantry",
     "pantry_staple": false
@@ -1427,7 +1431,8 @@
     "text": "Spoon into {2} cups over a little {3}, and top with {12}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Blackened Fish Tacos with Slaw & Avocado Crema",
@@ -1614,7 +1619,7 @@
     "qty": 12,
     "unit": "oz",
     "label": "chicken sausage",
-    "item": "sausage chicken cooked",
+    "item": "sausage chicken",
     "grams": 340,
     "section": "Meat & Seafood",
     "pantry_staple": false
@@ -1704,7 +1709,7 @@
     "qty": 1.5,
     "unit": "cup",
     "label": "cooked brown rice",
-    "item": "rice brown cooked",
+    "item": "rice brown long-grain cooked",
     "grams": 290,
     "section": "Pantry",
     "pantry_staple": false
@@ -1731,7 +1736,8 @@
     "text": "Return the sausage, fold in {9} until wilted, and serve over {10}.",
     "timer_min": 2
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Pork Chops with Apple-Rosemary Pan Sauce",
@@ -1910,7 +1916,7 @@
     "qty": 1.5,
     "unit": "cup",
     "label": "corn",
-    "item": "corn frozen",
+    "item": "corn sweet yellow frozen kernels cut off cob unprepared",
     "grams": 220,
     "section": "Frozen",
     "pantry_staple": false
@@ -2037,7 +2043,8 @@
     "text": "Mash about ½ cup of the beans against the pot to thicken it, then stir in {12}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Korean Beef Bowls",
@@ -2051,7 +2058,7 @@
   "cook_min": 15,
   "yield_cups": 9,
   "servings": null,
-  "notes": "Lighter plate: half the rice or slaw instead; full bowl for bigger appetites.",
+  "notes": "Lighter plate: half the rice or slaw instead; full bowl for bigger appetites. USDA has no entry for gochujang, so its nutrition uses hoisin sauce, which is close in calories and carbs.",
   "ingredients": [
    {
     "raw": "1.5 lb 96% lean ground beef",
@@ -2068,7 +2075,7 @@
     "qty": 2,
     "unit": "tbsp",
     "label": "gochujang",
-    "item": "gochujang",
+    "item": "sauce hoisin",
     "grams": 40,
     "section": "Pantry",
     "pantry_staple": false
@@ -2128,7 +2135,7 @@
     "qty": 3,
     "unit": "cup",
     "label": "cooked rice",
-    "item": "rice white cooked",
+    "item": "rice white long-grain regular cooked",
     "grams": 474,
     "section": "Pantry",
     "pantry_staple": false
@@ -2181,7 +2188,8 @@
     "text": "Serve over {8} (or a slaw for a lighter bowl) with {9}, {10} and {11}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Chicken Tikka",
@@ -2673,7 +2681,7 @@
     "qty": 2,
     "unit": "whole",
     "label": "sweet potatoes",
-    "item": "sweet potato raw",
+    "item": "sweet potato, raw, unprepared",
     "grams": 400,
     "section": "Produce",
     "pantry_staple": false
@@ -2696,7 +2704,8 @@
     "text": "Rest 5 minutes and slice.",
     "timer_min": 5
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Protein Cottage Cheese Waffles",
@@ -2894,7 +2903,7 @@
     "qty": 0.5,
     "unit": "cup",
     "label": "light cheddar",
-    "item": "cheddar cheese reduced fat",
+    "item": "cheese mexican blend reduced fat",
     "grams": 60,
     "section": "Dairy & Eggs",
     "pantry_staple": false
@@ -2971,7 +2980,8 @@
     "text": "Add {4} and the burger sauce just before eating.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Hot Honey Chicken Bowls",
@@ -3002,7 +3012,7 @@
     "qty": 4,
     "unit": "cup",
     "label": "cooked jasmine rice",
-    "item": "rice white cooked",
+    "item": "rice white long-grain regular cooked",
     "grams": 800,
     "section": "Pantry",
     "pantry_staple": false
@@ -3119,7 +3129,8 @@
     "text": "Divide {2} between 4 bowls. Add the broccoli, chicken and {4}, drizzle with the hot honey and sprinkle with {7}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Protein Taco Pasta Bowls",
@@ -3162,7 +3173,7 @@
     "qty": 2,
     "unit": "cup",
     "label": "salsa",
-    "item": "salsa",
+    "item": "sauce salsa ready-to-serve",
     "grams": 500,
     "section": "Pantry",
     "pantry_staple": false
@@ -3172,7 +3183,7 @@
     "qty": 0.75,
     "unit": "cup",
     "label": "light cheddar",
-    "item": "cheddar cheese reduced fat",
+    "item": "cheese mexican blend reduced fat",
     "grams": 80,
     "section": "Dairy & Eggs",
     "pantry_staple": false
@@ -3229,7 +3240,8 @@
     "text": "Divide between 4 bowls and top with {5} (instead of sour cream) and {6}.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  },
  {
   "name": "Mediterranean Chicken Bowls",
@@ -3417,7 +3429,7 @@
     "qty": 2,
     "unit": "lb",
     "label": "russet potatoes",
-    "item": "potatoes russet flesh and skin raw",
+    "item": "potatoes russet raw",
     "grams": 907,
     "section": "Produce",
     "pantry_staple": false
@@ -3533,6 +3545,1844 @@
     "timer_min": null
    }
   ],
-  "rev": 2
+  "rev": 3
+ },
+ {
+  "name": "Sheet-Pan Chili-Lime Chicken Fajitas",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick",
+   "kid friendly",
+   "sheet pan",
+   "meal prep"
+  ],
+  "prep_min": 10,
+  "cook_min": 22,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Plan portions: Keith 1¼ servings with 3 small corn tortillas, Leigh Ann 1 with 2. Iain: 1 with tortillas or rice. Tortillas are not in the recipe or its calories. Next-day lunch: over greens with salsa and Greek yogurt.",
+  "ingredients": [
+   {
+    "raw": "3 lb chicken breast, sliced ½ inch thin",
+    "qty": 3,
+    "unit": "lb",
+    "label": "chicken breast",
+    "item": "chicken breast raw",
+    "grams": 1361,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 bell peppers, sliced",
+    "qty": 3,
+    "unit": "whole",
+    "label": "bell peppers",
+    "item": "peppers sweet red raw",
+    "grams": 450,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 large onion, sliced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "onion",
+    "item": "onions raw",
+    "grams": 250,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp chili powder",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "chili powder",
+    "item": "chili powder",
+    "grams": 5.4,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp cumin",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 2.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp smoked paprika",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 2.3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 limes, juiced (about ¼ cup)",
+    "qty": 2,
+    "unit": "whole",
+    "label": "limes",
+    "item": "lime juice raw",
+    "grams": 60,
+    "section": "Produce",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425°F. Line 2 sheet pans with foil.",
+    "timer_min": null
+   },
+   {
+    "text": "Mix {5}, {6}, {7}, {8} and {9} in a small bowl.",
+    "timer_min": null
+   },
+   {
+    "text": "Toss {1}, {2} and {3} with {4} and the spice mix. Spread in one layer over both pans.",
+    "timer_min": null
+   },
+   {
+    "text": "Roast until the chicken reads 165°F, swapping the pans halfway.",
+    "timer_min": 18
+   },
+   {
+    "text": "Broil on high until the edges char.",
+    "timer_min": 2
+   },
+   {
+    "text": "Squeeze the juice of {10} over everything and serve.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Turkey Black Bean Chili",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "one pot",
+   "chili",
+   "meal prep",
+   "freezer friendly"
+  ],
+  "prep_min": 10,
+  "cook_min": 30,
+  "yield_cups": 11,
+  "servings": 6,
+  "notes": "Plan portions: Keith 2½ cups, Leigh Ann 1¾ cups. About ½ cup cooked rice each fits (not in the calories). The 11-cup yield is an estimate; measure the pot once. Better the next day.",
+  "ingredients": [
+   {
+    "raw": "2½ lb 99% lean ground turkey",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "ground turkey",
+    "item": "ground turkey fat free raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 medium onion, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "onion",
+    "item": "onions raw",
+    "grams": 200,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 bell pepper, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "bell pepper",
+    "item": "peppers sweet red raw",
+    "grams": 150,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp chili powder",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "chili powder",
+    "item": "chili powder",
+    "grams": 16.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp cumin",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 4.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp smoked paprika",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 2.3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¼ tsp cayenne",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "cayenne",
+    "item": "pepper red or cayenne",
+    "grams": 0.5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 cans (15 oz each) black beans, rinsed and drained",
+    "qty": 2,
+    "unit": "can",
+    "label": "black beans",
+    "item": "black beans canned drained",
+    "grams": 500,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 can (14.5 oz) fire-roasted diced tomatoes, with juice",
+    "qty": 1,
+    "unit": "can",
+    "label": "fire-roasted tomatoes",
+    "item": "tomatoes diced canned",
+    "grams": 411,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 small can (6 oz) tomato paste",
+    "qty": 1,
+    "unit": "can",
+    "label": "tomato paste",
+    "item": "tomato paste canned",
+    "grams": 170,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup low-sodium chicken broth",
+    "qty": 1,
+    "unit": "cup",
+    "label": "chicken broth",
+    "item": "broth chicken low sodium",
+    "grams": 240,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup plain nonfat Greek yogurt, for topping",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 180,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown {1} with {2} and {3} in a large pot over medium-high, breaking up the meat, until no pink remains.",
+    "timer_min": 10
+   },
+   {
+    "text": "Stir in {4}, {5}, {6}, {7} and {8} until fragrant.",
+    "timer_min": 1
+   },
+   {
+    "text": "Add {9}, {10}, {11} and {12}. Bring to a boil, then simmer on medium-low, stirring now and then.",
+    "timer_min": 15
+   },
+   {
+    "text": "Top each serving with 2 tbsp of {13}.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Turkey Sweet Potato Hash",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick",
+   "meal prep"
+  ],
+  "prep_min": 10,
+  "cook_min": 20,
+  "yield_cups": 10,
+  "servings": 6,
+  "notes": "Plan portions: Keith 2½ cups, Leigh Ann 2 cups. The 10-cup yield is an estimate; measure it once. A fried egg on top adds about 70 cal and 6 g protein.",
+  "ingredients": [
+   {
+    "raw": "2½ lb 99% lean ground turkey",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "ground turkey",
+    "item": "ground turkey fat free raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1¼ lb sweet potatoes (2 large, about 10 oz each), cut into ½-inch cubes",
+    "qty": 1.25,
+    "unit": "lb",
+    "label": "sweet potatoes",
+    "item": "sweet potato, raw, unprepared",
+    "grams": 567,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 medium onion, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "onion",
+    "item": "onions raw",
+    "grams": 200,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 bell peppers, diced",
+    "qty": 2,
+    "unit": "whole",
+    "label": "bell peppers",
+    "item": "peppers sweet red raw",
+    "grams": 300,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp smoked paprika",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 4.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp cumin",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 2.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Put {2} in a microwave-safe bowl with 2 tbsp water, cover, and microwave until just tender.",
+    "timer_min": 5
+   },
+   {
+    "text": "Brown {1} in a large skillet over medium-high until no pink remains. Move it to a plate.",
+    "timer_min": 7
+   },
+   {
+    "text": "Heat {5} in the same skillet. Cook the sweet potatoes, {3} and {4}, stirring only now and then, until the edges crisp.",
+    "timer_min": 10
+   },
+   {
+    "text": "Return the turkey to the skillet with {6}, {7}, {8} and {9}. Stir until hot.",
+    "timer_min": 2
+   }
+  ]
+ },
+ {
+  "name": "Taco Turkey Stuffed Sweet Potatoes",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick",
+   "kid friendly",
+   "meal prep"
+  ],
+  "prep_min": 10,
+  "cook_min": 20,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Plan portions: Keith 1½ potatoes, Leigh Ann 1, Iain 1. For lunch, pack the salsa, yogurt and cilantro separately and add them after reheating.",
+  "ingredients": [
+   {
+    "raw": "3 lb sweet potatoes (6 potatoes, about 8 oz each)",
+    "qty": 3,
+    "unit": "lb",
+    "label": "sweet potatoes",
+    "item": "sweet potato, raw, unprepared",
+    "grams": 1361,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2½ lb 99% lean ground turkey",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "ground turkey",
+    "item": "ground turkey fat free raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp chili powder",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "chili powder",
+    "item": "chili powder",
+    "grams": 8.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp cumin",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 4.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp onion powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "onion powder",
+    "item": "onion powder",
+    "grams": 2.4,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp smoked paprika",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 2.3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 cup salsa",
+    "qty": 1,
+    "unit": "cup",
+    "label": "salsa",
+    "item": "sauce salsa ready-to-serve",
+    "grams": 250,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup plain nonfat Greek yogurt",
+    "qty": 1,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 240,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ cup chopped cilantro",
+    "qty": 0.25,
+    "unit": "cup",
+    "label": "cilantro",
+    "item": "cilantro raw",
+    "grams": 4,
+    "section": "Produce",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Prick {1} all over with a fork (one 8 oz potato per serving). Microwave in two batches, turning halfway, until soft all the way through; about 10 minutes a batch.",
+    "timer_min": 20
+   },
+   {
+    "text": "Meanwhile, brown {2} in a large skillet over medium-high until no pink remains.",
+    "timer_min": 8
+   },
+   {
+    "text": "Stir in {3}, {4}, {5}, {6}, {7}, {8} and ½ cup water. Simmer until saucy.",
+    "timer_min": 3
+   },
+   {
+    "text": "Split the potatoes and fill each with a sixth of the turkey (about ¾ cup).",
+    "timer_min": null
+   },
+   {
+    "text": "Top each with a sixth of {9}, {10} and {11}: about 2½ tbsp salsa and 2½ tbsp yogurt.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Turkey Sweet Potato Chili",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "one pot",
+   "chili",
+   "meal prep",
+   "freezer friendly"
+  ],
+  "prep_min": 10,
+  "cook_min": 32,
+  "yield_cups": 12,
+  "servings": 6,
+  "notes": "Plan portions: Keith 3 cups, Leigh Ann 2¼ cups. The 12-cup yield is an estimate; measure the pot once.",
+  "ingredients": [
+   {
+    "raw": "2½ lb 99% lean ground turkey",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "ground turkey",
+    "item": "ground turkey fat free raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 medium onion, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "onion",
+    "item": "onions raw",
+    "grams": 200,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 bell pepper, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "bell pepper",
+    "item": "peppers sweet red raw",
+    "grams": 150,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp chili powder",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "chili powder",
+    "item": "chili powder",
+    "grams": 16.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp cumin",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 4.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp smoked paprika",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 2.3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¼ tsp cayenne",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "cayenne",
+    "item": "pepper red or cayenne",
+    "grams": 0.5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 lb sweet potato (1 large), cut into ½-inch cubes",
+    "qty": 1,
+    "unit": "lb",
+    "label": "sweet potato",
+    "item": "sweet potato, raw, unprepared",
+    "grams": 454,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 can (15 oz each) black beans, rinsed and drained",
+    "qty": 1,
+    "unit": "can",
+    "label": "black beans",
+    "item": "black beans canned drained",
+    "grams": 250,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 can (14.5 oz) fire-roasted diced tomatoes, with juice",
+    "qty": 1,
+    "unit": "can",
+    "label": "fire-roasted tomatoes",
+    "item": "tomatoes diced canned",
+    "grams": 411,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 small can (6 oz) tomato paste",
+    "qty": 1,
+    "unit": "can",
+    "label": "tomato paste",
+    "item": "tomato paste canned",
+    "grams": 170,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ cups low-sodium chicken broth",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "chicken broth",
+    "item": "broth chicken low sodium",
+    "grams": 360,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup plain nonfat Greek yogurt, for topping",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 180,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown {1} with {2} and {3} in a large pot over medium-high, breaking up the meat, until no pink remains.",
+    "timer_min": 10
+   },
+   {
+    "text": "Stir in {4}, {5}, {6}, {7} and {8} until fragrant.",
+    "timer_min": 1
+   },
+   {
+    "text": "Add {9}, {10}, {11}, {12} and {13}. Bring to a boil, cover, and simmer on medium-low until the sweet potato is tender.",
+    "timer_min": 18
+   },
+   {
+    "text": "Top each serving with 2 tbsp of {14}, plus hot sauce if you like.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Sheet-Pan Cajun Salmon & Green Beans",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick",
+   "sheet pan"
+  ],
+  "prep_min": 10,
+  "cook_min": 17,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Plan portions: Keith 1¼ servings, Leigh Ann 1. Iain: 1 with rice or potatoes; skip the cayenne on his piece. Wild or sockeye salmon is lower in calories. Next-day lunch: cold over greens, or reheat at 50% power for 1 to 2 minutes.",
+  "ingredients": [
+   {
+    "raw": "2½ lb salmon fillet, cut into 6 pieces (about 6½ oz each)",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "salmon",
+    "item": "salmon atlantic raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 lb green beans, trimmed",
+    "qty": 2,
+    "unit": "lb",
+    "label": "green beans",
+    "item": "green beans raw",
+    "grams": 907,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp smoked paprika",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 4.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3.1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp onion powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "onion powder",
+    "item": "onion powder",
+    "grams": 2.4,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp oregano",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "oregano",
+    "item": "oregano dried",
+    "grams": 1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp cayenne",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "cayenne",
+    "item": "pepper red or cayenne",
+    "grams": 0.9,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 lemon, juiced (about 3 tbsp)",
+    "qty": 1,
+    "unit": "whole",
+    "label": "lemon",
+    "item": "lemon juice raw",
+    "grams": 45,
+    "section": "Produce",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425°F. Toss {2} with {3} on a large sheet pan and roast.",
+    "timer_min": 5
+   },
+   {
+    "text": "Mix {4}, {5}, {6}, {7}, {8} and {9}. Pat {1} dry and rub the mix over the top.",
+    "timer_min": null
+   },
+   {
+    "text": "Set the salmon among the beans and roast until it flakes easily and reads 145°F.",
+    "timer_min": 12
+   },
+   {
+    "text": "Squeeze the juice of {10} over everything.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Honey-Sriracha Salmon Bowls",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick"
+  ],
+  "prep_min": 15,
+  "cook_min": 10,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Plan portions: Keith 1¼ servings, Leigh Ann 1. Iain: regular rice instead of cauliflower rice. Edamame is a good extra (not in the calories). Cauliflower rice, slaw and cucumber amounts were not in the original, so they are estimates.",
+  "ingredients": [
+   {
+    "raw": "2½ lb skinless salmon, cut into 1-inch cubes",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "salmon",
+    "item": "salmon atlantic raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2½ tbsp low-sodium soy sauce",
+    "qty": 2.5,
+    "unit": "tbsp",
+    "label": "soy sauce",
+    "item": "soy sauce low sodium",
+    "grams": 40,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1¼ tbsp honey",
+    "qty": 1.25,
+    "unit": "tbsp",
+    "label": "honey",
+    "item": "honey",
+    "grams": 26,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1¼ tbsp sriracha",
+    "qty": 1.25,
+    "unit": "tbsp",
+    "label": "sriracha",
+    "item": "sauce hot chile sriracha",
+    "grams": 21,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tsp sesame oil",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "sesame oil",
+    "item": "sesame oil",
+    "grams": 4.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 garlic cloves, minced",
+    "qty": 2,
+    "unit": "clove",
+    "label": "garlic",
+    "item": "garlic raw",
+    "grams": 6,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 bags (12 oz each) frozen cauliflower rice",
+    "qty": 2,
+    "unit": "bag",
+    "label": "cauliflower rice",
+    "item": "cauliflower rice frozen",
+    "grams": 680,
+    "section": "Frozen",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 bag (14 oz) coleslaw mix",
+    "qty": 1,
+    "unit": "bag",
+    "label": "coleslaw mix",
+    "item": "cabbage raw",
+    "grams": 397,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 large cucumber, sliced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "cucumber",
+    "item": "cucumber raw",
+    "grams": 300,
+    "section": "Produce",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk {2}, {3}, {4}, {5} and {6}. This is the sauce. Pour half into a small bowl and save it for serving.",
+    "timer_min": null
+   },
+   {
+    "text": "Toss {1} with the other half of the sauce.",
+    "timer_min": null
+   },
+   {
+    "text": "Air fry at 400°F in one layer, in two batches if needed, until it flakes easily. Or sear in a nonstick skillet over medium-high, 2 minutes a side.",
+    "timer_min": 8
+   },
+   {
+    "text": "Meanwhile, cook {7} in a skillet over medium-high until hot and dry.",
+    "timer_min": 6
+   },
+   {
+    "text": "Build bowls: a sixth each of the cauliflower rice, {8}, {9} and the salmon. Drizzle with the saved sauce (about 2 tsp each).",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Juicy Turkey Burgers",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "high protein",
+   "quick",
+   "kid friendly",
+   "grill",
+   "freezer friendly"
+  ],
+  "prep_min": 15,
+  "cook_min": 10,
+  "yield_cups": null,
+  "servings": 9,
+  "notes": "Makes 9 patties; 1 serving is 1 patty. Plan portions: Keith 2, Leigh Ann 1½, each in lettuce or on a light bun. Iain: 1 on a regular bun. Buns are not in the recipe or its calories. Sauce amounts are estimates. Use 93% lean; 99% dries out.",
+  "ingredients": [
+   {
+    "raw": "3 lb 93% lean ground turkey",
+    "qty": 3,
+    "unit": "lb",
+    "label": "ground turkey",
+    "item": "turkey ground 93% lean raw",
+    "grams": 1361,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup grated zucchini, squeezed dry (from 1 medium zucchini)",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "grated zucchini",
+    "item": "zucchini raw",
+    "grams": 150,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 tbsp (1.3 oz) grated parmesan",
+    "qty": 6,
+    "unit": "tbsp",
+    "label": "parmesan",
+    "item": "parmesan cheese grated",
+    "grams": 37,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ tbsp Worcestershire sauce",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "Worcestershire",
+    "item": "worcestershire sauce",
+    "grams": 25,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp smoked paprika",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 6.9,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ tsp garlic powder",
+    "qty": 1.5,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 4.7,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ tsp onion powder",
+    "qty": 1.5,
+    "unit": "tsp",
+    "label": "onion powder",
+    "item": "onion powder",
+    "grams": 3.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ tsp salt",
+    "qty": 1.5,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 9.0,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ cup plain nonfat Greek yogurt",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 120,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp sriracha",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "sriracha",
+    "item": "sauce hot chile sriracha",
+    "grams": 17,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp lime juice",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "lime juice",
+    "item": "lime juice raw",
+    "grams": 15,
+    "section": "Produce",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Gently mix {1}, {2}, {3}, {4}, {5}, {6}, {7} and {8} until just combined. Shape into patties about 5½ oz each (9 for a single batch).",
+    "timer_min": null
+   },
+   {
+    "text": "Cook on a grill or in a nonstick skillet over medium-high, 4 to 5 minutes a side, until 165°F inside.",
+    "timer_min": 10
+   },
+   {
+    "text": "Stir {9}, {10} and {11} together and spoon about 1 tbsp over each burger.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Chipotle Chicken Burrito Bowls",
+  "source": "November 2026 weekly meal plan",
+  "tags": [
+   "lunch",
+   "high protein",
+   "meal prep"
+  ],
+  "prep_min": 15,
+  "cook_min": 25,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Plan portions: Keith 1 bowl, Leigh Ann ¾. Cut from 3½ lb chicken for 5 bowls to 2½ lb for 6, to fit the current lunch targets. Allow 30 minutes to marinate. Refrigerate what you will eat within 4 days and freeze the rest.",
+  "ingredients": [
+   {
+    "raw": "2½ lb chicken breast",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "chicken breast",
+    "item": "chicken breast raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 chipotle peppers in adobo, minced, plus 1 tbsp of the sauce",
+    "qty": 2,
+    "unit": "whole",
+    "label": "chipotle peppers in adobo",
+    "item": "chipotle peppers in adobo canned",
+    "grams": 45,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 limes, juiced (about ¼ cup)",
+    "qty": 2,
+    "unit": "whole",
+    "label": "limes",
+    "item": "lime juice raw",
+    "grams": 60,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 garlic cloves, minced",
+    "qty": 3,
+    "unit": "clove",
+    "label": "garlic",
+    "item": "garlic raw",
+    "grams": 9,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tsp cumin",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "cumin",
+    "item": "cumin ground",
+    "grams": 4.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1¼ cups dry long-grain white rice",
+    "qty": 1.25,
+    "unit": "cup",
+    "label": "dry white rice",
+    "item": "rice white long grain raw",
+    "grams": 231,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 cans (15 oz each) black beans, rinsed and drained",
+    "qty": 2,
+    "unit": "can",
+    "label": "black beans",
+    "item": "black beans canned drained",
+    "grams": 500,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1¼ cups frozen corn, thawed",
+    "qty": 1.25,
+    "unit": "cup",
+    "label": "corn",
+    "item": "corn sweet yellow frozen kernels cut off cob unprepared",
+    "grams": 205,
+    "section": "Frozen",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ cups salsa",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "salsa",
+    "item": "sauce salsa ready-to-serve",
+    "grams": 375,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup plain nonfat Greek yogurt",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 180,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix {2}, the juice of {3}, {4}, {5}, {6} and {7}. Coat {1} and marinate in the fridge.",
+    "timer_min": 30
+   },
+   {
+    "text": "Heat the oven to 425°F. Bake the chicken on a lined sheet pan until 165°F inside.",
+    "timer_min": 22
+   },
+   {
+    "text": "Meanwhile, simmer {8} with twice its volume of water, covered, on low until tender.",
+    "timer_min": 18
+   },
+   {
+    "text": "Rest the chicken, then slice it.",
+    "timer_min": 5
+   },
+   {
+    "text": "Divide the chicken, rice, {9} and {10} evenly between the containers (1 per serving).",
+    "timer_min": null
+   },
+   {
+    "text": "When you eat, add ¼ cup of {11} and 2 tbsp of {12} to each bowl.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Protein Yogurt Bowl",
+  "source": "November 2026 weekly meal plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "high protein"
+  ],
+  "prep_min": 5,
+  "cook_min": 0,
+  "yield_cups": null,
+  "servings": 1,
+  "notes": "Plan portions: Keith 1, Leigh Ann ¾.",
+  "ingredients": [
+   {
+    "raw": "1 cup plain nonfat Greek yogurt",
+    "qty": 1,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 240,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 scoop vanilla whey protein powder (about 30 g)",
+    "qty": 1,
+    "unit": "scoop",
+    "label": "vanilla protein powder",
+    "item": "protein powder whey based",
+    "grams": 30,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup blueberries or mixed berries",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "berries",
+    "item": "blueberries raw",
+    "grams": 74,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ cup granola",
+    "qty": 0.25,
+    "unit": "cup",
+    "label": "granola",
+    "item": "granola",
+    "grams": 28,
+    "section": "Pantry",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Stir {2} into {1} until smooth.",
+    "timer_min": null
+   },
+   {
+    "text": "Top with {3} and {4}.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Banana Protein Pancakes",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "high protein",
+   "kid friendly"
+  ],
+  "prep_min": 5,
+  "cook_min": 8,
+  "yield_cups": null,
+  "servings": 1,
+  "notes": "Plan portions: 1 serving each. Good use for overripe bananas.",
+  "ingredients": [
+   {
+    "raw": "1 medium ripe banana, peeled",
+    "qty": 1,
+    "unit": "whole",
+    "label": "banana",
+    "item": "banana raw",
+    "grams": 118,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 large eggs",
+    "qty": 2,
+    "unit": "whole",
+    "label": "eggs",
+    "item": "egg whole raw",
+    "grams": 100,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ scoop vanilla whey protein powder (about 15 g)",
+    "qty": 0.5,
+    "unit": "scoop",
+    "label": "vanilla protein powder",
+    "item": "protein powder whey based",
+    "grams": 15,
+    "section": "Pantry",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash {1} until smooth, then whisk in {2} and {3}. Or blend everything.",
+    "timer_min": null
+   },
+   {
+    "text": "Heat a nonstick pan over medium-low. Cook small pancakes, about 2 tbsp batter each, until set underneath, about 2 minutes a side.",
+    "timer_min": 8
+   }
+  ]
+ },
+ {
+  "name": "Banana Protein Smoothie",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "high protein"
+  ],
+  "prep_min": 5,
+  "cook_min": 0,
+  "yield_cups": null,
+  "servings": 1,
+  "notes": "Plan portions: 1 each. Peel and slice ripe bananas before freezing.",
+  "ingredients": [
+   {
+    "raw": "½ medium banana, peeled and frozen",
+    "qty": 0.5,
+    "unit": "whole",
+    "label": "frozen banana",
+    "item": "banana raw",
+    "grams": 59,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 scoop vanilla whey protein powder (about 30 g)",
+    "qty": 1,
+    "unit": "scoop",
+    "label": "vanilla protein powder",
+    "item": "protein powder whey based",
+    "grams": 30,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup unsweetened almond milk",
+    "qty": 1,
+    "unit": "cup",
+    "label": "unsweetened almond milk",
+    "item": "almond milk unsweetened",
+    "grams": 240,
+    "section": "Beverages",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp powdered peanut butter (PB2)",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "powdered peanut butter",
+    "item": "peanut flour defatted",
+    "grams": 13,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup ice",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "ice",
+    "item": "ice",
+    "grams": 70,
+    "section": "Frozen",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend {3}, {2}, {4}, {1} and {5} until smooth.",
+    "timer_min": 1
+   }
+  ]
+ },
+ {
+  "name": "Banana Protein Muffins",
+  "source": "November 2026 fat loss plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "kid friendly",
+   "freezer friendly",
+   "meal prep"
+  ],
+  "prep_min": 10,
+  "cook_min": 20,
+  "yield_cups": null,
+  "servings": 12,
+  "notes": "1 serving is 1 muffin. A snack is 2; for breakfast, have 2 with Greek yogurt. They freeze well.",
+  "ingredients": [
+   {
+    "raw": "2 medium overripe bananas, peeled",
+    "qty": 2,
+    "unit": "whole",
+    "label": "bananas",
+    "item": "banana raw",
+    "grams": 236,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 large eggs",
+    "qty": 2,
+    "unit": "whole",
+    "label": "eggs",
+    "item": "egg whole raw",
+    "grams": 100,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup rolled oats",
+    "qty": 1,
+    "unit": "cup",
+    "label": "rolled oats",
+    "item": "oats rolled dry",
+    "grams": 85,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 scoop vanilla whey protein powder (about 30 g)",
+    "qty": 1,
+    "unit": "scoop",
+    "label": "vanilla protein powder",
+    "item": "protein powder whey based",
+    "grams": 30,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup plain nonfat Greek yogurt",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 120,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tsp baking powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "baking powder",
+    "item": "baking powder",
+    "grams": 4.6,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp cinnamon",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "cinnamon",
+    "item": "cinnamon ground",
+    "grams": 2.6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350°F. Coat a 12-cup muffin tin with cooking spray.",
+    "timer_min": null
+   },
+   {
+    "text": "Blend {1}, {2}, {3}, {4}, {5}, {6} and {7} until smooth.",
+    "timer_min": 1
+   },
+   {
+    "text": "Divide the batter evenly between the cups. Bake until a toothpick comes out clean.",
+    "timer_min": 19
+   },
+   {
+    "text": "Cool in the tin before removing.",
+    "timer_min": 5
+   }
+  ]
+ },
+ {
+  "name": "Protein Oats",
+  "source": "December 2026, written for the weekly plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "high protein"
+  ],
+  "prep_min": 3,
+  "cook_min": 5,
+  "yield_cups": null,
+  "servings": 1,
+  "notes": "Plan portions: Keith 1, Leigh Ann ¾.",
+  "ingredients": [
+   {
+    "raw": "½ cup rolled oats",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "rolled oats",
+    "item": "oats rolled dry",
+    "grams": 42,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup unsweetened almond milk",
+    "qty": 1,
+    "unit": "cup",
+    "label": "unsweetened almond milk",
+    "item": "almond milk unsweetened",
+    "grams": 240,
+    "section": "Beverages",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 scoop vanilla whey protein powder (about 30 g)",
+    "qty": 1,
+    "unit": "scoop",
+    "label": "vanilla protein powder",
+    "item": "protein powder whey based",
+    "grams": 30,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp powdered peanut butter (PB2)",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "powdered peanut butter",
+    "item": "peanut flour defatted",
+    "grams": 13,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup blueberries or mixed berries",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "berries",
+    "item": "blueberries raw",
+    "grams": 74,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ tsp cinnamon",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "cinnamon",
+    "item": "cinnamon ground",
+    "grams": 0.7,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer {1}, {2} and {6} in a small pot over medium, stirring, until creamy. Or microwave in a deep bowl for 2 minutes.",
+    "timer_min": 5
+   },
+   {
+    "text": "Take it off the heat and let it cool 1 minute, so the protein powder stays smooth.",
+    "timer_min": 1
+   },
+   {
+    "text": "Stir in {3} and {4}. Add a splash of water if it is too thick.",
+    "timer_min": null
+   },
+   {
+    "text": "Top with {5}.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Egg & Cheese Breakfast Tacos",
+  "source": "December 2026, written for the weekly plan",
+  "tags": [
+   "breakfast",
+   "quick",
+   "high protein",
+   "kid friendly"
+  ],
+  "prep_min": 5,
+  "cook_min": 10,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "1 serving is 2 tacos. Plan portions: Keith 2 tacos, Leigh Ann 1½, Iain 1 to 2.",
+  "ingredients": [
+   {
+    "raw": "6 large eggs",
+    "qty": 6,
+    "unit": "whole",
+    "label": "eggs",
+    "item": "egg whole raw",
+    "grams": 300,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ cups liquid egg whites",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "egg whites",
+    "item": "egg white raw",
+    "grams": 365,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ tsp salt",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 1.5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp olive oil",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 4.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 cups (2 oz) baby spinach",
+    "qty": 2,
+    "unit": "cup",
+    "label": "baby spinach",
+    "item": "spinach raw",
+    "grams": 60,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup (2 oz) shredded sharp cheddar",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "cheddar",
+    "item": "cheddar cheese",
+    "grams": 57,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 small (6-inch) corn tortillas",
+    "qty": 6,
+    "unit": "whole",
+    "label": "corn tortillas",
+    "item": "tortillas corn",
+    "grams": 156,
+    "section": "Bakery",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup salsa",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "salsa",
+    "item": "sauce salsa ready-to-serve",
+    "grams": 187,
+    "section": "Pantry",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk {1}, {2} and {3}.",
+    "timer_min": null
+   },
+   {
+    "text": "Warm {7} in a dry skillet over medium-high, about 30 seconds a side. Wrap in a towel.",
+    "timer_min": 3
+   },
+   {
+    "text": "Heat {4} in a large nonstick skillet over medium. Add {5} and stir until wilted.",
+    "timer_min": 1
+   },
+   {
+    "text": "Pour in the eggs and stir gently until just set. Take off the heat and fold in {6}.",
+    "timer_min": 5
+   },
+   {
+    "text": "Fill the tortillas evenly (2 tacos per serving) and top each taco with 2 tbsp of {8}.",
+    "timer_min": null
+   }
+  ]
  }
 ]
