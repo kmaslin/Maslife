@@ -136,6 +136,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 .slot.lunch{background:none}
 
 /* shop */
+.sdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}.sdays button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;min-height:48px;padding:4px 0;font-size:11.5px;line-height:1.2}.sdays b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:17px}.sdays .on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}.sdays :disabled{opacity:.35}
 .sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 4px}
 .sitem{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .sitem input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
@@ -178,7 +179,10 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 #cook{position:fixed;inset:0;background:var(--bg);z-index:35;display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #cook.on{display:flex}
 #cook .ct{display:flex;align-items:center;gap:10px}
-#cook .body{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:760px;margin:0 auto;width:100%}
+#cook .body{flex:1;overflow:auto;display:flex;flex-direction:column;max-width:760px;margin:0 auto;width:100%}
+#cook .mid{margin:auto 0;display:flex;flex-direction:column;padding:8px 0}
+#ckBar{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;margin:0 auto;width:100%}#ckBar:not(:empty){padding-top:10px}
+.ctimer{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:12px;min-height:44px;padding:4px 12px;display:flex;gap:8px;align-items:baseline}.ctimer b{font-family:Outfit,system-ui,sans-serif;font-size:20px}.ctimer span{font-size:12px}.ctimer.done{background:var(--acc);color:light-dark(#fff,#03201d)}
 #cook .stxt{font-family:Outfit,system-ui,sans-serif;font-size:clamp(24px,5.4vw,38px);line-height:1.25;font-weight:500}
 #cook .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:0 auto;width:100%}
 #cook .nav .btn{min-height:60px;font-size:18px}
@@ -263,7 +267,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1920';
+const BUILD='2026.12.23-2110';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -377,8 +381,8 @@ const firstName=id=>String(pname(id));
 const recipe=id=>D.Recipes.find(r=>r.RecipeID===id);
 const ingsOf=id=>D.Ingredients.filter(g=>g.RecipeID===id).sort((a,b)=>n(a.Line)-n(b.Line));
 const unitOf=r=>n(r?.YieldCups)>0?'cup':'serving';
-// per-unit nutrition: newest open batch if there is one, else the recipe
-function openBatch(rid){return D.Batches.filter(b=>b.RecipeID===rid&&b.Status!=='done').sort((a,b)=>String(b.CookedDate).localeCompare(a.CookedDate))[0]}
+// per-unit nutrition: newest open batch if there is one (leftovers keep about 5 days), else the recipe
+function openBatch(rid){const old=addDays(today(),-5);return D.Batches.filter(b=>b.RecipeID===rid&&b.Status!=='done'&&String(b.CookedDate)>=old).sort((a,b)=>String(b.CookedDate).localeCompare(a.CookedDate))[0]}
 function perUnit(r){
  if(!r)return{cal:0,pro:0,carb:0,fat:0,unit:'serving'};
  const b=openBatch(r.RecipeID);
@@ -435,8 +439,18 @@ function skipMeal(pid,date,meal,rid){
  put('FoodLog',{...recipeLogRow(pid,rid,meal,0,date,'tap',planLogId(date,meal,pid)),Kind:'skip'})}
 function settlePlan(){
  let k=0;for(let i=14;i>=1;i--){const d=addDays(today(),-i);for(const p of people())for(const m of plannedMeals(p.PersonID,d))if(!m.log){logRecipe(p.PersonID,m.rid,m.meal,portionIn(d,m.meal,p.PersonID),d,'plan');k++}
-  for(const p of people())for(const x of dailyItems(p.PersonID,d))if(!x.log){logDaily(p.PersonID,x,d,n(x.amt));k++}}
+  for(const p of people())for(const x of dailyItems(p.PersonID,d))if(!x.log){logDaily(p.PersonID,x,d,n(x.amt));k++}
+  k+=markCooked(d)}
  if(k)commit()}
+// a planned meal whose day has passed was cooked, unless everyone skipped it; Status 'cooked' keeps it from counting twice
+function markCooked(d){
+ let k=0;if(skipped(d))return k;
+ for(const p of D.MealPlan.filter(p=>p.Date===d&&p.Status==='planned')){const r=recipe(p.RecipeID);if(!r)continue;
+  if(!eatersOn(d).some(pid=>plannedMeals(pid,d).some(m=>m.row===p&&m.log?.Kind!=='skip')))continue;
+  put('MealPlan',{...p,Status:'cooked'});k++;
+  const last=String(r.LastCooked||'');if(last>=addDays(d,-2)&&last<=d)continue; // cooked a day or two ahead and already recorded
+  put('Recipes',{...r,TimesCooked:n(r.TimesCooked)+1,LastCooked:last>d?last:d})}
+ return k}
 function logFood(pid,f,servings,meal,date=VDATE,method='tap'){
  put('FoodLog',foodLogRow(pid,f,servings,meal,date,method));
  if(f.FoodID){const ff=D.Foods.find(x=>x.FoodID===f.FoodID);if(ff)put('Foods',{...ff,TimesUsed:n(ff.TimesUsed)+1,LastUsed:date})}}
@@ -444,6 +458,7 @@ const mealNow=()=>{const h=new Date().getHours();return h<10?'breakfast':h<14?'l
 
 // ================= plan model =================
 // One MealPlan row per date + meal (breakfast, lunch, dinner). Lunch defaults to last night's leftovers.
+const PLANMEALS=['breakfast','lunch','dinner'];
 const SHARE={breakfast:.25,lunch:.30,dinner:.35};
 const planRow=(date,meal)=>D.MealPlan.find(p=>p.Date===date&&p.Meal===meal&&p.Status!=='removed');
 const planOn=date=>planRow(date,'dinner');
@@ -838,7 +853,7 @@ function saveRecipeData(r,ings,status){
  if(!r.RecipeID)r.RecipeID=uid('r');r.Status=status||r.Status||'active';
  Object.assign(r,recipeTotals(ings));perCupFields(r);
  for(const g of D.Ingredients.filter(g=>g.RecipeID===r.RecipeID))del('Ingredients',g.IngredientID);
- ings.forEach((g,i)=>{const x={...g};delete x._edited;delete x.usdaQuery;put('Ingredients',{...x,IngredientID:r.RecipeID+'-'+(i+1),RecipeID:r.RecipeID,Line:i+1})});
+ ings.forEach((g,i)=>{const x={...g};delete x._text;delete x._grams;delete x._g0;delete x.usdaQuery;put('Ingredients',{...x,IngredientID:r.RecipeID+'-'+(i+1),RecipeID:r.RecipeID,Line:i+1})});
  put('Recipes',{...r});return r}
 
 function rRecipes(){
@@ -1006,22 +1021,30 @@ function recipeEditor(r,ings,unmatched){
   <div class="acts">${r.RecipeID?`<button class="btn bad" id="eArch">Archive</button>`:''}<button class="btn" id="eDraft">Save as draft</button><button class="btn pri" id="eSave">Save recipe</button></div>`};
  const grab=()=>{r.Name=$('#eN').value.trim();r.YieldCups=$('#eY').value;r.Servings=$('#eS').value;r.PrepMin=$('#eP').value;r.CookMin=$('#eC').value;r.TotalMin=(n(r.PrepMin)+n(r.CookMin))||r.TotalMin||'';r.Notes=$('#eNo').value;r.SourceURL=$('#eU').value;
   st=$('#eSt').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/\[(\d+)\s*min\]$/);return{text:s.replace(/\s*\[\d+\s*min\]$/,''),timer_min:m?+m[1]:null}});r.Instructions=JSON.stringify(st);
-  $$('#sh [data-ir]').forEach(i=>{const g=ings[+i.dataset.ir];if((g.RawText||'')!==i.value){g.RawText=i.value;g._edited=1}});$$('#sh [data-ig]').forEach(i=>{const g=ings[+i.dataset.ig];if(String(g.Grams??'')!==i.value){g.Grams=i.value;g._edited=1}})};
+  $$('#sh [data-ir]').forEach(i=>{const g=ings[+i.dataset.ir];if((g.RawText||'')!==i.value&&!(i.value===i.defaultValue)){g.RawText=i.value;g._text=1}});$$('#sh [data-ig]').forEach(i=>{const g=ings[+i.dataset.ig];if(String(g.Grams??'')!==i.value){if(!g._grams)g._g0=g.Grams;g.Grams=i.value;g._grams=1}})};
  const wire=()=>{
   $$('#sh [data-ix]').forEach(b=>b.onclick=()=>{grab();ings.splice(+b.dataset.ix,1);re()});
   $$('#sh [data-et]').forEach(b=>b.onclick=()=>{b.classList.toggle('on')});
   ['eY','eS'].forEach(id=>$('#'+id).addEventListener('change',()=>{grab();re()}));
-  $('#eAddI').onclick=()=>{grab();ings.push({RawText:'',Item:'',Grams:'',_edited:1});re();setTimeout(()=>{const a=$$('#sh [data-ir]');a[a.length-1]?.focus()},50)};
+  $('#eAddI').onclick=()=>{grab();ings.push({RawText:'',Item:'',Grams:''});re();setTimeout(()=>{const a=$$('#sh [data-ir]');a[a.length-1]?.focus()},50)};
+  // only the lines that changed: typed grams rescale that line's own numbers, reworded lines are read again, the rest stay put
   $('#eRecalc').onclick=async()=>{grab();const b=$('#eRecalc');b.disabled=true;b.textContent='Working…';
-   try{const edited=ings.filter(g=>g._edited&&g.RawText);let fresh=ings;
-    if(edited.length&&aiReady){const d=await ai({action:'parseRecipe',text:'Ingredients only, keep this exact order and count:\n'+ings.map((g,i)=>(i+1)+'. '+g.RawText+(g.Grams&&!g._edited?` (about ${g.Grams} g)`:'')).join('\n')},120000);
-     if(d.ingredients&&d.ingredients.length===ings.length)fresh=d.ingredients;else if(d.ingredients?.length){fresh=d.ingredients;toast('Ingredient count changed; check the {n} numbers in your steps.',5000)}unmatched=d.unmatched}
-    else{const d=await ai({action:'nutrition',ingredients:ings});fresh=d.ingredients;unmatched=d.unmatched}
-    ings=fresh.map(g=>{delete g._edited;return g});re()}catch(e){toast(e.message);b.disabled=false;b.textContent='↻ Recalculate nutrition'}};
+   try{
+    const reworded=ings.filter(g=>g._text&&g.RawText);unmatched=[];
+    if(reworded.length&&aiReady){const d=await ai({action:'parseRecipe',text:'Ingredients only, keep this exact order and count:\n'+reworded.map((g,i)=>(i+1)+'. '+g.RawText).join('\n')},120000);
+     if(d.ingredients?.length!==reworded.length)throw new Error('That line couldn’t be read. Put one ingredient on each line.');
+     reworded.forEach((g,i)=>{const f=d.ingredients[i],typed=g._grams?g.Grams:'';Object.assign(g,f,{IngredientID:g.IngredientID,RecipeID:g.RecipeID,RawText:g.RawText,_g0:f.Grams});if(typed!==''){g.Grams=typed;g._grams=1}else g._grams=0;g._text=0})}
+    const look=[];for(const g of ings){if(!g._grams){if(g.Item&&n(g.Grams)&&(g.Cal===''||g.Cal==null))look.push(g);continue}
+     const k=n(g._g0)?n(g.Grams)/n(g._g0):0;if(k&&g.Cal!==''&&g.Cal!=null&&(g.FDCID||n(g.Cal))){g.Cal=r0(n(g.Cal)*k);for(const f of ['Protein','Carbs','Fat','Fiber'])g[f]=r1(n(g[f])*k)}else look.push(g)}
+    if(!reworded.length&&!ings.some(g=>g._grams)&&!look.length)look.push(...ings.filter(g=>g.FDCID)); // nothing edited: refresh the USDA numbers
+    for(const g of look)if(!g.Item)g.Item=g.Label||g.RawText;
+    if(look.length){const d=await ai({action:'nutrition',ingredients:look.map(({_text,_grams,_g0,...g})=>g)});look.forEach((g,i)=>Object.assign(g,d.ingredients[i]));unmatched=d.unmatched||[]}
+    for(const g of ings){delete g._text;delete g._grams;delete g._g0}re()}catch(e){toast(e.message,4000);b.disabled=false;b.textContent='↻ Recalculate nutrition'}};
   $('#eDraft').onclick=()=>save('draft');$('#eSave').onclick=()=>save('active');
   if($('#eArch'))$('#eArch').onclick=()=>{put('Recipes',{...recipe(r.RecipeID),Status:'archived'});close();commit();toast('Archived')}};
  const re=()=>{const y=$('#sh').scrollTop;$('#sh').innerHTML=draw();$('#sh').scrollTop=y;$$('#sh [data-close]').forEach(b=>b.addEventListener('click',close));wire()};
  const save=status=>{grab();if(!r.Name){toast('Give it a name');return}
+  for(const g of ings)if(g._grams&&!g._text&&n(g._g0)&&n(g.Cal)){const k=n(g.Grams)/n(g._g0);g.Cal=r0(n(g.Cal)*k);for(const f of ['Protein','Carbs','Fat','Fiber'])g[f]=r1(n(g[f])*k)} // grams changed but Recalculate not tapped
   r.Tags=$$('#sh [data-et].on').map(b=>b.dataset.et).join(', ');
   saveRecipeData(r,ings,status);close();commit();toast(status==='draft'?'Saved as a draft':'Saved to your recipe book');recipeView(r.RecipeID)};
  sheet(draw());wire()}
@@ -1051,11 +1074,17 @@ function recipeView(rid,ctx){
   if($('#vOk'))$('#vOk').onclick=()=>{put('Recipes',{...recipe(rid),Status:'active'});onClose=null;close();commit();toast('Added to your recipe book')};
   if($('#vNo'))$('#vNo').onclick=()=>{put('Recipes',{...recipe(rid),Status:'archived'});onClose=null;close();commit();toast('Archived')};
   $('#vCook').onclick=()=>{close();cookMode(rid,scale)};$('#vEdit').onclick=()=>recipeEditor(r,ig,[]);$('#vDone').onclick=()=>cookedSheet(rid,scale);$('#vLight').onclick=()=>healthierFlow(rid);
-  if($('#vPlan'))$('#vPlan').onclick=()=>{const days=[...Array(28)].map((_,i)=>addDays(today(),i));sheet(hd('Which day?')+days.map(d=>{const p=planOn(d);return `<button class="opt" data-pd="${d}"><span class="grow"><b>${fmtDay(d)}</b>${skipped(d)?' <span class="xs mute">· away</span>':''}${p?`<br><span class="xs mute">replaces ${esc(recipe(p.RecipeID)?.Name||'')}</span>`:''}</span></button>`}).join(''));$$('#sh [data-pd]').forEach(x=>x.onclick=()=>{setMeal(x.dataset.pd,isBreakfast(r)?'breakfast':'dinner',rid);if(skipped(x.dataset.pd))setDay(x.dataset.pd,{Skip:''});close();commit();toast('Planned for '+fmtDay(x.dataset.pd))})};
+  if($('#vPlan'))$('#vPlan').onclick=()=>planRecipe(rid);
   if($('#bScale'))$('#bScale').addEventListener('input',e=>{scale=Math.max(.5,n(e.target.value)||1);const p=planOn(ctx.date);put('MealPlan',{...p,Scale:scale});persist();flush();const y=$('#sh').scrollTop;$('#sh').innerHTML=draw();$('#sh').scrollTop=y;wire()});
   $$('#sh [data-por]').forEach(x=>x.onclick=()=>{VDATE=ctx.date;editPortion(ctx,rid,x.dataset.por)});
   $$('#sh [data-rate]').forEach(x=>x.onclick=()=>{put('Recipes',{...r,[x.dataset.rate]:x.dataset.v});r[x.dataset.rate]=x.dataset.v;commit();const y=$('#sh').scrollTop;$('#sh').innerHTML=draw();$('#sh').scrollTop=y;wire()})};
  sheet(draw(),ctx?()=>dayView(ctx.date):null);wire()}
+// put a recipe on the calendar: which meal (guessed from the recipe), then which day
+function planRecipe(rid,meal){
+ const r=recipe(rid);meal=meal||(isBreakfast(r)?'breakfast':isLunch(r)?'lunch':'dinner');
+ sheet(hd('Plan '+esc(r.Name))+`<div class="seg">${PLANMEALS.map(m=>`<button data-pm="${m}" class="${m===meal?'on':''}">${MEALNAME[m]}</button>`).join('')}</div>`+[...Array(28)].map((_,i)=>addDays(today(),i)).map(d=>{const p=planRow(d,meal),x=p&&recipe(p.RecipeID);return `<button class="opt" data-pd="${d}"><span class="grow"><b>${fmtDay(d)}</b>${skipped(d)?' <span class="xs mute">· away</span>':''}${x?`<br><span class="xs mute">replaces ${esc(x.Name)}</span>`:''}</span></button>`}).join(''));
+ $$('#sh [data-pm]').forEach(b=>b.onclick=()=>planRecipe(rid,b.dataset.pm));
+ $$('#sh [data-pd]').forEach(x=>x.onclick=()=>{const d=x.dataset.pd;setMeal(d,meal,rid);if(skipped(d))setDay(d,{Skip:''});close();commit();toast(`${MEALNAME[meal]} on ${fmtDay(d)}`)})}
 // portion for one person on a planned meal: change it, or mark it not eaten
 function editPortion(ctx,rid,pid){
  const r=recipe(rid),u=perUnit(r),log=logsFor(pid,ctx.date).find(l=>l.Meal===ctx.meal&&l.RefID===rid),a=log&&log.Kind!=='skip'?n(log.Amount):portionIn(ctx.date,ctx.meal,pid);
@@ -1087,42 +1116,85 @@ function cookedSheet(rid,scale=1){
   close();commit();toast(`${frac(y)} ${plural(y,cupsMode?'cup':'serving')} in the pot`)}}
 
 // ---------- COOK MODE ----------
-let wake=null,cookTimer=null;
+let wake=null,cooking=false,beeper=null;
+const keepAwake=async()=>{try{if(cooking&&(!wake||wake.released))wake=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()}); // iPhone drops it when you leave the app
 async function cookMode(rid,scale=1){
- const r=recipe(rid),st=steps(r),ig=ingsOf(rid);let i=-1;
- try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
- const el=$('#cook');el.classList.add('on');
- const draw=()=>{clearInterval(cookTimer);
-  el.innerHTML=`<div class="ct"><button class="btn sm" id="ckX">✕ Done</button><b class="grow disp" style="font-size:17px;text-align:center">${esc(r.Name)}${scale!==1?` ×${frac(scale)}`:''}</b><span class="sm mute">${i<0?'Get out':`Step ${i+1} of ${st.length}`}</span></div>
-  <div class="body">${i<0?`<h2>Get out${scale!==1?` (×${frac(scale)})`:''}:</h2>${ig.map(g=>`<label class="row" style="color:var(--ink);font-size:19px;margin:6px 0"><input type="checkbox" style="width:24px;height:24px;accent-color:var(--acc)"> <span>${ingLine(g,scale)}</span></label>`).join('')}`
-   :`<div class="stxt">${stepHtml(st[i].text,ig,scale)}</div>${st[i].timer_min?`<div class="timer" id="ckT">${st[i].timer_min}:00</div><button class="btn soft" id="ckGo" style="align-self:flex-start;margin-top:8px">▶ Start ${st[i].timer_min}-minute timer</button>`:''}`}</div>
+ const r=recipe(rid),st=steps(r),ig=ingsOf(rid),el=$('#cook'),got=new Set();let i=-1,timers=[],showIng=false,tick=null;
+ cooking=true;keepAwake();el.classList.add('on');
+ const left=t=>Math.max(0,Math.round((t.end-Date.now())/1000)),clock=s=>Math.floor(s/60)+':'+pad(s%60);
+ const list=()=>ig.map((g,k)=>`<label class="row" style="color:var(--ink);font-size:19px;margin:0;min-height:44px"><input type="checkbox" data-got="${k}" ${got.has(k)?'checked':''} style="width:24px;height:24px;accent-color:var(--acc)"> <span>${ingLine(g,scale)}</span></label>`).join('');
+ const bar=()=>{const b=$('#ckBar');if(b){b.innerHTML=timers.map((t,k)=>`<button class="ctimer ${t.done?'done':''}" data-tm="${k}"><b>${t.done?'Done!':clock(left(t))}</b><span>Step ${t.step+1}${t.done?' · tap to stop':''}</span></button>`).join('');
+   $$('#ckBar [data-tm]').forEach(x=>x.onclick=()=>{const t=timers[+x.dataset.tm];if(t.done){timers.splice(+x.dataset.tm,1);draw()}else{i=t.step;showIng=false;draw()}})}};
+ const run=()=>{let ring=false;for(const t of timers){if(!t.done&&!left(t)){t.done=true;t.rang=0}if(t.done&&t.rang<20){t.rang++;ring=true}}
+  if(ring){try{navigator.vibrate?.([300,150,300])}catch(e){}beep()}bar();const m=timers.find(t=>t.step===i),c=$('#ckT');if(m&&c)c.textContent=m.done?'Done!':clock(left(m))};
+ const draw=()=>{const s=st[i],m=timers.find(t=>t.step===i);
+  el.innerHTML=`<div class="ct"><button class="btn" id="ckX">✕ Done</button><b class="grow disp" style="font-size:17px;text-align:center">${esc(r.Name)}${scale!==1?` ×${frac(scale)}`:''}</b><span class="sm mute">${i<0?'Get out':`Step ${i+1} of ${st.length}`}</span></div><div id="ckBar"></div>
+  <div class="body"><div class="mid">${i<0||showIng?`<h2>${i<0?'Get out':'Ingredients'}${scale!==1?` (×${frac(scale)})`:''}:</h2>${list()}`
+   :`<div class="stxt">${stepHtml(s.text,ig,scale)}</div>${s.timer_min?`<div class="timer" id="ckT">${m?(m.done?'Done!':clock(left(m))):s.timer_min+':00'}</div>${m?'':`<button class="btn soft" id="ckGo" style="align-self:flex-start;margin-top:8px">▶ Start ${s.timer_min}-minute timer</button>`}`:''}`}</div></div>
+  ${i<0?'':`<button class="btn ghost" id="ckIng">${showIng?'‹ Back to the step':'🥕 Ingredients'}</button>`}
   <div class="nav"><button class="btn" id="ckPrev" ${i<0?'disabled':''}>‹ Back</button><button class="btn pri" id="ckNext">${i>=st.length-1?'Finished':'Next ›'}</button></div>`;
-  $('#ckX').onclick=exit;$('#ckPrev').onclick=()=>{i--;draw()};$('#ckNext').onclick=()=>{if(i>=st.length-1){exit();if(!openBatch(rid))cookedSheet(rid,scale)}else{i++;draw()}};
-  if($('#ckGo'))$('#ckGo').onclick=()=>{let s=st[i].timer_min*60;const end=Date.now()+s*1000;$('#ckGo').remove();cookTimer=setInterval(()=>{s=Math.max(0,Math.round((end-Date.now())/1000));const t=$('#ckT');if(t)t.textContent=Math.floor(s/60)+':'+pad(s%60);if(!s){clearInterval(cookTimer);if(t)t.textContent='Done!';try{navigator.vibrate?.([300,150,300])}catch(e){};beep()}},500)}};
- const exit=()=>{clearInterval(cookTimer);el.classList.remove('on');el.innerHTML='';try{wake?.release()}catch(e){}wake=null};
- draw()}
-function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
+  const step=k=>{i=k;showIng=false;draw()};
+  $('#ckX').onclick=exit;$('#ckPrev').onclick=()=>step(i-1);$('#ckNext').onclick=()=>{if(i<st.length-1)step(i+1);else if(exit()&&openBatch(rid)?.CookedDate!==today())cookedSheet(rid,scale)};
+  if($('#ckIng'))$('#ckIng').onclick=()=>{showIng=!showIng;draw()};
+  $$('#cook [data-got]').forEach(c=>c.onchange=()=>c.checked?got.add(+c.dataset.got):got.delete(+c.dataset.got));
+  if($('#ckGo'))$('#ckGo').onclick=()=>{unlockSound();timers.push({step:i,end:Date.now()+s.timer_min*60000});draw()};
+  bar()};
+ const exit=()=>{if(timers.some(t=>!t.done)&&!confirm('A timer is still running. Stop it and leave?'))return false;
+  clearInterval(tick);cooking=false;el.classList.remove('on');el.innerHTML='';try{wake?.release()}catch(e){}wake=null;return true};
+ tick=setInterval(run,1000);draw()}
+// iPhone only plays sound after a tap, so the Start button opens the sound channel and the alarm reuses it
+function unlockSound(){try{beeper=beeper||new(window.AudioContext||window.webkitAudioContext)();beeper.resume?.();const o=beeper.createOscillator(),g=beeper.createGain();g.gain.value=.0001;o.connect(g);g.connect(beeper.destination);o.start();o.stop(beeper.currentTime+.05)}catch(e){}}
+function beep(){try{beeper=beeper||new(window.AudioContext||window.webkitAudioContext)();beeper.resume?.();const t=beeper.currentTime,o=beeper.createOscillator(),g=beeper.createGain();o.connect(g);g.connect(beeper.destination);o.frequency.value=880;g.gain.setValueAtTime(.35,t);g.gain.setValueAtTime(.0001,t+.25);g.gain.setValueAtTime(.35,t+.4);o.start(t);o.stop(t+.65)}catch(e){}}
 
 // ---------- SHOP ----------
 let SHOPWEEK=weekStart(today());
 const shopItems=()=>D.Shopping.filter(s=>s.WeekStart===SHOPWEEK);
 const staples=()=>new Set(D.Pantry.filter(p=>p.Staple==='Y'&&p.OnHand!=='N').map(p=>p.Item.toLowerCase()));
 const normItem=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/,.*$/,'').replace(/\b(fresh|large|medium|small|diced|chopped|minced|sliced|drained|rinsed|boneless|skinless|lean|ground)\b/g,m=>m==='ground'||m==='lean'||m==='boneless'||m==='skinless'?m:'').replace(/\s+/g,' ').trim();
+// one line per thing you'd buy: "red bell pepper", "bell peppers" → bell pepper; cooked rice → the dry rice you buy
+const SAME=[[/^(red|green|yellow|orange) bell pepper$/,'bell pepper'],[/^(yellow|white|sweet) onion$/,'onion'],[/^baby spinach$/,'spinach'],[/^rolled oats$/,'oats'],[/^(cooked|dry|white|dry white) rice$/,'white rice'],[/^chipotle( pepper)?s? in adobo$/,'chipotle in adobo'],[/^frozen banana$/,'banana'],[/^lime juice$/,'lime'],[/^lemon juice$/,'lemon'],[/^sharp english cheddar$/,'cheddar']];
+const singular=w=>w.replace(/(tomato|potato)es$/,'$1').replace(/ies$/,'y').replace(/([^su])s$/,'$1');
+function shopKey(name){let k=normItem(name).replace(/^cooked (?=.*(rice|quinoa))/,'').trim();k=/^(cheddar|hummus|asparagus|swiss|couscous|greens?|mixed greens)$/.test(k)?k:singular(k);for(const [re,to] of SAME)if(re.test(k))return to;return k}
+const BUY=['lb','oz','can','jar','bag','package','whole','head','bunch','clove','cup','tbsp','tsp']; // best unit to buy in first
+const JUICE={lime:2,lemon:3}; // tbsp of juice in one
+function buyAmount(parts,key){
+ parts={...parts};if(JUICE[key]&&parts.tbsp){const k=parts.tbsp.q/JUICE[key];parts.whole={q:(parts.whole?.q||0)+k,g:(parts.whole?.g||0)+parts.tbsp.g};delete parts.tbsp}
+ let us=Object.keys(parts);if(!us.length)return'';
+ const by=us.sort((a,b)=>(BUY.indexOf(a)+99)%99-(BUY.indexOf(b)+99)%99)[0],main=parts[by],rest=us.slice(1);let q=main.q;
+ // different units of the same thing: convert by weight
+ const w=main.g/main.q;if(rest.length&&(!w||rest.some(u=>!parts[u].g)))return us.map(u=>fmtAmt(r1(parts[u].q),u)).join(' + ');
+ for(const u of rest)q+=parts[u].g/w;
+ if(by==='oz'&&q>=16)return fmtAmt(r1(q/16),'lb');
+ if(/^(can|jar|bag|package|whole|head|bunch)$/.test(by))q=Math.max(1,Math.ceil(q-.1));
+ return fmtAmt(by==='lb'||by==='oz'?r1(q):q,by)}
+// days on the list: today to the end of the week unless changed (kept on this device)
+const shopDefault=()=>weekDays(SHOPWEEK).filter(d=>d>=today()&&!skipped(d));
+function shopDays(){const v=ls.get('maslife.shopdays');return v&&v.week===SHOPWEEK&&v.on===today()?v.days:shopDefault()}
+// "2 lb" → "3 lb" is more; a different unit is treated as more too, so nothing is quietly under-bought
+function needsMore(was,now){if(was===now||!now)return false;const u=t=>String(t).replace(/[\d\s./½¼¾⅓⅔⅛]+/g,'').replace(/s$/,'');return u(was)!==u(now)||(parseQty(String(now).replace(/[a-z]+/gi,''))||0)>(parseQty(String(was).replace(/[a-z]+/gi,''))||0)}
 function buildShopping(){
- const days=weekDays(SHOPWEEK),stp=staples(),map=new Map(),mult=new Map(),units=new Map();
+ const days=shopDays(),stp=new Set([...staples()].flatMap(x=>[x,shopKey(x)])),map=new Map(),mult=new Map(),units=new Map();
  for(const d of days){if(skipped(d))continue;
   const din=planOn(d);if(din&&recipe(din.RecipeID)){const bn=batchNeed(d);mult.set(din.RecipeID,(mult.get(din.RecipeID)||0)+(bn?.scale||1))}
   for(const meal of ['breakfast','lunch']){const row=planRow(d,meal);if(!row||!recipe(row.RecipeID))continue;let u=0;for(const pid of eatersOn(d))u+=portionIn(d,meal,pid);units.set(row.RecipeID,(units.get(row.RecipeID)||0)+u)}}
- for(const [rid,u] of units){const r=recipe(rid),base=n(r.YieldCups)||n(r.Servings)||4;mult.set(rid,(mult.get(rid)||0)+Math.max(1,Math.ceil(u/base*2)/2))}
+ for(const [rid,u] of units){const r=recipe(rid),base=n(r.YieldCups)||n(r.Servings)||4;mult.set(rid,(mult.get(rid)||0)+(base<=2?Math.ceil(u/base*4)/4:Math.max(.5,Math.ceil(u/base*2)/2)))}
  for(const [rid,m] of mult){const r=recipe(rid);
-  for(const g of ingsOf(rid)){if(g.Staple==='Y'||g.Optional==='Y')continue;const name=g.Label||g.Item||g.RawText,key=normItem(name);if(!key||stp.has(key))continue;
-   const q=parseQty(g.Qty),u=String(g.Unit||'').toLowerCase().replace(/s$/,'');const e=map.get(key)||{item:name,parts:{},section:g.Section||'Other',from:new Set()};
-   if(q!=null)e.parts[u]=(e.parts[u]||0)+q*m;else e.parts['?']=(e.parts['?']||0)+1;e.from.add(r.Name);map.set(key,e)}}
- for(const s of shopItems())if(s.Notes!=='manual')del('Shopping',s.ItemID);
- const heb=Object.fromEntries(D.HEBProducts.map(h=>[h.Key,h]));
- for(const [key,e] of map){const qty=Object.entries(e.parts).filter(([u])=>u!=='?').map(([u,v])=>fmtAmt(r1(v),u)).join(' + ');
-  put('Shopping',{ItemID:uid('s'),WeekStart:SHOPWEEK,Item:e.item,Qty:qty,Unit:'',Section:SECTIONS.includes(e.section)?e.section:'Other',FromRecipes:[...e.from].join(', '),Have:'',Checked:'',HEBProduct:heb[key]?.ProductName||'',EstPrice:heb[key]?.Price||'',Notes:''})}
- commit();toast(`${map.size} items from ${mult.size} recipes`)}
+  for(const g of ingsOf(rid)){if(g.Staple==='Y'||g.Optional==='Y')continue;const name=g.Label||g.Item||g.RawText,key=shopKey(name);if(!key||/^(water|ice)$/.test(key)||stp.has(key))continue;
+   let q=parseQty(g.Qty),u=String(g.Unit||'').toLowerCase().replace(/s$/,'')||'whole',w=n(g.Grams)*m;
+   if(/^cooked .*(rice|quinoa)/i.test(name)){q=q/3;w=w/2.7} // cooked cups → dry cups
+   const e=map.get(key)||{item:/^cooked .*(rice|quinoa)/i.test(name)?key:name,parts:{},section:g.Section||'Other',from:new Set(),names:new Set()};
+   if(q!=null){const x=e.parts[u]=e.parts[u]||{q:0,g:0};x.q+=q*m;x.g+=w}e.from.add(r.Name);e.names.add(normItem(name));map.set(key,e)}}
+ const heb=Object.fromEntries(D.HEBProducts.map(h=>[h.Key,h])),had=new Map();let grew=0;
+ for(const s of shopItems())if(s.Notes!=='manual'){const k=shopKey(s.Item);if(had.has(k)){const o=had.get(k);if(s.Checked==='Y')o.Checked='Y';if(s.Have==='Y')o.Have='Y';del('Shopping',s.ItemID)}else had.set(k,{...s})}
+ for(const [key,e] of map){const o=had.get(key),hp=[...e.names,key].map(k=>heb[k]).find(Boolean),qty=buyAmount(e.parts,key);had.delete(key);
+  const row={ItemID:o?.ItemID||uid('s'),WeekStart:SHOPWEEK,Item:o?.Item||(/^(lime|lemon)$/.test(key)?key+'s':e.item),Qty:qty,Unit:'',Section:o?.Section||(SECTIONS.includes(e.section)?e.section:'Other'),FromRecipes:[...e.from].join(', '),Have:o?.Have||'',Checked:o?.Checked||'',HEBProduct:o?.HEBProduct||hp?.ProductName||'',EstPrice:o?.EstPrice||hp?.Price||'',Notes:''};
+  if(o?.Notes==='edited'){row.Qty=o.Qty;row.Notes='edited'} // an amount you typed stays
+  else if(o?.Checked==='Y'&&needsMore(o.Qty,qty)){row.Checked='';row.Notes='had '+o.Qty;grew++}
+  else if(/^had /.test(o?.Notes||'')&&o.Checked!=='Y')row.Notes=o.Notes;
+  put('Shopping',row)}
+ for(const o of had.values())if(o.Checked!=='Y'&&o.Notes!=='edited')del('Shopping',o.ItemID); // not needed any more; things you ticked or typed stay
+ commit();toast(`${map.size} items from ${mult.size} recipes`+(grew?`. ${grew} you’d ticked now need more.`:''),grew?5000:2600)}
 
 // ---------- ME (today's log + weight) ----------
 let MESEG=ls.get('maslife.meseg')||'today';
@@ -1147,29 +1219,24 @@ function ensureDefaults(){
  if(ch){persist();flush();render()}}
 
 function rShop(){
- const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),planned=days.filter(planOn).length;
+ const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>['breakfast','lunch','dinner'].filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
  let h=`<div class="datenav"><button id="sPrev" aria-label="Previous week">‹</button><button class="d" id="sNow">Week of ${pdate(SHOPWEEK).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</button><button id="sNext" aria-label="Next week">›</button></div>
- <div class="row wrapx" style="margin-bottom:10px"><button class="btn pri grow" id="sBuild" ${planned?'':'disabled'}>↻ Build list${planned?` · ${planned} dinner${planned===1?'':'s'}`:''}</button><button class="btn" id="sTidy" ${items.length&&aiReady?'':'disabled'}>✨ Tidy</button></div>`;
+ <div class="sdays" role="group" aria-label="Days to shop for">${days.map(d=>`<button data-sd="${d}" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" ${skipped(d)?'disabled':''}><span>${DOW[pdate(d).getDay()]}</span><b>${pdate(d).getDate()}</b></button>`).join('')}</div>
+ <div class="row wrapx" style="margin-bottom:10px"><button class="btn pri grow" id="sBuild" ${planned?'':'disabled'}>↻ ${items.length?'Update':'Build'} list${planned?` · ${planned} meal${planned===1?'':'s'}`:''}</button></div>`;
  if(items.length){
   const need=items.filter(s=>s.Have!=='Y');
   h+=`<div class="card"><div class="xs mute b">SEND TO H-E-B</div><div class="grid2" style="margin-top:8px"><button class="btn soft" id="sSiri">🎙️ Copy for Siri</button><button class="btn soft" id="sClaude">🤖 Claude fills cart</button><button class="btn" id="sCopy">📋 Copy list</button><button class="btn" id="sShare">↗ Share</button></div></div><div class="card">`;
   for(const sec of SECTIONS){const its=items.filter(s=>(s.Section||'Other')===sec);if(!its.length)continue;
-   h+=`<div class="sec">${sec}</div>`+its.sort((a,b)=>(a.Checked==='Y')-(b.Checked==='Y')||a.Item.localeCompare(b.Item)).map(s=>`<div class="sitem ${s.Checked==='Y'||s.Have==='Y'?'done':''}"><input type="checkbox" data-ck="${esc(s.ItemID)}" ${s.Checked==='Y'?'checked':''} aria-label="Got it"><div class="grow"><b>${esc(s.Item)}</b>${s.Qty?` <span class="mute">${esc(s.Qty)}</span>`:''}<small>${s.Have==='Y'?'Have it · ':''}${esc(s.HEBProduct?'H-E-B: '+s.HEBProduct:s.FromRecipes||'')}</small></div><button class="btn sm ghost" data-it="${esc(s.ItemID)}">⋯</button></div>`).join('')}
+   h+=`<div class="sec">${sec}</div>`+its.sort((a,b)=>(a.Checked==='Y')-(b.Checked==='Y')||a.Item.localeCompare(b.Item)).map(s=>`<div class="sitem ${s.Checked==='Y'||s.Have==='Y'?'done':''}"><input type="checkbox" data-ck="${esc(s.ItemID)}" ${s.Checked==='Y'?'checked':''} aria-label="Got it"><div class="grow"><b>${esc(s.Item)}</b>${s.Qty?` <span class="mute">${esc(s.Qty)}</span>`:''}<small>${s.Have==='Y'?'Have it · ':''}${/^had /.test(s.Notes||'')?`<span style="color:var(--warn)">You ticked ${esc(s.Notes.slice(4))}, need more</span> · `:''}${esc(s.HEBProduct?'H-E-B: '+s.HEBProduct:s.FromRecipes||'')}</small></div><button class="btn sm ghost" data-it="${esc(s.ItemID)}">⋯</button></div>`).join('')}
   h+=`</div><p class="sm mute" style="text-align:center">${need.length} to buy · ${items.length-need.length} already have</p>`}
- else h+=`<div class="card empty"><p style="font-size:40px;margin:0">🛒</p><p>${planned?'Build the list from this week’s dinners.':'Plan some dinners in the Week tab first, then build the list here.'}</p></div>`;
+ else h+=`<div class="card empty"><p style="font-size:40px;margin:0">🛒</p><p>${planned?'Build the list from the meals planned on the days above.':'Nothing is planned for these days. Pick other days above, or add meals on the Plan tab.'}</p></div>`;
  h+=`<div class="row" style="margin-top:6px"><input type="text" id="sAdd" placeholder="Add an item (e.g. paper towels)"><button class="btn" id="sAddGo">Add</button></div>
  <button class="btn ghost wide" id="sPantry" style="margin-top:8px">🧂 Pantry staples (skipped on lists)</button>`;
  $('#v-shop').innerHTML=h;
  $('#sPrev').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,-7);render()};$('#sNext').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,7);render()};$('#sNow').onclick=()=>{SHOPWEEK=weekStart(today());render()};
- $('#sBuild').onclick=()=>{if(items.length&&!confirm('Rebuild the list? Items you typed in stay.'))return;buildShopping()};
- $('#sTidy').onclick=async()=>{
-  // anything checked off or marked "Have it" is left exactly as it is; only what's still to buy gets tidied
-  const open=items.filter(s=>s.Notes!=='manual'&&s.Checked!=='Y'&&s.Have!=='Y');if(!open.length){toast('Nothing left to tidy');return}
-  busy('Tidying the list…');try{const d=await ai({action:'buildShopping',lines:open.map(s=>({item:s.Item,qty:s.Qty,recipe:s.FromRecipes})),pantry:[...staples()]});
-   if(!d.list.length)throw new Error('Nothing came back');const heb=new Map([...D.HEBProducts.map(h=>[h.Key,h]),...open.filter(s=>s.HEBProduct).map(s=>[normItem(s.Item),{ProductName:s.HEBProduct,Price:s.EstPrice}])]);
-   const now=new Map(D.Shopping.map(s=>[s.ItemID,s]));for(const s of open){const c=now.get(s.ItemID);if(c&&c.Checked!=='Y'&&c.Have!=='Y')del('Shopping',s.ItemID)}
-   for(const x of d.list)put('Shopping',{ItemID:uid('s'),WeekStart:SHOPWEEK,Item:x.item,Qty:[x.qty,x.unit].filter(Boolean).join(' '),Section:SECTIONS.includes(x.section)?x.section:'Other',FromRecipes:(x.from||[]).join(', '),Have:'',Checked:'',HEBProduct:heb.get(normItem(x.item))?.ProductName||'',EstPrice:heb.get(normItem(x.item))?.Price||'',Notes:''});close();commit()}catch(e){sheet(hd('Couldn’t tidy')+`<p>${esc(e.message)}</p>`)}};
- $$('[data-ck]').forEach(c=>c.onchange=()=>{const s=D.Shopping.find(x=>x.ItemID===c.dataset.ck);put('Shopping',{...s,Checked:c.checked?'Y':''});commit()});
+ $('#sBuild').onclick=buildShopping;
+ $$('#v-shop [data-sd]').forEach(b=>b.onclick=()=>{const d=b.dataset.sd,x=on.includes(d)?on.filter(y=>y!==d):[...on,d].sort();ls.set('maslife.shopdays',{week:SHOPWEEK,on:today(),days:x});rShop()});
+ $$('[data-ck]').forEach(c=>c.onchange=()=>{const s=D.Shopping.find(x=>x.ItemID===c.dataset.ck);put('Shopping',{...s,Checked:c.checked?'Y':'',Notes:/^had /.test(s.Notes||'')?'':s.Notes});commit()});
  $$('[data-it]').forEach(b=>b.onclick=()=>shopItemSheet(b.dataset.it));
  const add=()=>{const v=$('#sAdd').value.trim();if(!v)return;put('Shopping',{ItemID:uid('s'),WeekStart:SHOPWEEK,Item:v,Qty:'',Section:'Other',Have:'',Checked:'',Notes:'manual'});commit()};
  $('#sAddGo').onclick=add;$('#sAdd').onkeydown=e=>{if(e.key==='Enter')add()};
@@ -1192,7 +1259,7 @@ function shopItemSheet(id){
  $('#iDel').onclick=()=>{del('Shopping',id);close();commit()};
  $('#iHave').onclick=()=>{put('Shopping',{...s,Have:s.Have==='Y'?'':'Y'});close();commit()};
  $('#iStaple').onclick=()=>{put('Pantry',{Item:key,Staple:'Y',OnHand:'Y',Section:s.Section});del('Shopping',id);close();commit();toast(`${s.Item} will be skipped from now on`)};
- $('#iOk').onclick=()=>{const hv=$('#iH').value.trim();put('Shopping',{...s,Qty:$('#iQ').value,Section:$('#iS').value,HEBProduct:hv});if(hv)put('HEBProducts',{Key:key,ProductName:hv});close();commit()}}
+ $('#iOk').onclick=()=>{const hv=$('#iH').value.trim();put('Shopping',{...s,Qty:$('#iQ').value,Notes:s.Notes!=='manual'&&$('#iQ').value!==String(s.Qty)?'edited':s.Notes,Section:$('#iS').value,HEBProduct:hv});if(hv)put('HEBProducts',{Key:key,ProductName:hv});close();commit()}}
 function pantrySheet(){
  const ps=D.Pantry.filter(p=>p.Staple==='Y').sort((a,b)=>a.Item.localeCompare(b.Item));
  sheet(hd('Pantry staples')+`<p class="sm mute">These are skipped on shopping lists. Untick one when you run out and it’ll be added next time.</p>${ps.map(p=>`<div class="sitem"><input type="checkbox" data-ph="${esc(p.Item)}" ${p.OnHand!=='N'?'checked':''}><div class="grow">${esc(p.Item)}<small>${p.OnHand==='N'?'Out: will be added to the list':'Have it'}</small></div><button class="x" data-pd="${esc(p.Item)}" aria-label="Remove">✕</button></div>`).join('')}
