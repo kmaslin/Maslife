@@ -19,7 +19,7 @@ To skip one on a day, they tap the coffee in that day on the Plan page. `everyDa
 ## plan.json
 ```
 {"meals":[
-  {"date":"2026-12-23","meal":"dinner","recipe":"r1","portions":{"keith":1.5,"la":1.25,"iain":1},"note":"high protein"},
+  {"date":"2026-12-23","meal":"dinner","recipe":"r1","portions":{"keith":1.5,"la":1.25,"<child id>":1},"note":"high protein"},
   {"date":"2026-12-24","meal":"lunch","recipe":"leftovers"},
   {"date":"2026-12-24","meal":"dinner","recipe":"new1","was":"r7"}],
  "newRecipes":[{"key":"new1", ...recipe shape from INBOX.md...}],
