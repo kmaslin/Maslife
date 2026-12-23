@@ -186,6 +186,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 #cook.on{display:flex}
 #cook .ct{display:flex;align-items:center;gap:10px}
 #cook .body{flex:1;overflow:auto;display:flex;flex-direction:column;max-width:760px;margin:0 auto;width:100%}
+#cook .cmain{flex:1;min-height:0;display:flex;width:100%}
 #cook .mid{margin:auto 0;display:flex;flex-direction:column;padding:8px 0}
 #ckBar{display:flex;gap:8px;flex-wrap:wrap;max-width:760px;margin:0 auto;width:100%}#ckBar:not(:empty){padding-top:10px}
 .ctimer{border:1px solid var(--acc);background:var(--acc2);color:var(--acc);border-radius:12px;min-height:44px;padding:4px 12px;display:flex;gap:8px;align-items:baseline}.ctimer b{font-family:Outfit,system-ui,sans-serif;font-size:20px}.ctimer span{font-size:12px}.ctimer.done{background:var(--acc);color:light-dark(#fff,#03201d)}
@@ -229,6 +230,27 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 .cmp>div:not(.arrow){background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .cmp b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:26px}.cmp .new{border-color:var(--acc);background:var(--acc2)}.cmp .arrow{font-size:22px;color:var(--mute)}
 .editIng{grid-template-columns:18px minmax(0,1fr) 68px 44px}.editIng .ino{font-size:12px;color:var(--mute);text-align:center}
+.cside{display:none}
+
+/* wide screens (iPad on its side, computers): two columns, shorter header and tab bar. Phones and upright iPads are untouched. */
+@media (min-width:1000px){
+ .wrap{max-width:1120px;padding:0 20px}
+ header{padding:calc(2px + env(safe-area-inset-top)) 0 2px}
+ header .wrap{display:flex;align-items:center;gap:20px}header .top{flex:1;order:2}header .who{order:1;flex:0 1 420px;margin:0}
+ header .top{display:contents}.logo{flex:1;order:0}.logo img{height:44px}.sync{order:2}.gear{order:3}
+ nav.tabs .in{max-width:1120px}nav.tabs button{min-height:46px;flex-direction:row;gap:8px;font-size:14px}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}#toast{bottom:calc(66px + env(safe-area-inset-bottom))}
+ .two{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);grid-template-areas:"a m" "b m";grid-template-rows:auto 1fr;column-gap:18px;align-items:start}
+ .two>.a{grid-area:a}.two>.m{grid-area:m}.two>.b{grid-area:b}
+ #v-plan .wkchips{flex-wrap:wrap}#v-plan .wkchips .chip{padding:0 10px;min-width:0}
+ #sh .portions{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ #v-progress{columns:2;column-gap:18px}#v-progress>*{break-inside:avoid}
+ .rgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ #sh:has(.rtwo){max-width:980px}.rtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+ #cook .cmain{flex:1;min-height:0;display:flex;gap:28px;max-width:1080px;width:100%;margin:0 auto}
+ #cook .cside{display:block;flex:0 0 360px;overflow:auto;padding:8px 0}#cook .cside label{font-size:16px!important}#cook .cside~*{max-width:none}
+ #cook.on #ckIng{display:none}
+}
 </style>
 </head>
 <body>
@@ -273,7 +295,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-2230';
+const BUILD='2026.12.23-2300';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -555,8 +577,8 @@ function rPlan(){
  const ws=PWEEK,days=weekDays(ws),cur=weekStart(today());
  const weeks=[0,1,2,3].map(k=>addDays(cur,7*k));
  const recipes=D.Recipes.filter(r=>r.Status==='active');
- let h=`<div class="wkchips">${ws<cur?`<button class="chip on" data-wk="${ws}">${fmtShort(ws)}</button>`:''}${weeks.map((w,i)=>`<button class="chip ${w===ws?'on':''}" data-wk="${w}">${i===0?'This week':i===1?'Next week':fmtShort(w)}</button>`).join('')}<button class="chip" data-wk="${addDays(ws,-7)}" aria-label="Earlier week">‹</button></div>`;
- if(!recipes.length){h+=`<div class="card empty"><p style="font-size:40px;margin:0">📖</p><p><b>Start with your recipe book.</b><br>Load the family recipes, add your own, and Maslife plans the weeks from them.</p><button class="btn pri" id="goRecipes">Open recipes</button></div>`;
+ let h=`<div class="two"><div class="a"><div class="wkchips">${ws<cur?`<button class="chip on" data-wk="${ws}">${fmtShort(ws)}</button>`:''}${weeks.map((w,i)=>`<button class="chip ${w===ws?'on':''}" data-wk="${w}">${i===0?'This week':i===1?'Next week':fmtShort(w)}</button>`).join('')}<button class="chip" data-wk="${addDays(ws,-7)}" aria-label="Earlier week">‹</button></div>`;
+ if(!recipes.length){h+=`<div class="card empty"><p style="font-size:40px;margin:0">📖</p><p><b>Start with your recipe book.</b><br>Load the family recipes, add your own, and Maslife plans the weeks from them.</p><button class="btn pri" id="goRecipes">Open recipes</button></div></div></div>`;
   $('#v-plan').innerHTML=h;$$('[data-wk]').forEach(b=>b.onclick=()=>{PWEEK=b.dataset.wk;rPlan()});$('#goRecipes').onclick=()=>go('recipes');return}
  // weekly targets vs plan
  const sc=weekScore(ws).filter(s=>s.days);
@@ -565,7 +587,7 @@ function rPlan(){
  const open=days.filter(d=>d>=today()&&!skipped(d)&&!planOn(d)); // nights still without a dinner
  const proposed=days.filter(d=>['breakfast','dinner'].some(m=>planRow(d,m)?.Status==='proposed'));
  h+=`<div class="row" style="margin-bottom:10px">${open.length?`<button class="btn pri grow" id="pPlan">✨ ${days.some(planOn)?'Fill the rest':'Plan this week'}</button>`:''}${proposed.length?`<button class="btn ${open.length?'soft':'pri grow'}" id="pAcc">✓ Accept ${proposed.length}</button>`:`<button class="btn ${open.length?'':'grow'}" id="pShop">🛒 Shop</button>`}</div>`;
- h+=`<div class="card days">`;
+ h+=`</div><div class="m"><div class="card days">`;
  const past=ws===cur?days.filter(d=>d<today()):[];
  if(past.length)h+=`<button class="pastbtn" id="pPast" aria-expanded="${PASTOPEN}">${PASTOPEN?'▾ Hide':'▸'} ${past.length} earlier day${past.length>1?'s':''}</button>`;
  for(const d of PASTOPEN?days:days.filter(d=>!past.includes(d))){const sk=skipped(d),ms=mealsOn(d),din=planOn(d),dr=din&&recipe(din.RecipeID),prop=din?.Status==='proposed',eat=eatersOn(d);
@@ -579,7 +601,7 @@ function rPlan(){
   h+=`</div><div class="eat">${sk?'':people().filter(p=>eat.includes(p.PersonID)).map(p=>`<i style="background:${esc(p.Color||'#19dcb4')}" title="${esc(p.Name)}">${esc(p.Name[0])}</i>`).join('')}</div></div>`}
  h+=`</div>`;
  const sumDin=days.filter(d=>planOn(d)&&!skipped(d)).length;
- h+=`<p class="xs mute" style="text-align:center">${sumDin} dinner${sumDin===1?'':'s'} to cook · plan up to 4 weeks ahead</p>`;
+ h+=`<p class="xs mute" style="text-align:center">${sumDin} dinner${sumDin===1?'':'s'} to cook · plan up to 4 weeks ahead</p></div></div>`;
  $('#v-plan').innerHTML=h;
  $$('[data-wk]').forEach(b=>b.onclick=()=>{PWEEK=b.dataset.wk;rPlan()});
  $$('[data-day]').forEach(b=>{b.onclick=e=>{if(e.target.closest('.pact'))return;dayView(b.dataset.day)};b.onkeydown=e=>{if(e.key==='Enter')dayView(b.dataset.day)}});
@@ -712,7 +734,7 @@ function macroBar(label,v,t,color,unit='g'){const f=t?v/t:0;return `<div class="
 function rToday(){
  const p=person(ME),kid=isKid(p),t=dayTotals(ME,VDATE),cal=kid?0:n(p.CalTarget)||0,pro=kid?0:n(p.ProteinTarget)||0,left=cal-t.cal;
  const isToday=VDATE===today();
- let h=`<div class="datenav"><button id="dPrev" aria-label="Previous day">‹</button><button class="d" id="dPick">${isToday?'Today':fmtDay(VDATE)}</button><button id="dNext" aria-label="Next day">›</button></div>`;
+ let h=`<div class="two"><div class="a"><div class="datenav"><button id="dPrev" aria-label="Previous day">‹</button><button class="d" id="dPick">${isToday?'Today':fmtDay(VDATE)}</button><button id="dNext" aria-label="Next day">›</button></div>`;
  h+=`<div class="card"><div class="rings"><div class="ring">${ringSvg(cal?t.cal/cal:0,cal&&t.cal>cal*1.05?'var(--bad)':'var(--cal)')}<div class="c"><b>${r0(cal?Math.abs(left):t.cal)}</b><span class="xs mute">${!cal?'cal today':left>=0?'cal left':'cal over'}</span></div></div>
   <div>${macroBar('Protein',t.pro,pro,'var(--pro)')}${macroBar('Calories',t.cal,cal,'var(--cal)','')}${macroBar('Carbs',t.carb,kid?0:n(p.CarbTarget)||null,'var(--carb)')}${macroBar('Fat',t.fat,kid?0:n(p.FatTarget)||null,'var(--fat)')}</div></div>
   ${pro&&t.pro<pro?`<p class="sm mute" style="margin:8px 0 0">${r0(pro-t.pro)} g protein to go${left>0?`, with ${r0(left)} cal left`:''}.</p>`:''}
@@ -730,7 +752,7 @@ function rToday(){
  const lunchOpts=[...new Set([...lefts.map(b=>b.RecipeID),...(yr&&!lefts.length?[yr.RecipeID]:[])])].filter(id=>!logsFor(ME,VDATE).some(l=>l.Meal==='lunch'&&l.RefID===id));
  if(lunchOpts.length&&isToday&&!lunchOn(VDATE)){h+=`<div class="card"><div class="xs mute b">LEFTOVERS FOR LUNCH</div>${lunchOpts.map(id=>{const r=recipe(id),b=openBatch(id),a=portionFor(ME,r,'lunch'),u=perUnit(r);return `<div class="li"><div class="grow"><b>${esc(r.Name)}</b><span class="xs mute">${b?frac(b.CupsLeft)+' '+plural(b.CupsLeft,u.unit)+' left':'from last night'}</span></div><button class="btn sm soft" data-loglunch="${esc(id)}" data-amt="${a}">Log ${frac(a)} ${plural(a,u.unit)}</button></div>`}).join('')}</div>`}
  // quick add
- h+=`<div class="quick"><button id="qPlate"><span>📷</span>Plate</button><button id="qSay"><span>💬</span>I had…</button><button id="qLabel"><span>🏷️</span>Label</button><button id="qFav"><span>⭐</span>Usuals</button></div>`;
+ h+=`<div class="quick"><button id="qPlate"><span>📷</span>Plate</button><button id="qSay"><span>💬</span>I had…</button><button id="qLabel"><span>🏷️</span>Label</button><button id="qFav"><span>⭐</span>Usuals</button></div></div><div class="m">`;
  // meals
  const eat_=eatenOn(ME,VDATE),pms=plannedMeals(ME,VDATE),dys=dailyItems(ME,VDATE);
  for(const m of MEALS){const ls_=eat_.filter(l=>l.Meal===m),sk_=[...pms,...dys].filter(x=>x.meal===m&&x.log?.Kind==='skip'),mc=ls_.reduce((a,l)=>a+n(l.Cal),0);
@@ -738,6 +760,7 @@ function rToday(){
     return `<div class="li"><div class="grow" ${pm?`role="button" tabindex="0" data-planrow="${esc(l.RefID)}" data-meal="${m}" data-amt="${n(l.Amount)}"`:dy?`role="button" tabindex="0" data-daily="${esc(dy.id)}"`:''}><b>${esc(l.Description)}</b><span class="xs mute">${frac(l.Amount)} ${esc(plural(l.Amount,l.Unit))}${l.Kind==='recipe'&&recipe(l.RefID)&&sizeT(recipe(l.RefID),n(l.Amount))?` (${sizeT(recipe(l.RefID),n(l.Amount))})`:''}${pm?' · from the plan':dy?' · every day':''}${l.Estimated==='Y'?' · estimate':''}</span></div><div class="k"><b>${r0(l.Cal)}</b> cal<br>${r0(l.Protein)} g P</div><button class="x" ${pm?`data-skip="${esc(l.RefID)}" data-meal="${m}" aria-label="Didn’t eat this"`:dy?`data-skipdaily="${esc(dy.id)}" aria-label="Not this day"`:`data-dellog="${esc(l.LogID)}" aria-label="Remove"`}>✕</button></div>`}).join('')
    +sk_.map(x=>`<div class="li"><div class="grow mute"><b><s>${esc(x.log.Description)}</s></b><span class="xs mute">didn’t eat it</span></div><button class="btn sm ghost" data-unskip="${esc(x.log.LogID)}">Undo</button></div>`).join('')||`<div class="li"><span class="sm mute grow">Nothing planned</span></div>`}
   <button class="btn sm ghost" data-addmeal="${m}">+ Add</button></div>`}
+ h+='</div></div>';
  $('#v-today').innerHTML=h;
  $$('[data-planrow]').forEach(b=>b.onclick=()=>portionSheet(ME,b.dataset.planrow,b.dataset.meal,n(b.dataset.amt)));
  $$('[data-daily]').forEach(b=>b.onclick=()=>dailySheet(ME,dys.find(x=>x.id===b.dataset.daily)));
@@ -1177,8 +1200,8 @@ function recipeView(rid,ctx){
   <div class="row wrapx">${String(r.Tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>
   ${r.Status==='draft'?`<div class="card" style="margin-top:10px"><p class="sm" style="margin:0 0 8px">📝 Draft${/Claude/.test(r.Source)?' from Claude':''}. It isn’t used in plans until you add it.</p><div class="row"><button class="btn sm pri" id="vOk">✓ Add to book</button><button class="btn sm ghost bad" id="vNo">Not for us</button></div></div>`:''}
   <div class="racts"><button class="btn pri" id="vCook">👩‍🍳 Cook</button>${ctx?'':`<button class="btn" id="vPlan">📅 Plan</button>`}<button class="btn" id="vLight" ${aiReady?'':'disabled'}>🥗 Healthier</button><button class="btn" id="vDone">✓ Cooked</button><button class="btn" id="vEdit" aria-label="Edit recipe">✏️</button></div>
-  <h3 style="margin-top:16px">Ingredients${scale!==1?` <span class="pill">×${frac(scale)}</span>`:''}</h3>${ig.map(g=>`<div class="ing"><span class="q">${ingLine(g,scale)}</span><span class="n">${r0(n(g.Cal)*scale)} cal</span></div>`).join('')||'<p class="mute sm">None yet.</p>'}
-  <h3 style="margin-top:16px">Steps</h3><ol class="steps">${st.map(s=>`<li>${stepHtml(s.text,ig,scale)}${s.timer_min?` <span class="pill">⏱ ${s.timer_min} min</span>`:''}</li>`).join('')}</ol>
+  <div class="rtwo"><div><h3 style="margin-top:16px">Ingredients${scale!==1?` <span class="pill">×${frac(scale)}</span>`:''}</h3>${ig.map(g=>`<div class="ing"><span class="q">${ingLine(g,scale)}</span><span class="n">${r0(n(g.Cal)*scale)} cal</span></div>`).join('')||'<p class="mute sm">None yet.</p>'}
+  </div><div><h3 style="margin-top:16px">Steps</h3><ol class="steps">${st.map(s=>`<li>${stepHtml(s.text,ig,scale)}${s.timer_min?` <span class="pill">⏱ ${s.timer_min} min</span>`:''}</li>`).join('')}</ol></div></div>
   ${r.Notes?`<p class="sm"><b>Notes:</b> ${esc(r.Notes)}</p>`:''}
   <div style="margin-top:10px">${rate('keith')}${rate('la')}</div>
   <p class="xs mute">${esc(r.Source||'')}${r.SourceURL?` · <a href="${esc(r.SourceURL)}" target="_blank" rel="noopener" style="color:var(--acc)">original ↗</a>`:''}<br>${n(r.TimesCooked)?`Cooked ${r0(r.TimesCooked)}× · last ${fmtDay(r.LastCooked)}`:'Not cooked yet'}</p>`;
@@ -1246,8 +1269,8 @@ async function cookMode(rid,scale=1){
   if(ring){try{navigator.vibrate?.([300,150,300])}catch(e){}beep()}bar();const m=timers.find(t=>t.step===i),c=$('#ckT');if(m&&c)c.textContent=m.done?'Done!':clock(left(m))};
  const draw=()=>{const s=st[i],m=timers.find(t=>t.step===i);
   el.innerHTML=`<div class="ct"><button class="btn" id="ckX">✕ Done</button><b class="grow disp" style="font-size:17px;text-align:center">${esc(r.Name)}${scale!==1?` ×${frac(scale)}`:''}</b><span class="sm mute">${i<0?'Get out':`Step ${i+1} of ${st.length}`}</span></div><div id="ckBar"></div>
-  <div class="body"><div class="mid">${i<0||showIng?`<h2>${i<0?'Get out':'Ingredients'}${scale!==1?` (×${frac(scale)})`:''}:</h2>${list()}`
-   :`<div class="stxt">${stepHtml(s.text,ig,scale)}</div>${s.timer_min?`<div class="timer" id="ckT">${m?(m.done?'Done!':clock(left(m))):s.timer_min+':00'}</div>${m?'':`<button class="btn soft" id="ckGo" style="align-self:flex-start;margin-top:8px">▶ Start ${s.timer_min}-minute timer</button>`}`:''}`}</div></div>
+  <div class="cmain">${i<0?'':`<div class="cside"><h3>Ingredients${scale!==1?` (×${frac(scale)})`:''}</h3>${list()}</div>`}<div class="body"><div class="mid">${i<0||showIng?`<h2>${i<0?'Get out':'Ingredients'}${scale!==1?` (×${frac(scale)})`:''}:</h2>${list()}`
+   :`<div class="stxt">${stepHtml(s.text,ig,scale)}</div>${s.timer_min?`<div class="timer" id="ckT">${m?(m.done?'Done!':clock(left(m))):s.timer_min+':00'}</div>${m?'':`<button class="btn soft" id="ckGo" style="align-self:flex-start;margin-top:8px">▶ Start ${s.timer_min}-minute timer</button>`}`:''}`}</div></div></div>
   ${i<0?'':`<button class="btn ghost" id="ckIng">${showIng?'‹ Back to the step':'🥕 Ingredients'}</button>`}
   <div class="nav"><button class="btn" id="ckPrev" ${i<0?'disabled':''}>‹ Back</button><button class="btn pri" id="ckNext">${i>=st.length-1?'Finished':'Next ›'}</button></div>`;
   const step=k=>{i=k;showIng=false;draw()};
@@ -1337,18 +1360,18 @@ function ensureDefaults(){
 
 function rShop(){
  const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>PLANMEALS.filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
- let h=`<div class="datenav"><button id="sPrev" aria-label="Previous week">‹</button><button class="d" id="sNow">Week of ${pdate(SHOPWEEK).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</button><button id="sNext" aria-label="Next week">›</button></div>
+ let h=`<div class="two"><div class="a"><div class="datenav"><button id="sPrev" aria-label="Previous week">‹</button><button class="d" id="sNow">Week of ${pdate(SHOPWEEK).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</button><button id="sNext" aria-label="Next week">›</button></div>
  <div class="sdays" role="group" aria-label="Days to shop for">${days.map(d=>`<button data-sd="${d}" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" ${skipped(d)?'disabled':''}><span>${DOW[pdate(d).getDay()]}</span><b>${pdate(d).getDate()}</b></button>`).join('')}</div>
  <div class="row wrapx" style="margin-bottom:10px"><button class="btn pri grow" id="sBuild" ${planned?'':'disabled'}>↻ ${items.length?'Update':'Build'} list${planned?` · ${planned} meal${planned===1?'':'s'}`:''}</button></div>`;
  if(items.length){
   const need=items.filter(s=>s.Have!=='Y');
-  h+=`<div class="card"><div class="xs mute b">SEND TO H-E-B</div><div class="grid2" style="margin-top:8px"><button class="btn soft" id="sSiri">🎙️ Copy for Siri</button><button class="btn soft" id="sClaude">🤖 Claude fills cart</button><button class="btn" id="sCopy">📋 Copy list</button><button class="btn" id="sShare">↗ Share</button></div></div><div class="card">`;
+  h+=`<div class="card"><div class="xs mute b">SEND TO H-E-B</div><div class="grid2" style="margin-top:8px"><button class="btn soft" id="sSiri">🎙️ Copy for Siri</button><button class="btn soft" id="sClaude">🤖 Claude fills cart</button><button class="btn" id="sCopy">📋 Copy list</button><button class="btn" id="sShare">↗ Share</button></div></div></div><div class="m"><div class="card">`;
   for(const sec of SECTIONS){const its=items.filter(s=>(s.Section||'Other')===sec);if(!its.length)continue;
    h+=`<div class="sec">${sec}</div>`+its.sort((a,b)=>(a.Checked==='Y')-(b.Checked==='Y')||a.Item.localeCompare(b.Item)).map(s=>`<div class="sitem ${s.Checked==='Y'||s.Have==='Y'?'done':''}"><label class="ck"><input type="checkbox" data-ck="${esc(s.ItemID)}" ${s.Checked==='Y'?'checked':''} aria-label="Got ${esc(s.Item)}"></label><div class="grow"><b>${esc(s.Item)}</b>${s.Qty?` <span class="mute">${esc(s.Qty)}</span>`:''}<small>${s.Have==='Y'?'Have it · ':''}${/^had /.test(s.Notes||'')?`<span style="color:var(--warn)">You ticked ${esc(s.Notes.slice(4))}, need more</span> · `:''}${esc(s.HEBProduct?'H-E-B: '+s.HEBProduct:s.FromRecipes||'')}</small></div><button class="btn sm ghost" data-it="${esc(s.ItemID)}" aria-label="Edit ${esc(s.Item)}">⋯</button></div>`).join('')}
-  h+=`</div><p class="sm mute" style="text-align:center">${need.length} to buy · ${items.length-need.length} already have</p>`}
- else h+=`<div class="card empty"><p style="font-size:40px;margin:0">🛒</p><p>${planned?'Build the list from the meals planned on the days above.':'Nothing is planned for these days. Pick other days above, or add meals on the Plan tab.'}</p></div>`;
- h+=`<div class="row" style="margin-top:6px"><input type="text" id="sAdd" placeholder="Add an item (e.g. paper towels)"><button class="btn" id="sAddGo">Add</button></div>
- <button class="btn ghost wide" id="sPantry" style="margin-top:8px">🧂 Pantry staples (skipped on lists)</button>`;
+  h+=`</div><p class="sm mute" style="text-align:center">${need.length} to buy · ${items.length-need.length} already have</p></div>`}
+ else h+=`</div><div class="m"><div class="card empty"><p style="font-size:40px;margin:0">🛒</p><p>${planned?'Build the list from the meals planned on the days above.':'Nothing is planned for these days. Pick other days above, or add meals on the Plan tab.'}</p></div></div>`;
+ h+=`<div class="b"><div class="row" style="margin-top:6px"><input type="text" id="sAdd" placeholder="Add an item (e.g. paper towels)"><button class="btn" id="sAddGo">Add</button></div>
+ <button class="btn ghost wide" id="sPantry" style="margin-top:8px">🧂 Pantry staples (skipped on lists)</button></div></div>`;
  $('#v-shop').innerHTML=h;
  $('#sPrev').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,-7);render()};$('#sNext').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,7);render()};$('#sNow').onclick=()=>{SHOPWEEK=weekStart(today());render()};
  $('#sBuild').onclick=buildShopping;
