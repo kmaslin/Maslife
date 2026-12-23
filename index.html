@@ -263,7 +263,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1815';
+const BUILD='2026.12.23-1816';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -977,7 +977,7 @@ function recipeView(rid,ctx){
    <div class="portions">${who.map(pid=>{const done=logsFor(pid,ctx.date).find(l=>l.Meal===ctx.meal&&l.RefID===rid),a=done?n(done.Amount):portionIn(ctx.date,ctx.meal,pid);return `<button class="portion" data-por="${esc(pid)}"><span class="xs mute">${esc(pname(pid))}${done?.Kind==='skip'?' · skipped':''}</span><b>${frac(a)} ${plural(a,u.unit)}</b><span class="xs mute">${r0(u.cal*a)} cal · ${r0(u.pro*a)} g P</span></button>`}).join('')}</div>
    ${bn?`<div class="batch"><div class="grow"><b>Make ${scale===1?'1 batch':frac(scale)+'×'}</b> <span class="xs mute">${r1(bn.base*scale)} ${plural(2,bn.unit)}</span><br><span class="xs mute">${frac(bn.tonight)} tonight${bn.lunch?` + ${frac(bn.lunch)} for lunch tomorrow`:''}</span></div>${stepper('bScale',scale,.5)}</div>`:''}</div>`:''}
   <div class="stats"><div><b style="color:var(--cal)">${r0(u.cal)}</b><span>cal / ${u.unit}</span></div><div><b style="color:var(--pro)">${r1(u.pro)}</b><span>g protein</span></div><div><b>${n(r.YieldCups)?frac(r.YieldCups*scale):r1((n(r.Servings)||0)*scale)||'–'}</b><span>${n(r.YieldCups)?'cups':'servings'}</span></div><div><b>${n(r.TotalMin)?r0(r.TotalMin):'–'}</b><span>minutes</span></div></div>
-  ${b?`<p class="sm">🥪 ${frac(b.CupsLeft)} ${plural(b.CupsLeft,u.unit)} left from ${fmtDay(b.CookedDate)}</p>`:''}
+  ${b?`<p class="sm">🥡 ${frac(b.CupsLeft)} ${plural(b.CupsLeft,u.unit)} left from ${fmtDay(b.CookedDate)}</p>`:''}
   <div class="row wrapx">${String(r.Tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>
   ${r.Status==='draft'?`<div class="card" style="margin-top:10px"><p class="sm" style="margin:0 0 8px">📝 Draft${/Claude/.test(r.Source)?' from Claude':''}. It isn’t used in plans until you add it.</p><div class="row"><button class="btn sm pri" id="vOk">✓ Add to book</button><button class="btn sm ghost bad" id="vNo">Not for us</button></div></div>`:''}
   <div class="row wrapx" style="margin-top:10px"><button class="btn pri" id="vCook">👩‍🍳 Cook</button>${ctx?'':`<button class="btn" id="vPlan">📅 Plan</button>`}<button class="btn" id="vLight" ${aiReady?'':'disabled'}>🥗 Healthier</button><button class="btn" id="vDone">✓ Cooked</button><button class="btn" id="vEdit">✏️</button></div>
