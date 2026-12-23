@@ -1,0 +1,34 @@
+# Send to Maslife: putting a chat plan on the calendar
+
+Keith plans in chat ("plan the 23rd to 26th") and says **"send to Maslife"** when happy. Needs backend v9.
+
+1. `inbox.py plan 2026-12-23 2026-12-26` before planning. Shows each day's meals, who's eating, away days, targets,
+   every-day items (coffee), and recipes with calories and macros per `unit`.
+2. Plan in chat. Point out days that already have something planned. For new recipes, run `check` before quoting numbers:
+   it works out USDA nutrition and saves nothing.
+3. On "send to Maslife", run `inbox.py send plan.json`.
+   - `sent: true`: done. Tell Keith what was saved and what was replaced.
+   - `sent: false`: **nothing was saved.** List every conflict in one message ("Thu dinner: swap Salmon for Chili?") and ask
+     which to swap. Then send again: add `was` to each swap he agreed to, and drop the meals he wants to keep.
+     Never add `was` for a swap he hasn't agreed to. If he already named it ("replace Thursday's salmon"), that is his yes.
+
+## plan.json
+```
+{"meals":[
+  {"date":"2026-12-23","meal":"dinner","recipe":"r1","portions":{"keith":1.5,"la":1.25,"iain":1},"note":"high protein"},
+  {"date":"2026-12-24","meal":"lunch","recipe":"leftovers"},
+  {"date":"2026-12-24","meal":"dinner","recipe":"new1","was":"r7"}],
+ "newRecipes":[{"key":"new1", ...recipe shape from INBOX.md...}],
+ "days":[{"date":"2026-12-25","away":true},{"date":"2026-12-26","eaters":["keith","la"]}]}
+```
+- `meal`: breakfast, lunch or dinner. Dates: today to 5 weeks out. `days` and `newRecipes` are optional.
+- `recipe`: an id from `plan`, a `newRecipes` key, `leftovers` (lunch only, from the dinner the night before) or `clear` (empty the slot).
+  An empty lunch shows as last night's leftovers anyway. For a dinner from earlier in the week, use its recipe id; shopping then covers it.
+- `portions`: in the recipe's `unit`, by person id from `plan`. Send them, so the calendar matches the numbers you quoted;
+  otherwise the app picks portions from targets.
+- `was`: the recipe id being replaced (`now.recipe` in the conflict), or `"away"` to plan a day marked away.
+- Conflict `why`: `planned` (swap?), `away` (still away?), `logged` (already eaten or adjusted; change it in the app, can't be sent).
+
+Meals arrive as planned, not suggestions, because they were agreed in chat; they then count as eaten on the day.
+New recipes go in the book as approved, and planning a draft approves it. A new recipe with a name already in the book uses that one,
+so sending twice is safe: the same plan changes nothing. The shopping list doesn't rebuild itself; Keith taps Build on the Shop tab.

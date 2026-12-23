@@ -1,5 +1,8 @@
 // ============================================================
-// MASLIFE BACKEND · v8 · 2026-12-23 11:45 CT
+// MASLIFE BACKEND · v9 · 2026-12-23 12:11 CT
+// v9: "Send to Maslife": Claude can read the calendar and send a plan you agreed on in chat
+//     (planView, planSend). It never replaces a planned meal unless the swap was named, and never
+//     touches past days or meals already logged. No need to run setupTriggers again.
 // v8: nutrition also searches USDA's survey foods (rice paper and other everyday items) when the
 //     basic lists have no full match. Claude can correct its own drafts until someone approves them.
 //     No need to run setupTriggers again.
@@ -38,9 +41,9 @@
 //   GEMINI_KEY    – your paid Gemini key (same one as the other apps)
 //   USDA_KEY      – free key from fdc.nal.usda.gov/api-key-signup
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
-//   CLAUDE_KEY    – made by setupTriggers; lets Claude's scheduled check use the inbox only
+//   CLAUDE_KEY    – made by setupTriggers; lets Claude use the inbox and the meal calendar only
 // ============================================================
-var SCRIPT_VERSION = 'v8 · 2026-12-23 11:45';
+var SCRIPT_VERSION = 'v9 · 2026-12-23 12:11';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -388,6 +391,88 @@ var CLAUDE_ACTIONS = {
     });
   },
 
+  // Calendar for some dates plus what's needed to plan them: {from, to} (YYYY-MM-DD, up to 35 days)
+  planView: function (req) {
+    var st = planState_(), last = req.to || req.from, days = [];
+    if (!isDate_(req.from) || !isDate_(last)) throw new Error('from and to must be YYYY-MM-DD');
+    for (var d = req.from; d <= last && days.length < 35; d = addDays_(d, 1)) {
+      var day = { date: d, away: st.away(d), eaters: st.eaters(d) };
+      PLAN_MEALS.forEach(function (m) {
+        var x = st.row(d, m), y = m === 'lunch' && !x && st.leftover(d);
+        day[m] = x ? { recipe: x.RecipeID, name: st.name(x.RecipeID), status: x.Status, portions: x.PortionsJSON || '' }
+          : y ? { leftovers: true, recipe: y.RecipeID, name: st.name(y.RecipeID) } : null;
+        if (st.logged(d, m)) (day.logged = day.logged || []).push(m);
+      });
+      days.push(day);
+    }
+    var foods = readTab_('Foods'), daily = [];
+    try { daily = JSON.parse(st.setting('Daily') || '[]'); } catch (e) {}
+    return {
+      today: st.today, days: days, foodNotes: familyNotes_(),
+      people: st.people.map(function (p) { return { id: p.PersonID, name: p.Name, kind: p.Kind, cal: p.CalTarget, protein: p.ProteinTarget }; }),
+      everyDay: daily.map(function (x) {
+        var f = foods.filter(function (y) { return y.FoodID === x.food; })[0];
+        return f && { person: x.pid, meal: x.meal, name: f.Name, cal: round_(num_(f.Cal) * num_(x.amt), 0), protein: round_(num_(f.Protein) * num_(x.amt), 1) };
+      }).filter(Boolean),
+      recipes: st.recipes.filter(function (x) { return x.Status !== 'archived'; }).map(perServing_)
+    };
+  },
+
+  // Put an agreed plan on the calendar, all or nothing:
+  // {meals:[{date, meal, recipe: id | newRecipes key | 'leftovers' | 'clear', portions?:{pid:n}, note?, was?}],
+  //  days?:[{date, away?, eaters?}], newRecipes?:[{key, ...RECIPE_SHAPE}], check?}
+  // A filled slot comes back in conflicts and nothing is saved until that meal carries was = the recipe id being replaced.
+  planSend: function (req) {
+    var meals = req.meals || [], days = req.days || [], fresh = req.newRecipes || [];
+    if (!meals.length && !days.length) throw new Error('Nothing to send');
+    if (fresh.length > 10) throw new Error('Send at most 10 new recipes at a time');
+    var before = planCheck_(planState_(), meals, days, fresh), made = {};
+    if (before.conflicts.length && !req.check) return { sent: false, conflicts: before.conflicts };
+    fresh.forEach(function (f) { if (!before.ids[f.key]) made[f.key] = draftToRecipe_(f, 'Claude plan', f.source_url || ''); });   // USDA lookups, outside the lock
+    var news = fresh.map(function (f) {
+      var o = made[f.key]; if (!o) return { key: f.key, id: before.ids[f.key], alreadyInBook: true };
+      var x = perServing_(o.recipe); x.key = f.key; x.unmatched = o.unmatched; delete x.id; return x;
+    });
+    if (req.check) return { sent: false, check: true, conflicts: before.conflicts, newRecipes: news };
+    return withLock_(function () {
+      var st = planState_(), now = planCheck_(st, meals, days, fresh);   // again, in case the app changed something meanwhile
+      if (now.conflicts.length) return { sent: false, conflicts: now.conflicts };
+      var recs = [], ings = [], rows = [], gone = [], dayRows = {}, saved = [];
+      fresh.forEach(function (f, k) {
+        var o = made[f.key]; if (now.ids[f.key] || !o) return;
+        var id = newId_('r') + k; now.ids[f.key] = id; o.recipe.RecipeID = id; o.recipe.Status = 'active';
+        o.ingredients.forEach(function (g, i) { g.RecipeID = id; g.IngredientID = id + '-' + (i + 1); g.Line = i + 1; ings.push(g); });
+        recs.push(o.recipe); st.recipes.push(o.recipe);
+      });
+      days.forEach(function (d) {
+        var x = dayRows[d.date] = { Date: d.date };
+        if (d.away !== undefined) x.Skip = d.away ? 'Y' : '';
+        if (d.eaters) x.Eaters = d.eaters.join(',');
+      });
+      meals.forEach(function (m, k) {
+        var old = st.row(m.date, m.meal), id = now.ids[m.recipe] || m.recipe;
+        if (st.away(m.date) && !(dayRows[m.date] && dayRows[m.date].Skip !== undefined)) (dayRows[m.date] = dayRows[m.date] || { Date: m.date }).Skip = '';
+        if (id === 'clear' || id === 'leftovers') { if (old) gone.push(old.PlanID); saved.push({ date: m.date, meal: m.meal, name: id }); return; }
+        var rec = st.recipe(id);
+        if (rec.Status === 'draft') { rec.Status = 'active'; recs.push({ RecipeID: id, Status: 'active' }); }   // planning a draft approves it
+        var row = { PlanID: old ? old.PlanID : newId_('m') + k, WeekStart: weekStart_(m.date), Date: m.date, Meal: m.meal, RecipeID: id, Status: 'planned' };
+        if (m.portions) row.PortionsJSON = JSON.stringify(m.portions);
+        if (m.note) row.Notes = String(m.note).slice(0, 200);
+        if (!old || old.RecipeID !== id) {
+          row.IsLeftover = ''; row.PrepAhead = ''; row.Scale = '';
+          row.PortionsJSON = row.PortionsJSON || ''; row.Notes = row.Notes || '';
+          row.StartBy = m.meal === 'dinner' ? startBy_(rec, st.setting('DinnerTime')) : '';
+        }
+        rows.push(row); saved.push({ date: m.date, meal: m.meal, name: rec.Name, replaced: old && old.RecipeID !== id ? st.name(old.RecipeID) : undefined });
+      });
+      upsertRows_('Ingredients', ings); upsertRows_('Recipes', recs);
+      removeRows_('MealPlan', gone); upsertRows_('MealPlan', rows);
+      upsertRows_('Days', Object.keys(dayRows).map(function (d) { return dayRows[d]; }));
+      news.forEach(function (x) { x.id = now.ids[x.key]; });
+      return { sent: true, saved: saved, newRecipes: news };
+    });
+  },
+
   // Correct a recipe Claude added, only while it is still an unapproved draft: {recipeId, recipe:RECIPE_SHAPE json}
   inboxRevise: function (req) {
     var mine = function () {
@@ -407,6 +492,83 @@ var CLAUDE_ACTIONS = {
     });
   }
 };
+// ---------- calendar helpers for planView / planSend (same rules as the app's plan model) ----------
+var PLAN_MEALS = ['breakfast', 'lunch', 'dinner'];
+function isDate_(d) { return /^\d{4}-\d\d-\d\d$/.test(d || '') && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) === d; }
+function addDays_(d, k) { return new Date(new Date(d + 'T12:00:00Z').getTime() + k * 864e5).toISOString().slice(0, 10); }
+function weekStart_(d) { return addDays_(d, -new Date(d + 'T12:00:00Z').getUTCDay()); }
+function startBy_(rec, dinner) {
+  var t = String(dinner || '18:00').split(':').map(Number), m = (t[0] * 60 + t[1] - (num_(rec.TotalMin) || 45) + 1440) % 1440;
+  return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2);
+}
+function perServing_(r) {
+  var cups = num_(r.YieldCups) > 0, by = num_(r.Servings) || 4;
+  var v = function (k) { return cups ? num_(r[k + 'PerCup']) : round_(num_(r['Total' + k]) / by, 1); };
+  return { id: r.RecipeID, name: r.Name, tags: r.Tags, status: r.Status, minutes: r.TotalMin, unit: cups ? 'cup' : 'serving', makes: cups ? num_(r.YieldCups) : by,
+    cal: round_(v('Cal'), 0), protein: v('Protein'), carbs: v('Carbs'), fat: v('Fat'), ratingKeith: r.RatingKeith, ratingLA: r.RatingLA, lastCooked: r.LastCooked };
+}
+function planState_() {
+  var plan = readTab_('MealPlan'), dayRows = readTab_('Days'), sets = readTab_('Settings'), log = readTab_('FoodLog');
+  var st = { today: fmtDate_(new Date()), recipes: readTab_('Recipes'), people: readTab_('People').filter(function (p) { return p.Active !== 'N'; }) };
+  var day = function (d) { return dayRows.filter(function (x) { return x.Date === d; })[0] || {}; };
+  st.setting = function (k) { return (sets.filter(function (x) { return x.Key === k; })[0] || {}).Value; };
+  st.recipe = function (id) { return st.recipes.filter(function (x) { return x.RecipeID === id; })[0]; };
+  st.name = function (id) { return (st.recipe(id) || {}).Name || ''; };
+  // a row whose recipe was deleted shows as an empty slot in the app
+  st.row = function (d, m) { return plan.filter(function (x) { return x.Date === d && x.Meal === m && x.Status !== 'removed'; })[0]; };
+  st.away = function (d) { return day(d).Skip === 'Y'; };
+  st.eaters = function (d) { return String(day(d).Eaters || st.setting('DefaultEaters') || st.people.map(function (p) { return p.PersonID; }).join(',')).split(','); };
+  st.leftover = function (d) {
+    var y = addDays_(d, -1), x = st.row(y, 'dinner');
+    return st.setting('DinnerCoversLunch') !== 'N' && x && st.recipe(x.RecipeID) && !st.away(y) ? x : null;
+  };
+  st.logged = function (d, m) { return log.some(function (l) { return l.Date === d && l.Meal === m && l.Kind === 'recipe'; }); };
+  return st;
+}
+// Throws on a mistake in the request; returns slots that need Keith's or Leigh Ann's yes, and ids for new recipes already in the book
+function planCheck_(st, meals, days, fresh) {
+  var ids = {}, keys = {}, seen = {}, dayBy = {}, conflicts = [], pids = st.people.map(function (p) { return p.PersonID; });
+  var norm = function (x) { return String(x || '').trim().toLowerCase(); };
+  var dateOk = function (d) { if (!isDate_(d) || d < st.today || d > addDays_(st.today, 35)) throw new Error('Date must be from today to 5 weeks out: ' + d); };
+  fresh.forEach(function (f) {
+    if (!f.key || !f.name || !(f.ingredients || []).length || !(f.steps || []).length || keys[f.key] || st.recipe(f.key)) throw new Error('Each new recipe needs its own key, a name, ingredients and steps: ' + (f.name || f.key));
+    keys[f.key] = true;
+    var same = st.recipes.filter(function (x) { return x.Status !== 'archived' && norm(x.Name) === norm(f.name); })[0];
+    if (same) ids[f.key] = same.RecipeID;
+  });
+  days.forEach(function (d) {
+    dateOk(d.date); dayBy[d.date] = d;
+    if (d.eaters && (!d.eaters.length || d.eaters.some(function (p) { return pids.indexOf(p) < 0; }))) throw new Error('Unknown eater on ' + d.date);
+  });
+  meals.forEach(function (m) {
+    var at = m.date + ' ' + m.meal, id = ids[m.recipe] || m.recipe, old = st.row(m.date, m.meal);
+    dateOk(m.date);
+    if (PLAN_MEALS.indexOf(m.meal) < 0) throw new Error('meal must be breakfast, lunch or dinner: ' + at);
+    if (seen[at]) throw new Error('Two meals for ' + at); seen[at] = m;
+    if (dayBy[m.date] && dayBy[m.date].away) throw new Error(m.date + ' is marked away and has a meal');
+    if (id === 'leftovers' && m.meal !== 'lunch') throw new Error('Only lunch can be leftovers: ' + at);
+    if (id !== 'leftovers' && id !== 'clear' && !keys[m.recipe]) {
+      var rec = st.recipe(id);
+      if (!rec || rec.Status === 'archived') throw new Error('No such recipe for ' + at + ': ' + m.recipe);
+    }
+    Object.keys(m.portions || {}).forEach(function (p) {
+      if (pids.indexOf(p) < 0 || typeof m.portions[p] !== 'number' || !(m.portions[p] >= 0 && m.portions[p] <= 10)) throw new Error('Bad portion for ' + p + ' on ' + at);
+    });
+    if (old && !st.recipe(old.RecipeID)) old = null;
+    var add = function (why) { conflicts.push({ date: m.date, meal: m.meal, why: why, now: old ? { recipe: old.RecipeID, name: st.name(old.RecipeID), status: old.Status } : null, wanted: keys[m.recipe] && !ids[m.recipe] ? fresh.filter(function (f) { return f.key === m.recipe; })[0].name : st.name(id) || id }); };
+    if (old && old.RecipeID === id) return;
+    if (st.logged(m.date, m.meal)) add('logged');
+    else if (st.away(m.date) && !(dayBy[m.date] && dayBy[m.date].away === false) && m.was !== 'away') add('away');
+    else if (old && m.was !== old.RecipeID) add('planned');
+  });
+  meals.forEach(function (m) {
+    if (m.recipe !== 'leftovers') return;
+    var y = addDays_(m.date, -1), sent = seen[y + ' dinner'];
+    if (st.setting('DinnerCoversLunch') === 'N' || !(sent ? sent.recipe !== 'clear' : st.leftover(m.date)) || dayBy[y] && dayBy[y].away) throw new Error('No dinner the night before to have leftovers from: ' + m.date);
+  });
+  return { ids: ids, conflicts: conflicts };
+}
+
 function inboxItem_(id) {
   var it = readTab_('Inbox').filter(function (x) { return x.InboxID === id; })[0];
   if (!it) throw new Error('No inbox item ' + id);
