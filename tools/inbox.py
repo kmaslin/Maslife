@@ -6,6 +6,7 @@
   inbox.py file ITEM FILE OUT       save an uploaded photo/video to OUT
   inbox.py read ITEM [FILE]         recipe text from the item's link, or Gemini's draft of a YouTube link / uploaded video
   inbox.py done ITEM result.json    {"status":"done"|"needs_you","reply":"...","recipes":[...]}  (saved as drafts)
+  inbox.py revise RECIPE recipe.json   correct one of our own drafts before it is approved (one recipe object)
 """
 import base64, json, os, sys, urllib.error, urllib.request
 API = 'https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec'
@@ -29,6 +30,7 @@ def main(a):
         d = call('inboxFile', id=a[1], fileId=a[2]); open(a[3], 'wb').write(base64.b64decode(d['data'])); out = {'saved': a[3], 'mime': d['mime']}
     elif a[:1] == ['read'] and len(a) in (2, 3): out = call('inboxRead', id=a[1], **({'fileId': a[2]} if len(a) == 3 else {}))
     elif a[:1] == ['done'] and len(a) == 3: out = call('inboxDone', id=a[1], **json.load(open(a[2])))
+    elif a[:1] == ['revise'] and len(a) == 3: out = call('inboxRevise', recipeId=a[1], recipe=json.load(open(a[2])))
     else: sys.exit(__doc__)
     print(json.dumps(out, indent=1, ensure_ascii=False))
 main(sys.argv[1:])

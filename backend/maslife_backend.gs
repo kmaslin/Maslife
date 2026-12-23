@@ -1,5 +1,8 @@
 // ============================================================
-// MASLIFE BACKEND · v7 · 2026-12-23 11:05 CT
+// MASLIFE BACKEND · v8 · 2026-12-23 11:45 CT
+// v8: nutrition also searches USDA's survey foods (rice paper and other everyday items) when the
+//     basic lists have no full match. Claude can correct its own drafts until someone approves them.
+//     No need to run setupTriggers again.
 // v7: fixes "Lock timeout" when loading recipes (saves are grouped and only touched rows are
 //     rewritten; a busy Sheet no longer fails a nutrition lookup). New "Send to Claude"
 //     inbox: Inbox tab, file uploads, and a separate limited CLAUDE_KEY that can only read the
@@ -37,7 +40,7 @@
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 //   CLAUDE_KEY    – made by setupTriggers; lets Claude's scheduled check use the inbox only
 // ============================================================
-var SCRIPT_VERSION = 'v7 · 2026-12-23 11:05';
+var SCRIPT_VERSION = 'v8 · 2026-12-23 11:45';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -321,7 +324,7 @@ var ACTIONS = {
 
 // ============================================================
 // Claude's scheduled inbox check. These are the ONLY things CLAUDE_KEY can do: no weights, no food log,
-// no edits or deletes. Recipes it adds are always drafts until someone in the family approves them.
+// no deletes, and no edits except its own unapproved drafts. Recipes it adds are always drafts until someone in the family approves them.
 // ============================================================
 var CLAUDE_ACTIONS = {
   // Waiting items; with nothing waiting this is all that runs
@@ -382,6 +385,25 @@ var CLAUDE_ACTIONS = {
       upsertRows_('Inbox', [{ InboxID: it.InboxID, Status: req.status === 'needs_you' ? 'needs_you' : 'done', Reply: String(req.reply || '').slice(0, 1000),
         RecipeIDs: recs.map(function (r) { return r.RecipeID; }).join(',') }]);
       return { added: sum };
+    });
+  },
+
+  // Correct a recipe Claude added, only while it is still an unapproved draft: {recipeId, recipe:RECIPE_SHAPE json}
+  inboxRevise: function (req) {
+    var mine = function () {
+      var r = readTab_('Recipes').filter(function (x) { return x.RecipeID === req.recipeId; })[0];
+      if (!r || r.Status !== 'draft' || r.Source !== 'Claude inbox') throw new Error('Not one of Claude\'s unapproved drafts');
+      return r;
+    };
+    var old = mine(), o = draftToRecipe_(req.recipe || {}, 'Claude inbox', old.SourceURL);
+    return withLock_(function () {
+      mine();
+      o.recipe.RecipeID = old.RecipeID; o.recipe.Created = old.Created;
+      o.ingredients.forEach(function (g, i) { g.RecipeID = old.RecipeID; g.IngredientID = old.RecipeID + '-' + (i + 1); g.Line = i + 1; });
+      removeRows_('Ingredients', readTab_('Ingredients').filter(function (g) { return g.RecipeID === old.RecipeID; }).map(function (g) { return g.IngredientID; }));
+      upsertRows_('Ingredients', o.ingredients);
+      upsertRows_('Recipes', [o.recipe]);
+      return { revised: old.RecipeID, name: o.recipe.Name, cal: o.recipe.TotalCal, protein: o.recipe.TotalProtein, unmatched: o.unmatched };
     });
   }
 };
@@ -592,18 +614,26 @@ function addNutrition_(items, force) {
   var queries = Object.keys(need);
   if (queries.length && hasKey) {
     var key = prop_('USDA_KEY');
-    var reqs = queries.map(function (q) {
-      return { url: 'https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + key, method: 'post',
-        contentType: 'application/json', muteHttpExceptions: true,
-        payload: JSON.stringify({ query: q, pageSize: 8, dataType: ['Foundation', 'SR Legacy'] }) };
+    var ask = function (qs, types) {
+      return UrlFetchApp.fetchAll(qs.map(function (q) {
+        return { url: 'https://api.nal.usda.gov/fdc/v1/foods/search?api_key=' + key, method: 'post',
+          contentType: 'application/json', muteHttpExceptions: true,
+          payload: JSON.stringify({ query: q, pageSize: 8, dataType: types }) };
+      })).map(function (res, i) {
+        if (res.getResponseCode() !== 200) { log_('WARN', 'usda', qs[i] + ' HTTP ' + res.getResponseCode()); return null; }
+        return pickFood_(qs[i], JSON.parse(res.getContentText()).foods || []);
+      });
+    };
+    var best = {};
+    ask(queries, ['Foundation', 'SR Legacy']).forEach(function (f, i) { best[queries[i]] = f; });
+    // No match, or one that misses a key word ("rice paper" → plain rice)? Try the survey foods and keep the closer one.
+    var weak = queries.filter(function (q) { return matchScore_(q, best[q]) < keyWords_(q).length; });
+    if (weak.length) ask(weak, ['Survey (FNDDS)']).forEach(function (f, i) {
+      if (f && f.cal100 && matchScore_(weak[i], f) > matchScore_(weak[i], best[weak[i]])) best[weak[i]] = f;
     });
-    var resps = UrlFetchApp.fetchAll(reqs);
     var newRows = [];
-    resps.forEach(function (res, i) {
-      var q = queries[i];
-      if (res.getResponseCode() !== 200) { log_('WARN', 'usda', q + ' HTTP ' + res.getResponseCode()); return; }
-      var f = pickFood_(q, JSON.parse(res.getContentText()).foods || []);
-      if (!f) return;
+    queries.forEach(function (q) {
+      var f = best[q]; if (!f) return;
       var row = { Key: q, FDCID: f.fdcId, Description: f.description, Cal100: f.cal100, Protein100: f.protein100,
         Carbs100: f.carbs100, Fat100: f.fat100, Fiber100: f.fiber100, Updated: nowIso_() };
       cache[q] = row; newRows.push(row);
@@ -635,8 +665,10 @@ function addNutrition_(items, force) {
 }
 
 // Best USDA result: must share a key word with the query (so "salt" can't become "salt pork")
+function keyWords_(q) { return q.split(' ').filter(function (w) { return w.length > 2 && ['raw','cooked','canned','fresh','drained','diced','chopped'].indexOf(w) < 0; }); }
+function matchScore_(q, f) { if (!f) return 0; var d = f.description.toLowerCase(); return keyWords_(q).filter(function (w) { return d.indexOf(w) >= 0; }).length; }
 function pickFood_(q, foods) {
-  var words = q.split(' ').filter(function (w) { return w.length > 2 && ['raw','cooked','canned','fresh','drained','diced','chopped'].indexOf(w) < 0; });
+  var words = keyWords_(q);
   var mapped = foods.map(function (f) { return usdaShape_(f); });
   var scored = mapped.map(function (f) {
     var d = f.description.toLowerCase();
