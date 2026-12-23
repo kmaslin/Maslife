@@ -2803,5 +2803,600 @@
     "timer_min": null
    }
   ]
+ },
+ {
+  "name": "Burger Bowls",
+  "source": "December 2026 macro plan, lunch bowls",
+  "tags": [
+   "lunch",
+   "high protein",
+   "meal prep",
+   "kid friendly"
+  ],
+  "prep_min": 15,
+  "cook_min": 35,
+  "yield_cups": null,
+  "servings": 4,
+  "notes": "Lighter version from the macro plan: use 96% lean beef and half the avocado, which takes it to about 500 calories. For packed lunches, keep the avocado, lettuce and sauce separate.",
+  "ingredients": [
+   {
+    "raw": "1.25 lb 90/10 lean ground beef",
+    "qty": 1.25,
+    "unit": "lb",
+    "label": "lean ground beef",
+    "item": "beef ground 90% lean raw",
+    "grams": 567,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1.75 lb potatoes, ¾-inch cubes",
+    "qty": 1.75,
+    "unit": "lb",
+    "label": "potatoes",
+    "item": "potatoes raw flesh and skin",
+    "grams": 794,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 14,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 avocados, diced",
+    "qty": 2,
+    "unit": "whole",
+    "label": "avocados",
+    "item": "avocado raw",
+    "grams": 300,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup dill pickles, chopped",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "pickles",
+    "item": "pickles cucumber dill",
+    "grams": 72,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 cups shredded romaine",
+    "qty": 4,
+    "unit": "cup",
+    "label": "shredded lettuce",
+    "item": "lettuce romaine raw",
+    "grams": 188,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tomatoes, diced",
+    "qty": 2,
+    "unit": "whole",
+    "label": "tomatoes",
+    "item": "tomato red raw",
+    "grams": 240,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup light shredded cheddar",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "light cheddar",
+    "item": "cheddar cheese reduced fat",
+    "grams": 60,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ cup light mayo",
+    "qty": 0.25,
+    "unit": "cup",
+    "label": "light mayo",
+    "item": "mayonnaise light",
+    "grams": 60,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp ketchup",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "ketchup",
+    "item": "ketchup",
+    "grams": 34,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp pickle juice",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "pickle juice",
+    "item": "water",
+    "grams": 15,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp black pepper",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 1,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425°F. Toss {2} with {3} and half of {12} on a sheet pan. Roast until browned, stirring once.",
+    "timer_min": 30
+   },
+   {
+    "text": "Brown {1} with the rest of {12} and {13} in a skillet over medium-high, breaking it up, until no pink remains. Drain.",
+    "timer_min": 8
+   },
+   {
+    "text": "Stir {9}, {10} and {11} together. This is the burger sauce.",
+    "timer_min": null
+   },
+   {
+    "text": "Split the potatoes and beef between 4 bowls. Top with {8}, {5}, {6} and {7}.",
+    "timer_min": null
+   },
+   {
+    "text": "Add {4} and the burger sauce just before eating.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Hot Honey Chicken Bowls",
+  "source": "December 2026 macro plan, lunch bowls",
+  "tags": [
+   "lunch",
+   "high protein",
+   "meal prep"
+  ],
+  "prep_min": 10,
+  "cook_min": 25,
+  "yield_cups": null,
+  "servings": 4,
+  "notes": "Batches well for the week. For packed lunches, add the avocado the same day. Leigh Ann's plan portion: about ⅔ cup rice.",
+  "ingredients": [
+   {
+    "raw": "1.5 lb chicken breast",
+    "qty": 1.5,
+    "unit": "lb",
+    "label": "chicken breast",
+    "item": "chicken breast raw",
+    "grams": 680,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 cups cooked jasmine rice",
+    "qty": 4,
+    "unit": "cup",
+    "label": "cooked jasmine rice",
+    "item": "rice white cooked",
+    "grams": 800,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 lb broccoli florets",
+    "qty": 1,
+    "unit": "lb",
+    "label": "broccoli",
+    "item": "broccoli raw",
+    "grams": 454,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 small avocado, sliced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "avocado",
+    "item": "avocado raw",
+    "grams": 120,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp honey",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "honey",
+    "item": "honey",
+    "grams": 42,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tsp hot sauce",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "hot sauce",
+    "item": "hot sauce",
+    "grams": 10,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp sesame seeds",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "sesame seeds",
+    "item": "sesame seeds",
+    "grams": 9,
+    "section": "Spices",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1.5 tbsp olive oil",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 20,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp black pepper",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 1,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425°F. Toss {3} with two-thirds of {8} and a pinch of salt on a sheet pan. Roast until the edges brown.",
+    "timer_min": 18
+   },
+   {
+    "text": "Rub {1} with the rest of {8}, {9}, {10} and {11}. Grill or sear over medium-high, 5–7 minutes per side, to 165°F.",
+    "timer_min": 13
+   },
+   {
+    "text": "Rest the chicken 5 minutes, then slice.",
+    "timer_min": 5
+   },
+   {
+    "text": "Warm {5} with {6} for 15 seconds in the microwave and stir. This is the hot honey.",
+    "timer_min": null
+   },
+   {
+    "text": "Divide {2} between 4 bowls. Add the broccoli, chicken and {4}, drizzle with the hot honey and sprinkle with {7}.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Protein Taco Pasta Bowls",
+  "source": "December 2026 macro plan, lunch bowls",
+  "tags": [
+   "lunch",
+   "quick",
+   "high protein",
+   "meal prep",
+   "kid friendly"
+  ],
+  "prep_min": 5,
+  "cook_min": 20,
+  "yield_cups": null,
+  "servings": 4,
+  "notes": "The most protein of the four lunch bowls. Leigh Ann's plan portion: about 60 g dry pasta. Add the yogurt after reheating.",
+  "ingredients": [
+   {
+    "raw": "1.25 lb 93/7 lean ground beef",
+    "qty": 1.25,
+    "unit": "lb",
+    "label": "lean ground beef",
+    "item": "beef ground 93% lean raw",
+    "grams": 567,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "12 oz dry protein pasta",
+    "qty": 12,
+    "unit": "oz",
+    "label": "protein pasta",
+    "item": "spaghetti protein-fortified dry",
+    "grams": 340,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 cups salsa",
+    "qty": 2,
+    "unit": "cup",
+    "label": "salsa",
+    "item": "salsa",
+    "grams": 500,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup light shredded cheddar",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "light cheddar",
+    "item": "cheddar cheese reduced fat",
+    "grams": 80,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup plain nonfat Greek yogurt",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 120,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ cup fresh cilantro, chopped",
+    "qty": 0.25,
+    "unit": "cup",
+    "label": "cilantro",
+    "item": "coriander leaves raw",
+    "grams": 4,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp taco seasoning",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "taco seasoning",
+    "item": "taco seasoning mix",
+    "grams": 16,
+    "section": "Spices",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Boil {2} in salted water for the package time. Drain, saving ½ cup of the pasta water.",
+    "timer_min": 10
+   },
+   {
+    "text": "Meanwhile, brown {1} in a large skillet over medium-high, breaking it up, until no pink remains. Drain.",
+    "timer_min": 7
+   },
+   {
+    "text": "Stir in {7} and {3} and simmer.",
+    "timer_min": 3
+   },
+   {
+    "text": "Add the pasta and a splash of the pasta water, then stir in {4} until melted.",
+    "timer_min": 1
+   },
+   {
+    "text": "Divide between 4 bowls and top with {5} (instead of sour cream) and {6}.",
+    "timer_min": null
+   }
+  ]
+ },
+ {
+  "name": "Mediterranean Chicken Bowls",
+  "source": "December 2026 macro plan, lunch bowls",
+  "tags": [
+   "lunch",
+   "high protein",
+   "meal prep"
+  ],
+  "prep_min": 15,
+  "cook_min": 30,
+  "yield_cups": null,
+  "servings": 4,
+  "notes": "For packed lunches, keep the tzatziki separate until you eat. Leigh Ann's plan portion: about 120 g potatoes.",
+  "ingredients": [
+   {
+    "raw": "1.5 lb chicken breast",
+    "qty": 1.5,
+    "unit": "lb",
+    "label": "chicken breast",
+    "item": "chicken breast raw",
+    "grams": 680,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1.75 lb baby potatoes, halved",
+    "qty": 1.75,
+    "unit": "lb",
+    "label": "baby potatoes",
+    "item": "potatoes raw flesh and skin",
+    "grams": 794,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1.5 tbsp olive oil",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 20,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 large cucumber, diced",
+    "qty": 1,
+    "unit": "whole",
+    "label": "cucumber",
+    "item": "cucumber raw",
+    "grams": 300,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tomatoes, diced",
+    "qty": 2,
+    "unit": "whole",
+    "label": "tomatoes",
+    "item": "tomato red raw",
+    "grams": 240,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ red onion, thinly sliced",
+    "qty": 0.5,
+    "unit": "whole",
+    "label": "red onion",
+    "item": "onion raw",
+    "grams": 75,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup crumbled feta",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "feta",
+    "item": "feta cheese",
+    "grams": 120,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup tzatziki",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "tzatziki",
+    "item": "yogurt greek plain whole milk",
+    "grams": 120,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 lemon",
+    "qty": 1,
+    "unit": "whole",
+    "label": "lemon",
+    "item": "lemon juice raw",
+    "grams": 45,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tsp dried oregano",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "oregano",
+    "item": "oregano dried",
+    "grams": 1,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp garlic powder",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "garlic powder",
+    "item": "garlic powder",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp black pepper",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 1,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425°F. Toss {2} with two-thirds of {3} and half of {12}. Roast cut-side down until golden.",
+    "timer_min": 28
+   },
+   {
+    "text": "Rub {1} with the rest of {3}, {10}, {11}, {13} and the rest of the salt. Grill or sear over medium-high, 5–7 minutes per side, to 165°F.",
+    "timer_min": 13
+   },
+   {
+    "text": "Rest the chicken 5 minutes, then slice.",
+    "timer_min": 5
+   },
+   {
+    "text": "Toss {4}, {5} and {6} with half the juice of {9}.",
+    "timer_min": null
+   },
+   {
+    "text": "Build 4 bowls: potatoes, chicken and salad, then {7}, {8} and the rest of the lemon juice.",
+    "timer_min": null
+   }
+  ]
  }
 ]
