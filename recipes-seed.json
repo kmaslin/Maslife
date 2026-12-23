@@ -5384,5 +5384,53 @@
     "timer_min": null
    }
   ]
+ },
+ {
+  "name": "Morning Coffee with Sweet Cream Creamer",
+  "source": "December 2026, everyday breakfast coffee",
+  "tags": [
+   "breakfast",
+   "drink",
+   "quick"
+  ],
+  "prep_min": 5,
+  "cook_min": 0,
+  "yield_cups": null,
+  "servings": 1,
+  "notes": "Creamer numbers are from the Horizon Organic Chantilly Sweet Cream label: 40 cal per tbsp.",
+  "ingredients": [
+   {
+    "raw": "1 cup brewed coffee",
+    "qty": 1,
+    "unit": "cup",
+    "label": "brewed coffee",
+    "item": "coffee brewed",
+    "grams": 237,
+    "section": "Beverages",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp Horizon Organic Chantilly Sweet Cream creamer",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "sweet cream creamer",
+    "item": "Horizon Organic Chantilly Sweet Cream creamer",
+    "grams": 30,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 80,
+     "Protein": 0,
+     "Carbs": 10,
+     "Fat": 3
+    }
+   }
+  ],
+  "steps": [
+   {
+    "text": "Pour {1} into a mug and stir in {2}.",
+    "timer_min": null
+   }
+  ]
  }
 ]

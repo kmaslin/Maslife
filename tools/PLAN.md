@@ -12,6 +12,10 @@ Keith plans in chat ("plan the 23rd to 26th") and says **"send to Maslife"** whe
      which to swap. Then send again: add `was` to each swap he agreed to, and drop the meals he wants to keep.
      Never add `was` for a swap he hasn't agreed to. If he already named it ("replace Thursday's salmon"), that is his yes.
 
+**Every-day items** (`everyDay` in `plan`: Keith's and Leigh Ann's coffee) already count in the app. Add them to the totals you quote,
+but don't send them as meals. Don't put a recipe tagged `drink` in the breakfast slot; it would take the place of breakfast.
+To skip one on a day, they tap the coffee in that day on the Plan page. `everyDay` doesn't show single-day skips.
+
 ## plan.json
 ```
 {"meals":[
