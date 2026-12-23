@@ -1,5 +1,10 @@
 // ============================================================
-// MASLIFE BACKEND · v6 · 2026-12-23 10:30 CT
+// MASLIFE BACKEND · v7 · 2026-12-23 11:05 CT
+// v7: fixes "Lock timeout" when loading recipes (saves are grouped and only touched rows are
+//     rewritten; a busy Sheet no longer fails a nutrition lookup). New "Send to Claude"
+//     inbox: Inbox tab, file uploads, and a separate limited CLAUDE_KEY that can only read the
+//     inbox + recipe book and add DRAFT recipes. Run setupTriggers once after pasting
+//     (adds the Inbox tab and creates CLAUDE_KEY in Script Properties).
 // v6: plan-first redesign. New Days tab (who's eating, travel days); recipe steps
 //     carry ingredient amounts ({1} tokens the app fills in, scaled); imports from
 //     YouTube videos and "describe a dish"; healthier-version and new-recipe-ideas
@@ -30,8 +35,9 @@
 //   GEMINI_KEY    – your paid Gemini key (same one as the other apps)
 //   USDA_KEY      – free key from fdc.nal.usda.gov/api-key-signup
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
+//   CLAUDE_KEY    – made by setupTriggers; lets Claude's scheduled check use the inbox only
 // ============================================================
-var SCRIPT_VERSION = 'v6 · 2026-12-23 10:30';
+var SCRIPT_VERSION = 'v7 · 2026-12-23 11:05';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
@@ -49,13 +55,14 @@ var SCHEMA = {
   Pantry: ['Item','Staple','OnHand','Section','Updated'],
   Targets: ['TargetID','PersonID','EffectiveDate','CalTarget','ProteinTarget','CarbTarget','FatTarget','Reason','Created'],
   Settings: ['Key','Value','Notes'],
+  Inbox: ['InboxID','Kind','URL','Note','FileIDs','PersonID','Status','RecipeIDs','Reply','Created','Updated'],
   Log: ['Timestamp','Level','Action','Message'],
   NutrientCache: ['Key','FDCID','Description','Cal100','Protein100','Carbs100','Fat100','Fiber100','Updated']
 };
 // primary key column for each tab (first column unless noted)
 var KEYS = { Pantry: 'Item', Settings: 'Key', HEBProducts: 'Key', NutrientCache: 'Key', Days: 'Date' };
 // tabs the app is allowed to write directly
-var WRITABLE = ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings'];
+var WRITABLE = ['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
 
 // ============================================================
 // HTTP entry points
@@ -72,9 +79,10 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'Bad JSON' }); }
   var pass = PropertiesService.getScriptProperties().getProperty('APP_PASSCODE');
   if (!pass) return json_({ ok: false, error: 'APP_PASSCODE not set in Script Properties' });
-  if (String(req.pass || '') !== pass) return json_({ ok: false, error: 'auth' });
+  var ck = prop_('CLAUDE_KEY'), claude = !!ck && String(req.key || '') === ck;
+  if (!claude && String(req.pass || '') !== pass) return json_({ ok: false, error: 'auth' });
   try {
-    var fn = ACTIONS[req.action];
+    var fn = claude ? CLAUDE_ACTIONS[req.action] : ACTIONS[req.action];
     if (!fn) return json_({ ok: false, error: 'Unknown action: ' + req.action });
     var out = fn(req) || {};
     out.ok = (out.ok !== false);
@@ -302,8 +310,90 @@ var ACTIONS = {
     var f = folder.createFile(blob);
     f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return { fileId: f.getId() };
+  },
+
+  // A photo or short video for the Claude inbox. Stays private in Drive: {file:{mime,data}, name?} → {fileId}
+  saveInboxFile: function (req) {
+    var blob = Utilities.newBlob(Utilities.base64Decode(req.file.data), req.file.mime || 'image/jpeg', req.name || ('inbox-' + Date.now()));
+    return { fileId: folder_('Maslife Inbox').createFile(blob).getId() };
   }
 };
+
+// ============================================================
+// Claude's scheduled inbox check. These are the ONLY things CLAUDE_KEY can do: no weights, no food log,
+// no edits or deletes. Recipes it adds are always drafts until someone in the family approves them.
+// ============================================================
+var CLAUDE_ACTIONS = {
+  // Waiting items; with nothing waiting this is all that runs
+  inboxList: function () {
+    return { items: readTab_('Inbox').filter(function (x) { return x.Status === 'new'; }) };
+  },
+
+  // What Claude needs to write a good recipe: tastes, targets and the recipe book. Optional {recipeIds:[...]} → full recipes
+  inboxContext: function (req) {
+    var want = req.recipeIds || [];
+    var recipes = readTab_('Recipes');
+    return {
+      foodNotes: familyNotes_(),
+      targets: readTab_('People').map(function (p) { return { name: p.Name, kind: p.Kind, cal: p.CalTarget, protein: p.ProteinTarget }; }),
+      book: recipes.filter(function (r) { return r.Status !== 'archived'; }).map(function (r) {
+        return { id: r.RecipeID, name: r.Name, tags: r.Tags, status: r.Status, ratingKeith: r.RatingKeith, ratingLA: r.RatingLA }; }),
+      recipes: recipes.filter(function (r) { return want.indexOf(r.RecipeID) >= 0; }),
+      ingredients: want.length ? readTab_('Ingredients').filter(function (g) { return want.indexOf(g.RecipeID) >= 0; }) : []
+    };
+  },
+
+  // One uploaded photo or video: {id, fileId} → {mime, data(base64)}. Only files attached to that inbox item.
+  inboxFile: function (req) {
+    var b = DriveApp.getFileById(inboxFileId_(req)).getBlob();
+    return { mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
+  },
+
+  // Read the item's link, or watch its video: {id, fileId?}. YouTube links and videos go to Gemini, other links return the page's recipe text.
+  inboxRead: function (req) {
+    var it = inboxItem_(req.id);
+    var ask = RECIPE_PROMPT + '\n\nThe recipe is in this cooking video. Watch it and write down exactly what the cook uses and does.';
+    if (req.fileId) {
+      var b = DriveApp.getFileById(inboxFileId_(req)).getBlob();
+      return { draft: gemini_([{ text: ask }, { inline_data: { mime_type: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) } }], true).json };
+    }
+    if (!/^https?:\/\//i.test(it.URL)) throw new Error('No link on this item');
+    if (/^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(it.URL)) return { draft: gemini_([{ text: ask }, { file_data: { file_uri: it.URL } }], true).json };
+    var page = fetchRecipePage_(it.URL);
+    return { structured: !!page.recipe, text: page.recipe || page.text };
+  },
+
+  // Finish an item: {id, status:'done'|'needs_you', reply, recipes:[RECIPE_SHAPE json]}. Nutrition comes from USDA here.
+  inboxDone: function (req) {
+    var it = inboxItem_(req.id);
+    if (it.Status !== 'new') return { already: it.Status, recipeIds: it.RecipeIDs };   // never add the same recipe twice
+    var out = (req.recipes || []).slice(0, 5).map(function (d) { return draftToRecipe_(d, 'Claude inbox', it.URL || ''); });
+    return withLock_(function () {
+      if (inboxItem_(req.id).Status !== 'new') return { already: true };
+      var recs = [], ings = [], sum = [];
+      out.forEach(function (o, k) {
+        var id = newId_('r') + k; o.recipe.RecipeID = id; o.recipe.Status = 'draft';
+        o.ingredients.forEach(function (g, i) { g.RecipeID = id; g.IngredientID = id + '-' + (i + 1); g.Line = i + 1; ings.push(g); });
+        recs.push(o.recipe);
+        sum.push({ id: id, name: o.recipe.Name, cal: o.recipe.TotalCal, protein: o.recipe.TotalProtein, servings: o.recipe.Servings, cups: o.recipe.YieldCups, unmatched: o.unmatched });
+      });
+      upsertRows_('Ingredients', ings);
+      upsertRows_('Recipes', recs);
+      upsertRows_('Inbox', [{ InboxID: it.InboxID, Status: req.status === 'needs_you' ? 'needs_you' : 'done', Reply: String(req.reply || '').slice(0, 1000),
+        RecipeIDs: recs.map(function (r) { return r.RecipeID; }).join(',') }]);
+      return { added: sum };
+    });
+  }
+};
+function inboxItem_(id) {
+  var it = readTab_('Inbox').filter(function (x) { return x.InboxID === id; })[0];
+  if (!it) throw new Error('No inbox item ' + id);
+  return it;
+}
+function inboxFileId_(req) {
+  if (String(inboxItem_(req.id).FileIDs || '').split(',').indexOf(String(req.fileId)) < 0) throw new Error('That file is not on this inbox item');
+  return req.fileId;
+}
 
 // ============================================================
 // Gemini prompts (JSON out). Gemini READS and ESTIMATES GRAMS only;
@@ -518,7 +608,10 @@ function addNutrition_(items, force) {
         Carbs100: f.carbs100, Fat100: f.fat100, Fiber100: f.fiber100, Updated: nowIso_() };
       cache[q] = row; newRows.push(row);
     });
-    if (newRows.length) withLock_(function () { upsertRows_('NutrientCache', newRows); });
+    if (newRows.length) {   // saving the cache is optional: if the Sheet is busy, skip it rather than fail the lookup
+      var lk = LockService.getScriptLock();
+      if (lk.tryLock(3000)) { try { upsertRows_('NutrientCache', newRows); } finally { lk.releaseLock(); } }
+    }
   }
   items.forEach(function (x) {
     var grams = num_(x.Grams);
@@ -633,20 +726,23 @@ function upsertRows_(tab, rows) {
   var kc = h.indexOf(keyCol_(tab));
   var index = {};
   for (var i = 1; i < v.length; i++) index[String(v[i][kc])] = i;
-  var appended = [];
+  var appended = [], lo = Infinity, hi = -1;
   rows.forEach(function (o) {
     if (o[keyCol_(tab)] === undefined || o[keyCol_(tab)] === '') o[keyCol_(tab)] = newId_(tab.charAt(0).toLowerCase());
     if (h.indexOf('Updated') >= 0) o.Updated = nowIso_();
     if (h.indexOf('Created') >= 0 && !o.Created) o.Created = nowIso_();
     var at = index[String(o[keyCol_(tab)])];
     if (at !== undefined) {
-      h.forEach(function (k, c) { if (o[k] !== undefined) v[at][c] = o[k]; });
+      var row = at < v.length ? v[at] : appended[at - v.length];
+      h.forEach(function (k, c) { if (o[k] !== undefined) row[c] = o[k]; });
+      if (at < v.length) { lo = Math.min(lo, at); hi = Math.max(hi, at); }
     } else {
+      index[String(o[keyCol_(tab)])] = v.length + appended.length;
       appended.push(h.map(function (k) { return o[k] !== undefined ? o[k] : ''; }));
     }
   });
   var txt = function (row) { return row.map(function (x) { return x === null || x === undefined ? '' : (x instanceof Date ? fmtCell_(x) : String(x)); }); };
-  if (v.length > 1) sh.getRange(2, 1, v.length - 1, h.length).setNumberFormat('@').setValues(v.slice(1).map(txt));
+  if (hi >= 0) sh.getRange(lo + 1, 1, hi - lo + 1, h.length).setNumberFormat('@').setValues(v.slice(lo, hi + 1).map(txt));
   if (appended.length) sh.getRange(sh.getLastRow() + 1, 1, appended.length, h.length).setNumberFormat('@').setValues(appended.map(txt));
   return rows.length;
 }
@@ -658,7 +754,12 @@ function removeRows_(tab, ids) {
   var kc = v[0].indexOf(keyCol_(tab));
   var set = {}; ids.forEach(function (x) { set[String(x)] = 1; });
   var n = 0;
-  for (var i = v.length - 1; i >= 1; i--) if (set[String(v[i][kc])]) { sh.deleteRow(i + 1); n++; }
+  for (var i = v.length - 1; i >= 1; i--) {
+    if (!set[String(v[i][kc])]) continue;
+    var end = i; while (i > 1 && set[String(v[i - 1][kc])]) i--;
+    if (end - i + 1 >= sh.getMaxRows() - 1) sh.insertRowAfter(sh.getMaxRows());   // Sheets won't delete every unfrozen row
+    sh.deleteRows(i + 1, end - i + 1); n += end - i + 1;
+  }
   return n;
 }
 
@@ -805,6 +906,8 @@ function setupTriggers() {
   ensureSchema();
   Logger.log('Weekly backup (Sundays ~3 AM) and hourly Withings sync scheduled; schema checked.');
   Logger.log('Withings callback URL: ' + callbackUrl_());
+  if (!prop_('CLAUDE_KEY')) PropertiesService.getScriptProperties().setProperty('CLAUDE_KEY', 'mk_' + (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  Logger.log('CLAUDE_KEY is ready in Project Settings → Script Properties. Copy it from there; do not paste it into a chat.');
 }
 function weeklyBackup() {
   var folder = folder_('Maslife Backups');
@@ -842,7 +945,7 @@ function testRecipe() {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
 function assertWritable_(tab) { if (WRITABLE.indexOf(tab) < 0) throw new Error('Tab not writable: ' + tab); }
-function withLock_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
+function withLock_(fn) { var l = LockService.getScriptLock(); l.waitLock(60000); try { return fn(); } finally { l.releaseLock(); } }
 function newId_(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
 function nowIso_() { return Utilities.formatDate(new Date(), 'America/Chicago', "yyyy-MM-dd'T'HH:mm:ss"); }
 // A date cell from before v3's plain-text format: time-only, date-only or date+time

@@ -15,4 +15,6 @@ Keith pastes the backend by hand, so every backend file must make the version ob
 ## App conventions
 - Bump `BUILD` in index.html and `version.json` together on every app change (devices auto-reload on mismatch).
 - Gemini only reads and estimates grams; calories/macros come from USDA numbers in the backend.
+- "Send to Claude" inbox: see `tools/INBOX.md`. Its key (`CLAUDE_KEY`) lives in Script Properties and the cloud environment only.
+- Accepted planned meals count as eaten automatically; FoodLog rows are exceptions or settled past days.
 - Minimize taps. Keep UI changes from disturbing existing behavior.

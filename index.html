@@ -263,12 +263,12 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-1400';
+const BUILD='2026.12.23-1500';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
-const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings'];
+const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
 const PK={Pantry:'Item',Settings:'Key',HEBProducts:'Key',Days:'Date'};
-const pk=t=>PK[t]||({People:'PersonID',Weights:'WeightID',Recipes:'RecipeID',Ingredients:'IngredientID',Batches:'BatchID',Foods:'FoodID',FoodLog:'LogID',MealPlan:'PlanID',Shopping:'ItemID',Targets:'TargetID'})[t];
+const pk=t=>PK[t]||({People:'PersonID',Weights:'WeightID',Recipes:'RecipeID',Ingredients:'IngredientID',Batches:'BatchID',Foods:'FoodID',FoodLog:'LogID',MealPlan:'PlanID',Shopping:'ItemID',Targets:'TargetID',Inbox:'InboxID'})[t];
 const SECTIONS=['Produce','Meat & Seafood','Dairy & Eggs','Bakery','Pantry','Canned Goods','Spices','Oils & Vinegar','Frozen','Beverages','Other'];
 const MEALS=['breakfast','lunch','dinner','snack'];
 const MEALNAME={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snack:'Snacks'};
@@ -303,7 +303,7 @@ for(const t of TABS)if(!Array.isArray(D[t]))D[t]=[];
 let pending=ls.get(K.pend)||[],syncState='loading',flushing=false,aiReady=true,usdaReady=true,WS=ls.get('maslife.withings')||{configured:false,people:{}};
 const persist=()=>{ls.set(K.cache,D);ls.set(K.pend,pending)};
 function put(tab,row){const k=pk(tab);if(!row[k])row[k]=uid(tab[0].toLowerCase());if('Updated'in row||['Recipes','People','MealPlan','Days','Shopping','Ingredients','Pantry','HEBProducts'].includes(tab))row.Updated=nowIso();
- if(!row.Created&&['Weights','Recipes','Batches','Foods','FoodLog','Targets'].includes(tab))row.Created=nowIso();
+ if(!row.Created&&['Weights','Recipes','Batches','Foods','FoodLog','Targets','Inbox'].includes(tab))row.Created=nowIso();
  const i=D[tab].findIndex(x=>String(x[k])===String(row[k]));if(i>=0)D[tab][i]={...D[tab][i],...row};else D[tab].push(row);
  pending.push({op:'upsert',tab,rows:[i>=0?D[tab][i]:row]});return row}
 function del(tab,id){const k=pk(tab);D[tab]=D[tab].filter(x=>String(x[k])!==String(id));pending.push({op:'remove',tab,ids:[id]})}
@@ -317,12 +317,17 @@ async function api(body,ms=30000){
   try{d=JSON.parse(txt)}catch(e){throw new Error('The script answered with something that isn’t data (HTTP '+r.status+'): '+txt.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160))}if(d.script)ls.set(K.script,d.script);if(d.error==='auth'){showLogin(true);throw new Error('Passcode needed')}return d}
  finally{clearTimeout(tm)}}
 async function ai(body,ms=120000){const d=await api(body,ms);if(!d.ok)throw new Error(d.error||'AI error');return d}
+// One write per tab instead of one per row: the Sheet reads and saves a whole tab for every op, so row-by-row saves
+// kept it locked for minutes. Last change to a row wins; rows deleted along the way are removed first.
+function groupOps(ops){
+ const tabs=new Map();for(const o of ops){const k=pk(o.tab),t=tabs.get(o.tab)||{gone:new Set(),rows:new Map()};tabs.set(o.tab,t);
+  if(o.op==='remove')for(const id of o.ids){t.gone.add(String(id));t.rows.delete(String(id))}else for(const r of o.rows)t.rows.set(String(r[k]),r)}
+ const out=[];for(const [tab,t] of tabs){if(t.gone.size)out.push({op:'remove',tab,ids:[...t.gone]});if(t.rows.size)out.push({op:'upsert',tab,rows:[...t.rows.values()]})}return out}
 async function flush(){
  if(flushing||!pending.length){pill();return}
  flushing=true;syncState='saving';pill();
- // merge consecutive upserts of the same row
- const batch=pending.slice(0,150);
- try{const d=await api({action:'batch',ops:batch},45000);
+ const batch=pending.slice(0,600);
+ try{const d=await api({action:'batch',ops:groupOps(batch)},120000);
   if(d.ok){pending=pending.slice(batch.length);syncState='ok';ls.set(K.sync,Date.now())}else{syncState='error';console.warn(d.error)}}
  catch(e){if(syncState!=='locked')syncState='offline'}
  persist();flushing=false;pill();if(syncState==='ok'&&pending.length)flush()}
@@ -749,12 +754,13 @@ function rRecipes(){
  const sorts={recent:(a,b)=>String(b.Created||b.Updated||'').localeCompare(a.Created||a.Updated||''),loved:(a,b)=>avgRating(b)-avgRating(a)||n(b.TimesCooked)-n(a.TimesCooked),protein:(a,b)=>dens(b)-dens(a),quick:(a,b)=>(n(a.TotalMin)||999)-(n(b.TotalMin)||999),az:(a,b)=>a.Name.localeCompare(b.Name),stale:(a,b)=>String(a.LastCooked||'').localeCompare(b.LastCooked||'')};
  rs.sort(sorts[RSORT]||sorts.recent);
  let h=`<div class="row" style="margin-bottom:10px"><button class="btn pri grow" id="rAdd">＋ Add recipe</button><button class="btn soft grow" id="rIdeas" ${aiReady?'':'disabled'}>✨ Ideas for us</button></div>`;
+ h+=inboxCard();
  const miss=seedMissing();
  if(miss.length)h+=`<div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:30px">📖</span><div class="grow"><b>${miss.length===SEED.length?'Load our family recipes':`${miss.length} family recipe${miss.length===1?'':'s'} to add`}</b><br><span class="sm mute">${miss.length===SEED.length?'Breakfasts, lunch bowls and dinners from past meal-plan chats, with nutrition worked out.':esc(miss.slice(0,3).map(x=>x.name).join(', '))+(miss.length>3?` and ${miss.length-3} more`:'')}</span></div><div><button class="btn soft" id="rSeed" ${usdaReady?'':'disabled'}>Load</button>${miss.length<SEED.length?'<button class="btn sm ghost" id="rSeedSkip">Skip</button>':''}</div></div>`;
  if(D.Recipes.length)h+=`<div class="search"><input type="search" id="rQ" placeholder="Search recipes or ingredients" value="${esc(RQ)}"></div>
  <div class="chips"><select id="rSort" class="chip" style="width:auto;min-height:34px;padding:0 10px">${[['recent','Newest'],['loved','Family favorites'],['protein','Most protein'],['quick','Quickest'],['stale','Not made lately'],['az','A–Z']].map(([k,v])=>`<option value="${k}" ${k===RSORT?'selected':''}>${v}</option>`).join('')}</select>${tagsUsed.map(t=>`<button class="chip ${t===RTAG?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
  const drafts=D.Recipes.filter(r=>r.Status==='draft');
- if(drafts.length)h+=`<p class="sm" style="margin:0 0 8px">📝 ${drafts.length} draft${drafts.length>1?'s':''} to finish (not used in plans yet)</p>`;
+ if(drafts.length)h+=`<p class="sm" style="margin:0 0 8px">📝 ${drafts.length} draft${drafts.length>1?'s':''} to look over (not used in plans until you add them)</p>`;
  h+=rs.length?`<div class="rgrid">${rs.map(r=>{const u=perUnit(r),av=avgRating(r);return `<button class="rcard" data-r="${esc(r.RecipeID)}"><div class="ph" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div><div class="in"><b>${esc(r.Name)}</b><div class="mac"><span class="c">${r0(u.cal)} cal</span><span class="p">${r1(u.pro)}g P</span><span>/${u.unit}</span></div><div class="xs mute" style="margin-top:3px">${n(r.TotalMin)?'⏱ '+r0(r.TotalMin)+' min':''}${av?' · '+'★'.repeat(Math.round(av)):''}${r.Status==='draft'?' · draft':''}</div></div></button>`}).join('')}</div>`
   :D.Recipes.length?`<p class="empty">No matches.</p>`:'';
  const arch=D.Recipes.filter(r=>r.Status==='archived').length;if(arch)h+=`<p class="xs mute" style="text-align:center"><button class="btn sm ghost" id="rArch">${arch} archived</button></p>`;
@@ -767,6 +773,8 @@ function rRecipes(){
  if($('#rSeed'))$('#rSeed').onclick=loadStarter;
  if($('#rSeedSkip'))$('#rSeedSkip').onclick=()=>{const v=[...seedSkipped(),...seedMissing().map(x=>x.name.toLowerCase())];put('Settings',{Key:'SeedSkip',Value:JSON.stringify(v)});commit()};
  if(!SEED)loadSeed();
+ if($('#ibList'))$('#ibList').onclick=inboxList;
+ $$('[data-ibok]').forEach(b=>b.onclick=()=>{put('Inbox',{...D.Inbox.find(x=>x.InboxID===b.dataset.ibok),Status:'closed'});commit()});
  if($('#rArch'))$('#rArch').onclick=()=>{sheet(hd('Archived')+D.Recipes.filter(r=>r.Status==='archived').map(r=>`<div class="li"><span class="grow">${esc(r.Name)}</span><button class="btn sm" data-un="${esc(r.RecipeID)}">Restore</button></div>`).join(''));$$('#sh [data-un]').forEach(b=>b.onclick=()=>{put('Recipes',{...recipe(b.dataset.un),Status:'active'});close();commit()})}}
 
 // family recipe book: recipes-seed.json. Anything not in the Sheet yet (new batch, or a load that got cut off) is offered on the Recipes tab.
@@ -779,11 +787,42 @@ async function loadStarter(){
  let done=0,fail=[],added=0;const prog=()=>sheet(hd('Loading family recipes')+`<div class="spin"></div><p class="sm" style="text-align:center">${done} of ${list.length} · working out nutrition with USDA</p>`);prog();
  for(const x of list){
   const ings=x.ingredients.map((g,i)=>({RawText:g.raw,Qty:String(g.qty),Unit:g.unit,Label:g.label,Item:g.item,Grams:g.grams,Section:g.section,Staple:g.pantry_staple?'Y':'',Optional:'',Line:i+1}));
-  try{const d=await ai({action:'nutrition',ingredients:ings},90000);
+  try{let d;for(let t=0;;t++){try{d=await ai({action:'nutrition',ingredients:ings},90000);break}catch(e){if(t>=2||!/lock/i.test(e.message))throw e;await new Promise(r=>setTimeout(r,4000))}}
    saveRecipeData({Name:x.name,Status:'active',Source:'Family chats: '+x.source,SourceURL:'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:x.tags.join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:x.notes||''},d.ingredients,'active');
    added++;persist();if(d.unmatched?.length)fail.push(x.name+': no USDA match for '+d.unmatched.join(', '))}catch(e){fail.push(x.name+': not added ('+e.message+')')}
   done++;prog()}
  flush();sheet(hd('Recipe book loaded ✓')+`<p>Added <b>${added}</b> recipe${added===1?'':'s'}. Rate the ones you love with ★ so ideas and plans lean toward them.</p>${fail.length?`<p class="sm" style="color:var(--warn)">Worth a look:</p><ul class="sm">${fail.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn pri" data-close>Done</button></div>`,()=>render())}
+
+// ---------- Send to Claude (not urgent): items wait in the Inbox tab; Claude's scheduled check turns them into draft recipes ----------
+const inboxReady=()=>+(/v(\d+)/.exec(ls.get(K.script)||'')||[])[1]>=7;
+const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Couldn’t read that file'));r.readAsDataURL(f)});
+function nextCheck(){const h=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).format(new Date());return h<2?'2 AM':h<11?'11 AM':h<17?'5 PM':'2 AM'}
+function inboxCard(){
+ const w=D.Inbox.filter(x=>x.Status==='new'),ask=D.Inbox.filter(x=>x.Status==='needs_you');let h='';
+ if(w.length)h+=`<button class="opt" id="ibList">📨 <span class="grow"><b>${w.length} waiting for Claude</b><br><span class="xs mute">Next check around ${nextCheck()}</span></span></button>`;
+ for(const x of ask)h+=`<div class="card"><b>Claude couldn’t finish this one</b><p class="sm" style="margin:4px 0">${esc(x.Reply||'')}</p>${x.URL||x.Note?`<p class="xs mute" style="margin:0 0 6px;overflow-wrap:anywhere">${esc(x.URL||x.Note)}</p>`:''}<button class="btn sm" data-ibok="${esc(x.InboxID)}">OK</button></div>`;
+ return h}
+function inboxList(){
+ sheet(hd('Waiting for Claude')+D.Inbox.filter(x=>x.Status==='new').map(x=>{const k=String(x.FileIDs||'').split(',').filter(Boolean).length;return `<div class="li"><div class="grow" style="min-width:0"><b style="overflow-wrap:anywhere">${esc(x.Note||x.URL||'Photo')}</b><span class="xs mute">${k?`${k} file${k>1?'s':''} · `:''}${x.Note&&x.URL?'link · ':''}sent ${fmtDay(String(x.Created).slice(0,10))}</span></div><button class="x" data-ibx="${esc(x.InboxID)}" aria-label="Remove">✕</button></div>`}).join(''));
+ $$('#sh [data-ibx]').forEach(b=>b.onclick=()=>{del('Inbox',b.dataset.ibx);close();commit()})}
+function claudeSheet(){
+ const files=[];
+ sheet(hd('Send to Claude')+`<p class="sm mute" style="margin-top:0">For when it’s not urgent. Claude checks around 2 AM, 11 AM and 5 PM and adds a draft for you to approve.</p>
+  <label>Link (recipe site or YouTube)</label><input type="url" id="cUrl" placeholder="https://…">
+  <label>Note (optional)</label><textarea id="cNote" placeholder="e.g. make this lighter, or: something Iain would eat with ground turkey"></textarea>
+  <button class="btn soft" id="cFile" style="margin-top:10px">🖼️ Add photos or a short video</button><input type="file" id="cIn" accept="image/*,video/*" multiple hidden><div id="cFs" class="sm mute" style="margin-top:6px"></div>
+  <div class="acts"><button class="btn pri" id="cGo">Send</button></div>`);
+ const show=()=>{$('#cFs').innerHTML=files.map((f,i)=>`<div class="li"><span class="grow">${/^video/.test(f.type)?'🎬':'🖼️'} ${esc(f.name||'Photo')}</span><button class="x" data-cf="${i}" aria-label="Remove">✕</button></div>`).join('');$$('#sh [data-cf]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.cf,1);show()})};
+ $('#cFile').onclick=()=>$('#cIn').click();
+ $('#cIn').onchange=()=>{for(const f of $('#cIn').files){if(/^video/.test(f.type)&&f.size>14e6){toast(`That video is ${Math.round(f.size/1e6)} MB. The limit is 14 MB, about 10–20 seconds. A YouTube link works at any length.`,6000);continue}if(files.length>=6){toast('Six files at most');break}files.push(f)}$('#cIn').value='';show()};
+ $('#cGo').onclick=async()=>{const url=$('#cUrl').value.trim(),note=$('#cNote').value.trim();if(!url&&!note&&!files.length){toast('Add a link, a note or a photo');return}
+  if(url&&!/^https?:\/\//i.test(url)){toast('That link should start with https://');return}
+  const b=$('#cGo');b.disabled=true;
+  try{const ids=[];for(let i=0;i<files.length;i++){b.textContent=`Uploading ${i+1} of ${files.length}…`;const f=files[i],x=/^video/.test(f.type)?{mime:f.type,data:await fileB64(f)}:await shrink(f).catch(()=>{throw new Error('Couldn’t read '+(f.name||'that photo'))});
+    ids.push((await ai({action:'saveInboxFile',file:x,name:f.name||'photo.jpg'},180000)).fileId)}
+   put('Inbox',{InboxID:uid('i'),Kind:files.some(f=>/^video/.test(f.type))?'video':files.length?'photo':url?'link':'note',URL:url,Note:note,FileIDs:ids.join(','),PersonID:ME,Status:'new',RecipeIDs:'',Reply:''});
+   close();commit();toast(`Sent. Claude checks next around ${nextCheck()}.`,4000)}
+  catch(e){b.disabled=false;b.textContent='Send';toast('Not sent: '+e.message,6000)}}}
 
 function addRecipeSheet(){
  sheet(hd('Add a recipe')+`<div class="grid2">
@@ -792,7 +831,9 @@ function addRecipeSheet(){
   <label>Paste a link (any recipe site or YouTube video)</label><div class="row"><input type="url" id="aUrl" placeholder="https://…"><button class="btn soft" id="aUrlGo">Go</button></div>
   <label>Describe a dish and I’ll write the recipe</label><div class="row"><input type="text" id="aIdea" placeholder="e.g. lighter chicken parm Iain would eat"><button class="btn soft" id="aIdeaGo">Go</button></div>
   <label>Or paste the recipe text</label><textarea id="aTxt" placeholder="Ingredients and steps…"></textarea>
+  ${inboxReady()?`<button class="opt" id="aClaude" style="margin-top:12px">📨 <span class="grow"><b>Not urgent? Send to Claude</b><br><span class="xs mute">Links, photos, short videos or a note. Back in a few hours.</span></span></button>`:''}
   <div class="acts"><button class="btn" id="aBlank">Type it in myself</button><button class="btn pri" id="aTxtGo">Read it</button></div>`);
+ if($('#aClaude'))$('#aClaude').onclick=claudeSheet;
  const run=async(body,msg)=>{busy(msg||'Reading the recipe…');try{const d=await ai({action:'parseRecipe',...body},180000);
    if(body.images&&body.images.length){try{const ph=await api({action:'savePhoto',image:body.images[0],name:(d.recipe.Name||'recipe')+'.jpg'},60000);if(ph.fileId)d.recipe.PhotoFileID=ph.fileId}catch(e){}}
    recipeEditor(d.recipe,d.ingredients,d.unmatched)}catch(e){sheet(hd('Couldn’t read that')+`<p>${esc(e.message)}</p><div class="acts"><button class="btn" data-close>OK</button></div>`)}};
@@ -894,6 +935,7 @@ function recipeView(rid,ctx){
   <div class="stats"><div><b style="color:var(--cal)">${r0(u.cal)}</b><span>cal / ${u.unit}</span></div><div><b style="color:var(--pro)">${r1(u.pro)}</b><span>g protein</span></div><div><b>${n(r.YieldCups)?frac(r.YieldCups*scale):r1((n(r.Servings)||0)*scale)||'–'}</b><span>${n(r.YieldCups)?'cups':'servings'}</span></div><div><b>${n(r.TotalMin)?r0(r.TotalMin):'–'}</b><span>minutes</span></div></div>
   ${b?`<p class="sm">🥡 ${frac(b.CupsLeft)} ${plural(b.CupsLeft,u.unit)} left from ${fmtDay(b.CookedDate)}</p>`:''}
   <div class="row wrapx">${String(r.Tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>
+  ${r.Status==='draft'?`<div class="card" style="margin-top:10px"><p class="sm" style="margin:0 0 8px">📝 Draft${/Claude/.test(r.Source)?' from Claude':''}. It isn’t used in plans until you add it.</p><div class="row"><button class="btn sm pri" id="vOk">✓ Add to book</button><button class="btn sm ghost bad" id="vNo">Not for us</button></div></div>`:''}
   <div class="row wrapx" style="margin-top:10px"><button class="btn pri" id="vCook">👩‍🍳 Cook</button>${ctx?'':`<button class="btn" id="vPlan">📅 Plan</button>`}<button class="btn" id="vLight" ${aiReady?'':'disabled'}>🥗 Healthier</button><button class="btn" id="vDone">✓ Cooked</button><button class="btn" id="vEdit">✏️</button></div>
   <h3 style="margin-top:16px">Ingredients${scale!==1?` <span class="pill">×${frac(scale)}</span>`:''}</h3>${ig.map(g=>`<div class="ing"><span class="q">${ingLine(g,scale)}</span><span class="n">${r0(n(g.Cal)*scale)} cal</span></div>`).join('')||'<p class="mute sm">None yet.</p>'}
   <h3 style="margin-top:16px">Steps</h3><ol class="steps">${st.map(s=>`<li>${stepHtml(s.text,ig,scale)}${s.timer_min?` <span class="pill">⏱ ${s.timer_min} min</span>`:''}</li>`).join('')}</ol>
@@ -901,6 +943,8 @@ function recipeView(rid,ctx){
   <div style="margin-top:10px">${rate('keith')}${rate('la')}</div>
   <p class="xs mute">${esc(r.Source||'')}${r.SourceURL?` · <a href="${esc(r.SourceURL)}" target="_blank" rel="noopener" style="color:var(--acc)">original ↗</a>`:''}<br>${n(r.TimesCooked)?`Cooked ${r0(r.TimesCooked)}× · last ${fmtDay(r.LastCooked)}`:'Not cooked yet'}</p>`;
  const wire=()=>{$$('#sh [data-close]').forEach(x=>x.addEventListener('click',close));wireSteppers();
+  if($('#vOk'))$('#vOk').onclick=()=>{put('Recipes',{...recipe(rid),Status:'active'});onClose=null;close();commit();toast('Added to your recipe book')};
+  if($('#vNo'))$('#vNo').onclick=()=>{put('Recipes',{...recipe(rid),Status:'archived'});onClose=null;close();commit();toast('Archived')};
   $('#vCook').onclick=()=>{close();cookMode(rid,scale)};$('#vEdit').onclick=()=>recipeEditor(r,ig,[]);$('#vDone').onclick=()=>cookedSheet(rid,scale);$('#vLight').onclick=()=>healthierFlow(rid);
   if($('#vPlan'))$('#vPlan').onclick=()=>{const days=[...Array(28)].map((_,i)=>addDays(today(),i));sheet(hd('Which day?')+days.map(d=>{const p=planOn(d);return `<button class="opt" data-pd="${d}"><span class="grow"><b>${fmtDay(d)}</b>${skipped(d)?' <span class="xs mute">· away</span>':''}${p?`<br><span class="xs mute">replaces ${esc(recipe(p.RecipeID)?.Name||'')}</span>`:''}</span></button>`}).join(''));$$('#sh [data-pd]').forEach(x=>x.onclick=()=>{setMeal(x.dataset.pd,isBreakfast(r)?'breakfast':'dinner',rid);if(skipped(x.dataset.pd))setDay(x.dataset.pd,{Skip:''});close();commit();toast('Planned for '+fmtDay(x.dataset.pd))})};
   if($('#bScale'))$('#bScale').addEventListener('input',e=>{scale=Math.max(.5,n(e.target.value)||1);const p=planOn(ctx.date);put('MealPlan',{...p,Scale:scale});persist();flush();const y=$('#sh').scrollTop;$('#sh').innerHTML=draw();$('#sh').scrollTop=y;wire()});
