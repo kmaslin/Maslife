@@ -109,11 +109,15 @@ label.row{min-height:44px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px;min-width:44px;font-size:13.5px;font-weight:600}
 .chip.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#03201d)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.rcard{border:1px solid var(--line);background:var(--card);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.rcard .ph{aspect-ratio:4/3;background:var(--acc2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:36px}
-.rcard .in{padding:10px}
-.rcard .in b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:16px;line-height:1.2;margin-bottom:4px}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.rgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.rcard{--mc:var(--acc);border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;text-align:left;padding:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.rcard.breakfast{--mc:var(--cal)}.rcard.lunch{--mc:var(--pro)}.rcard.snack,.rcard.drink{--mc:var(--fat)}
+.rcard .top{display:flex;align-items:center;gap:4px;padding:5px 8px;font-size:12px;font-weight:700;color:var(--mc);background:color-mix(in srgb,var(--mc) 13%,transparent);white-space:nowrap}.rcard .top span{font-size:15px}
+.rcard .ph{height:64px;background:center/cover no-repeat}
+.rcard .in{padding:7px 8px 9px;flex:1;display:flex;flex-direction:column;gap:3px;width:100%}
+.rcard .in b.nm{font-size:13.5px;line-height:1.22;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere;margin-bottom:auto}
+.rcard .mac{font-size:12px;gap:0 7px;margin-top:3px}.rcard .fit{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap}
 .mac{display:flex;gap:10px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
 .mac .c{color:var(--cal);font-weight:600}.mac .p{color:var(--pro);font-weight:600}
 .hero.noimg{aspect-ratio:auto;height:84px;font-size:40px}
@@ -245,7 +249,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
  #v-plan .wkchips{flex-wrap:wrap}#v-plan .wkchips .chip{padding:0 10px}
  #sh .portions{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
  #v-progress{columns:2;column-gap:18px}#v-progress>*{break-inside:avoid}
- .rgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ .rgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
  #sh:has(.rtwo){max-width:980px}.rtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
  #cook .cmain{flex:1;min-height:0;display:flex;gap:28px;max-width:1080px;width:100%;margin:0 auto}
  #cook .cside{display:block;flex:0 0 360px;overflow:auto;padding:8px 0}#cook .cside label{font-size:16px!important}#cook .cside~*{max-width:none}
@@ -295,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.23-2310';
+const BUILD='2026.12.25-2215';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -424,7 +428,7 @@ function recipeTotals(ings){const t={TotalCal:0,TotalProtein:0,TotalCarbs:0,Tota
 function perCupFields(r){const c=n(r.YieldCups);if(c>0){r.CalPerCup=r0(n(r.TotalCal)/c);r.ProteinPerCup=r1(n(r.TotalProtein)/c);r.CarbsPerCup=r1(n(r.TotalCarbs)/c);r.FatPerCup=r1(n(r.TotalFat)/c);r.FiberPerCup=r1(n(r.TotalFiber)/c)}else{r.CalPerCup=r.ProteinPerCup=r.CarbsPerCup=r.FatPerCup=r.FiberPerCup=''}return r}
 const steps=r=>{try{const s=JSON.parse(r.Instructions||'[]');return Array.isArray(s)?s.map(x=>typeof x==='string'?{text:x}:x):[]}catch(e){return String(r.Instructions||'').split(/\n+/).filter(Boolean).map(text=>({text}))}};
 const photoUrl=id=>id?`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w800`:'';
-const emojiFor=r=>{const s=(r.Name+' '+r.Tags).toLowerCase();return /chili|stew|soup/.test(s)?'🍲':/salad/.test(s)?'🥗':/taco|burrito|fajita|enchilada/.test(s)?'🌮':/pasta|noodle|spaghetti|lasagna/.test(s)?'🍝':/chicken/.test(s)?'🍗':/beef|steak|burger/.test(s)?'🥩':/fish|salmon|shrimp/.test(s)?'🐟':/breakfast|egg/.test(s)?'🍳':/rice|bowl/.test(s)?'🍚':'🍽️'};
+const emojiFor=r=>{const s=(r.Name+' '+r.Tags).toLowerCase();return isDrink(r)?'☕':/chili|stew|soup/.test(s)?'🍲':/salad/.test(s)?'🥗':/taco|burrito|fajita|enchilada/.test(s)?'🌮':/pasta|noodle|spaghetti|lasagna/.test(s)?'🍝':/chicken/.test(s)?'🍗':/beef|steak|burger/.test(s)?'🥩':/fish|salmon|shrimp/.test(s)?'🐟':/breakfast|egg/.test(s)?'🍳':/rice|bowl/.test(s)?'🍚':'🍽️'};
 
 // ================= food log =================
 const logsFor=(pid,date)=>D.FoodLog.filter(l=>l.PersonID===pid&&l.Date===date);
@@ -550,6 +554,32 @@ const isBreakfast=r=>/breakfast/i.test(r?.Tags||'');
 const isLunch=r=>/\blunch\b/i.test(r?.Tags||''); // lunch-only recipes: never auto-suggested as dinner
 const isSnack=r=>/\bsnack\b/i.test(r?.Tags||'');
 const isDinner=r=>!isBreakfast(r)&&!isLunch(r)&&!isSnack(r)&&!isDrink(r); // can be suggested for a night
+// ---------- what a recipe is good for ----------
+// Meal comes from the tags. Leftovers, big batch and full dinner are worked out from the recipe; a tag from FITTAGS (set in the editor) overrules that.
+const FITTAGS=['good leftovers','best fresh','big batch','small batch','full dinner','needs a side'];
+const hasTag=(r,t)=>String(r?.Tags||'').toLowerCase().split(',').some(x=>x.trim()===t);
+const mealOf=r=>isDrink(r)?'drink':isSnack(r)?'snack':isBreakfast(r)?'breakfast':isLunch(r)?'lunch':'dinner';
+const batchPortions=r=>n(r.YieldCups)?n(r.YieldCups)/1.5:n(r.Servings)||4; // about 1½ cups is a portion
+const gText=g=>(g.Label||'')+' '+(g.Item||'');
+function keepsWell(r){ // fine reheated a day or more later
+ if(hasTag(r,'good leftovers'))return true;if(hasTag(r,'best fresh'))return false;
+ if(/next-day lunch|reheats well/i.test(r.Notes||''))return true;
+ if(batchPortions(r)<3||mainProtein(r)==='fish'||/fish|salmon|shrimp|tuna|cod\b/i.test(r.Name))return false;
+ if(/\b(meal prep|freezer friendly|chili|casserole|soup|slow cooker)\b/i.test(r.Tags||''))return true;
+ return !/crispy|fried|steak|chops|salad|rice paper|flatbread|carbonara/i.test(r.Name)}
+const goodLeftovers=r=>mealOf(r)==='dinner'&&keepsWell(r);
+function bigBatch(r){if(hasTag(r,'big batch'))return true;if(hasTag(r,'small batch'))return false;return !isDrink(r)&&(batchPortions(r)>=6||hasTag(r,'meal prep'))&&mainProtein(r)!=='fish'&&keepsWell(r)}
+// a starch plus vegetables, or plenty of vegetables; otherwise it needs a side
+function fullDinner(r){
+ if(hasTag(r,'full dinner'))return true;if(hasTag(r,'needs a side'))return false;
+ const k=batchPortions(r);let starch=0,veg=0;
+ for(const g of ingsOf(r.RecipeID)){const t=gText(g);
+  if(/\b(rice|pasta|penne|noodles?|tagliatelle|lasagn\w+|spaghetti|macaroni|potato(es)?|tortillas?|couscous|quinoa|buns?|bread|flatbread|focaccia|beans?|corn|pastry|barley|farro|lentils?)\b/i.test(t)&&!/vinegar|green beans?|sauce|cauliflower|rice paper|crumbs|noodle broth/i.test(t))starch+=n(g.Cal);
+  if(/marinara|salsa|crushed tomato|sweet potato|\bbeans?\b|cucumber/i.test(t)||/Produce|Frozen|Canned/.test(g.Section)&&!/potato|\b(garlic|ginger|onions?|shallots?|lemons?|limes?|cilantro|parsley|basil|dill|mint|rosemary|thyme|chives|jalape\S*|scallions?|juice|apples?|banana|berries|broth|tuna)\b/i.test(t))veg+=n(g.Grams)}
+ return veg/k>=40&&starch/k>=55||veg/k>=100}
+const mealLabel=r=>{const m=mealOf(r);return m==='dinner'?(fullDinner(r)?'Full dinner':'Dinner + side'):m==='snack'?'Snack':m==='drink'?'Drink':MEALNAME[m]};
+const minT=m=>m>=90?frac(m/60)+' hr':r0(m)+' min';
+const RFILTERS=[['breakfast','🍳 Breakfast',r=>mealOf(r)==='breakfast'],['lunch','🥪 Lunch',r=>mealOf(r)==='lunch'],['dinner','🍽️ Dinner',r=>mealOf(r)==='dinner'],['left','🥡 Lunch leftovers',goodLeftovers],['big','🍱 Big batch',bigBatch],['snack','🍎 Snack',r=>mealOf(r)==='snack']];
 const avgRating=r=>{const v=[n(r.RatingKeith),n(r.RatingLA)].filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
 // what one serving is mostly made of, so two nights in a row aren't the same
 const mainProtein=r=>{const f=x=>(/\b(chicken|turkey|beef|steak|pork|salmon|cod|tilapia|fish|shrimp|tuna|beans?|lentils?)/i.exec(x)||[])[1]?.toLowerCase(),m=f(r?.Name||'')||f(ingsOf(r?.RecipeID).filter(g=>g.Section==='Meat & Seafood').map(g=>g.Label||g.Item).join(' '))||'';return /beef|steak/.test(m)?'beef':/salmon|cod|tilapia|fish|shrimp|tuna/.test(m)?'fish':m};
@@ -987,9 +1017,10 @@ function saveRecipeData(r,ings,status){
 
 function rRecipes(){
  let rs=D.Recipes.filter(r=>r.Status!=='archived');
- const tagsUsed=[...new Set(rs.flatMap(r=>String(r.Tags||'').split(',').map(t=>t.trim()).filter(Boolean)))].sort();
+ const fits=RFILTERS.filter(f=>rs.some(f[2])),tagsUsed=[...new Set(rs.flatMap(r=>String(r.Tags||'').split(',').map(t=>t.trim()).filter(Boolean)))].filter(t=>!['breakfast','lunch','snack','drink','meal prep',...FITTAGS].includes(t.toLowerCase())).sort();
  if(RQ)rs=rs.filter(r=>(r.Name+' '+r.Tags+' '+ingsOf(r.RecipeID).map(g=>g.Label||g.Item).join(' ')).toLowerCase().includes(RQ.toLowerCase()));
- if(RTAG)rs=rs.filter(r=>String(r.Tags).toLowerCase().split(',').map(t=>t.trim()).includes(RTAG));
+ if(RTAG.startsWith('fit:'))rs=rs.filter(RFILTERS.find(f=>f[0]===RTAG.slice(4))[2]);
+ else if(RTAG)rs=rs.filter(r=>String(r.Tags).toLowerCase().split(',').map(t=>t.trim()).includes(RTAG));
  const dens=r=>{const u=perUnit(r);return u.cal?u.pro/u.cal:0};
  const sorts={recent:(a,b)=>String(b.Created||b.Updated||'').localeCompare(a.Created||a.Updated||''),loved:(a,b)=>avgRating(b)-avgRating(a)||n(b.TimesCooked)-n(a.TimesCooked),protein:(a,b)=>dens(b)-dens(a),quick:(a,b)=>(n(a.TotalMin)||999)-(n(b.TotalMin)||999),az:(a,b)=>a.Name.localeCompare(b.Name),stale:(a,b)=>String(a.LastCooked||'').localeCompare(b.LastCooked||'')};
  rs.sort(sorts[RSORT]||sorts.recent);
@@ -999,10 +1030,10 @@ function rRecipes(){
  if(miss.length)h+=`<div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:30px">📖</span><div class="grow"><b>${miss.length===SEED.length?'Load our family recipes':`${miss.length} family recipe${miss.length===1?'':'s'} to add`}</b><br><span class="sm mute">${miss.length===SEED.length?'Breakfasts, lunch bowls and dinners from past meal-plan chats, with nutrition worked out.':esc(miss.slice(0,3).map(x=>x.name).join(', '))+(miss.length>3?` and ${miss.length-3} more`:'')}</span></div><div><button class="btn soft" id="rSeed" ${usdaReady?'':'disabled'}>Load</button>${miss.length<SEED.length?'<button class="btn sm ghost" id="rSeedSkip">Skip</button>':''}</div></div>`;
  const upd=seedUpdates();if(upd.length)h+=`<div class="card" style="display:flex;gap:12px;align-items:center"><div class="grow"><b>${upd.length===1?'Recipe update':upd.length+' recipe updates'}</b><br><span class="sm mute">${esc(upd.slice(0,3).map(x=>x.name).join(', '))+(upd.length>3?` and ${upd.length-3} more`:'')}. Replaces the saved version${upd.length===1?'':'s'}, keeps your ratings.</span></div><button class="btn soft" id="rSeedUp" ${usdaReady?'':'disabled'}>Update</button></div>`;
  if(D.Recipes.length)h+=`<div class="search"><input type="search" id="rQ" placeholder="Search recipes or ingredients" value="${esc(RQ)}"></div>
- <div class="chips"><select id="rSort" class="chip" style="width:auto;min-height:34px;padding:0 10px">${[['recent','Newest'],['loved','Family favorites'],['protein','Most protein'],['quick','Quickest'],['stale','Not made lately'],['az','A–Z']].map(([k,v])=>`<option value="${k}" ${k===RSORT?'selected':''}>${v}</option>`).join('')}</select>${tagsUsed.map(t=>`<button class="chip ${t===RTAG?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+ <div class="chips"><select id="rSort" class="chip" style="width:auto;min-height:34px;padding:0 10px">${[['recent','Newest'],['loved','Family favorites'],['protein','Most protein'],['quick','Quickest'],['stale','Not made lately'],['az','A–Z']].map(([k,v])=>`<option value="${k}" ${k===RSORT?'selected':''}>${v}</option>`).join('')}</select>${fits.map(f=>`<button class="chip ${RTAG==='fit:'+f[0]?'on':''}" data-tag="fit:${f[0]}">${f[1]}</button>`).join('')}${tagsUsed.map(t=>`<button class="chip ${t===RTAG?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
  const drafts=D.Recipes.filter(r=>r.Status==='draft');
  if(drafts.length)h+=`<p class="sm" style="margin:0 0 8px">📝 ${drafts.length} draft${drafts.length>1?'s':''} to look over (not used in plans until you add them)</p>`;
- h+=rs.length?`<div class="rgrid">${rs.map(r=>{const u=perUnit(r),av=avgRating(r);return `<button class="rcard" data-r="${esc(r.RecipeID)}"><div class="ph" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div><div class="in"><b>${esc(r.Name)}</b><div class="mac"><span class="c">${r0(u.cal)} cal</span><span class="p">${r1(u.pro)}g P</span><span>/${u.unit}</span></div><div class="xs mute" style="margin-top:3px">${n(r.TotalMin)?'⏱ '+r0(r.TotalMin)+' min':''}${av?' · '+'★'.repeat(Math.round(av)):''}${r.Status==='draft'?' · draft':''}</div></div></button>`}).join('')}</div>`
+ h+=rs.length?`<div class="rgrid">${rs.map(r=>{const u=perUnit(r),av=avgRating(r);return `<button class="rcard ${mealOf(r)}" data-r="${esc(r.RecipeID)}"><div class="top" style="width:100%"><span>${emojiFor(r)}</span>${r.Status==='draft'?'Draft':mealLabel(r)}</div>${r.PhotoFileID?`<div class="ph" style="width:100%;background-image:url('${photoUrl(r.PhotoFileID)}')"></div>`:''}<div class="in"><b class="nm">${esc(r.Name)}</b><div class="mac"><span class="c">${r0(u.cal)} cal${u.unit==='cup'?'/cup':''}</span><span class="p">${r0(u.pro)} g P</span></div><div class="xs mute">${n(r.TotalMin)?'⏱ '+minT(n(r.TotalMin)):''}${av?` · ★${r1(av)}`:''}</div>${goodLeftovers(r)?'<div class="fit">🥡 Leftovers</div>':''}${bigBatch(r)?'<div class="fit">🍱 Big batch</div>':''}</div></button>`}).join('')}</div>`
   :D.Recipes.length?`<p class="empty">No matches.</p>`:'';
  const arch=D.Recipes.filter(r=>r.Status==='archived').length;if(arch)h+=`<p class="xs mute" style="text-align:center"><button class="btn sm ghost" id="rArch">${arch} archived</button></p>`;
  $('#v-recipes').innerHTML=h;
@@ -1039,7 +1070,7 @@ async function loadStarter(only){
   const ings=x.ingredients.map((g,i)=>({RawText:g.raw,Qty:String(g.qty),Unit:g.unit,Label:g.label,Item:g.item,Grams:g.grams,Section:g.section,Staple:g.pantry_staple?'Y':'',Optional:'',Line:i+1}));
   const fixed=x.ingredients.map(g=>g.label_nutrition); // straight from the package, for branded items USDA would get wrong
   try{let d;for(let t=0;;t++){try{d=await ai({action:'nutrition',ingredients:ings.filter((g,i)=>!fixed[i])},90000);const q=[...d.ingredients];d.ingredients=ings.map((g,i)=>fixed[i]?{...g,FDCID:'',Fiber:0,...fixed[i]}:q.shift());break}catch(e){if(t>=2||!/lock/i.test(e.message))throw e;await new Promise(r=>setTimeout(r,4000))}}
-   saveRecipeData({...(seedRow(x)||{}),Name:x.name,Status:'active',Source:'Family chats: '+x.source,SourceURL:'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:x.tags.join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(seedRow(x)?.Notes,x.notes||'')},d.ingredients,'active');
+   saveRecipeData({...(seedRow(x)||{}),Name:x.name,Status:'active',Source:'Family chats: '+x.source,SourceURL:'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:[...x.tags,...FITTAGS.filter(t=>hasTag(seedRow(x),t))].join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(seedRow(x)?.Notes,x.notes||'')},d.ingredients,'active');
    markRev(x);added++;persist();if(d.unmatched?.length)fail.push(x.name+': no USDA match for '+d.unmatched.join(', '))}catch(e){fail.push(x.name+': not added ('+e.message+')')}
   done++;prog()}
  flush();sheet(hd('Recipe book loaded ✓')+`<p>${Array.isArray(only)?'Updated':'Added'} <b>${added}</b> recipe${added===1?'':'s'}. Rate the ones you love with ★ so ideas and plans lean toward them.</p>${fail.length?`<p class="sm" style="color:var(--warn)">Worth a look:</p><ul class="sm">${fail.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn pri" data-close>Done</button></div>`,()=>render())}
@@ -1134,8 +1165,10 @@ async function healthierFlow(rid){
   $('#hRep').onclick=()=>{if(!confirm('Replace the original recipe with the lighter one?'))return;saveRecipeData({...r,...nr,RecipeID:r.RecipeID,Name:r.Name,Status:r.Status,PhotoFileID:r.PhotoFileID||'',Notes:[r.Notes,'Lightened: '+(d.swaps||[]).join('; ')].filter(Boolean).join(' · ')},ni,r.Status);close();commit();recipeView(rid)}}
  catch(e){sheet(hd('Couldn’t lighten it')+`<p>${esc(e.message)}</p>`)}}
 
+// tapping one of these in the editor overrules what the app worked out: [on tag, label, current answer, off tag]
+const FITS=[['good leftovers','🥡 Good leftovers',goodLeftovers,'best fresh'],['big batch','🍱 Big batch',bigBatch,'small batch'],['full dinner','🍽️ Full dinner, no side needed',r=>mealOf(r)==='dinner'&&fullDinner(r),'needs a side']];
 function recipeEditor(r,ings,unmatched){
- r={...r};ings=ings.map(g=>({...g}));let st=steps(r);
+ r={...r};ings=ings.map(g=>({...g}));let st=steps(r);const fit={}; // only what was tapped
  const draw=()=>{const t=recipeTotals(ings);const u=n(r.YieldCups)>0?'cup':'serving';const div=n(r.YieldCups)||n(r.Servings)||1;
   return hd(r.RecipeID?'Edit recipe':'Check the recipe')+`
   <label>Name</label><input id="eN" type="text" value="${esc(r.Name)}">
@@ -1147,7 +1180,9 @@ function recipeEditor(r,ings,unmatched){
   <div id="eIngs">${ings.map((g,i)=>`<div class="editIng"><span class="ino">${i+1}</span><input data-ir="${i}" type="text" value="${esc(g.RawText||[g.Qty,g.Unit,g.Label||g.Item].filter(Boolean).join(' '))}"><input data-ig="${i}" type="number" inputmode="decimal" value="${esc(g.Grams)}" aria-label="grams"><button class="x" data-ix="${i}" aria-label="Remove">✕</button><div class="meta">${esc(g.Label||g.Item||'')} · ${g.Grams?esc(g.Grams)+' g':'grams?'} · ${r0(g.Cal)} cal · ${r1(g.Protein)} g P${g.Staple==='Y'?' · pantry':''}</div></div>`).join('')}</div>
   <div class="row" style="margin-top:6px"><button class="btn sm" id="eAddI">＋ Ingredient</button><button class="btn sm soft" id="eRecalc" ${usdaReady?'':'disabled'}>↻ Recalculate nutrition</button></div>
   <h3 style="margin-top:14px">Steps</h3><p class="xs mute" style="margin:0 0 4px">Write {1}, {2}… to drop in that ingredient with its amount.</p><textarea id="eSt" style="min-height:150px" placeholder="One step per line">${esc(st.map(s=>s.text+(s.timer_min?` [${s.timer_min} min]`:'')).join('\n'))}</textarea>
-  <label>Tags</label><div class="chips" style="flex-wrap:wrap">${TAGS.map(tg=>`<button class="chip ${String(r.Tags||'').toLowerCase().split(',').map(x=>x.trim()).includes(tg)?'on':''}" data-et="${tg}">${tg}</button>`).join('')}</div>
+  <label>Good for</label><div class="chips" style="flex-wrap:wrap">${['breakfast','lunch','dinner','snack'].map(m=>`<button class="chip ${mealOf(r)===m?'on':''}" data-em="${m}">${m==='snack'?'Snack':MEALNAME[m]}</button>`).join('')}</div>
+  <div class="chips" style="flex-wrap:wrap" id="eFit">${FITS.map(f=>`<button class="chip ${f[2](r)?'on':''}" data-ef="${f[0]}">${f[1]}</button>`).join('')}</div>
+  <label>Tags</label><div class="chips" style="flex-wrap:wrap">${TAGS.filter(t=>!['breakfast','lunch','snack'].includes(t)).map(tg=>`<button class="chip ${String(r.Tags||'').toLowerCase().split(',').map(x=>x.trim()).includes(tg)?'on':''}" data-et="${tg}">${tg}</button>`).join('')}</div>
   <label>Notes</label><input id="eNo" type="text" value="${esc(r.Notes)}">
   <label>Source link</label><input id="eU" type="url" value="${esc(r.SourceURL)}">
   <div class="acts">${r.RecipeID?`<button class="btn bad" id="eArch">Archive</button>`:''}<button class="btn" id="eDraft">Save as draft</button><button class="btn pri" id="eSave">Save recipe</button></div>`};
@@ -1157,6 +1192,8 @@ function recipeEditor(r,ings,unmatched){
  const wire=()=>{
   $$('#sh [data-ix]').forEach(b=>b.onclick=()=>{grab();ings.splice(+b.dataset.ix,1);re()});
   $$('#sh [data-et]').forEach(b=>b.onclick=()=>{b.classList.toggle('on')});
+  $$('#sh [data-em]').forEach(b=>b.onclick=()=>{$$('#sh [data-em]').forEach(x=>x.classList.toggle('on',x===b));fit.meal=b.dataset.em});
+  $$('#sh [data-ef]').forEach(b=>b.onclick=()=>{fit[b.dataset.ef]=b.classList.toggle('on')});
   ['eY','eS'].forEach(id=>$('#'+id).addEventListener('change',()=>{grab();re()}));
   $('#eAddI').onclick=()=>{grab();ings.push({RawText:'',Item:'',Grams:''});re();setTimeout(()=>{const a=$$('#sh [data-ir]');a[a.length-1]?.focus()},50)};
   // only the lines that changed: typed grams rescale that line's own numbers, reworded lines are read again, the rest stay put
@@ -1177,10 +1214,15 @@ function recipeEditor(r,ings,unmatched){
     for(const g of ings){delete g._text;delete g._grams;delete g._g0;delete g._own}re()}catch(e){toast(e.message,4000);b.disabled=false;b.textContent='↻ Recalculate nutrition'}};
   $('#eDraft').onclick=()=>save('draft');$('#eSave').onclick=()=>save('active');
   if($('#eArch'))$('#eArch').onclick=()=>{put('Recipes',{...recipe(r.RecipeID),Status:'archived'});close();commit();toast('Archived')}};
- const re=()=>{const y=$('#sh').scrollTop;$('#sh').innerHTML=draw();$('#sh').scrollTop=y;$$('#sh [data-close]').forEach(b=>b.addEventListener('click',close));wire()};
+ // chosen tags, plus any the editor doesn't show (like drink)
+ const keepTags=()=>{const m=fit.meal,shown=TAGS.filter(t=>!['breakfast','lunch','snack'].includes(t));let t=String(r.Tags||'').split(',').map(x=>x.trim()).filter(x=>x&&!shown.includes(x.toLowerCase()));
+  if(m)t=t.filter(x=>!/^(breakfast|lunch|snack|drink)$/i.test(x));
+  for(const f of FITS)if(f[0] in fit)t=t.filter(x=>x!==f[0]&&x!==f[3]).concat(fit[f[0]]?f[0]:f[3]);
+  r.Tags=[...(m&&m!=='dinner'?[m]:[]),...t,...$$('#sh [data-et].on').map(b=>b.dataset.et)].join(', ')};
+ const re=()=>{const y=$('#sh').scrollTop;keepTags();$('#sh').innerHTML=draw();$('#sh').scrollTop=y;$$('#sh [data-close]').forEach(b=>b.addEventListener('click',close));wire()};
  const save=status=>{grab();if(!r.Name){toast('Give it a name');return}
   for(const g of ings)if(g._grams&&!g._text&&n(g._g0)&&n(g.Cal)){const k=n(g.Grams)/n(g._g0);g.Cal=r0(n(g.Cal)*k);for(const f of ['Protein','Carbs','Fat','Fiber'])g[f]=r1(n(g[f])*k)} // grams changed but Recalculate not tapped
-  r.Tags=$$('#sh [data-et].on').map(b=>b.dataset.et).join(', ');
+  keepTags();
   saveRecipeData(r,ings,status);close();commit();toast(status==='draft'?'Saved as a draft':'Saved to your recipe book');recipeView(r.RecipeID)};
  sheet(draw());wire()}
 
@@ -1197,7 +1239,7 @@ function recipeView(rid,ctx){
   <div class="stats"><div><b style="color:var(--cal)">${r0(u.cal)}</b><span>cal / ${u.unit}</span></div><div><b style="color:var(--pro)">${r1(u.pro)}</b><span>g protein</span></div><div><b>${n(r.YieldCups)?frac(r.YieldCups*scale):r1((n(r.Servings)||0)*scale)||'–'}</b><span>${n(r.YieldCups)?'cups':'servings'}</span></div><div><b>${n(r.TotalMin)?r0(r.TotalMin):'–'}</b><span>minutes</span></div></div>
   ${sizeT(r,1)?`<p class="sm" style="margin:8px 0"><b>1 ${u.unit}</b> is about <b>${sizeT(r,1)}</b> cooked${partsT(r,1)?`<br><span class="xs mute">${partsT(r,1)}</span>`:''}</p>`:''}
   ${b?`<p class="sm">🥡 ${frac(b.CupsLeft)} ${plural(b.CupsLeft,u.unit)} left from ${fmtDay(b.CookedDate)}</p>`:''}
-  <div class="row wrapx">${String(r.Tags||'').split(',').filter(t=>t.trim()).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>
+  <div class="row wrapx" style="gap:2px 0">${[mealLabel(r),goodLeftovers(r)&&'🥡 Good for lunch leftovers',bigBatch(r)&&'🍱 Big batch'].filter(Boolean).map(t=>`<span class="tag"><b>${t}</b></span>`).join('')}${String(r.Tags||'').split(',').filter(t=>t.trim()&&!['breakfast','lunch','snack','drink','meal prep',...FITTAGS].includes(t.trim().toLowerCase())).map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('')}</div>
   ${r.Status==='draft'?`<div class="card" style="margin-top:10px"><p class="sm" style="margin:0 0 8px">📝 Draft${/Claude/.test(r.Source)?' from Claude':''}. It isn’t used in plans until you add it.</p><div class="row"><button class="btn sm pri" id="vOk">✓ Add to book</button><button class="btn sm ghost bad" id="vNo">Not for us</button></div></div>`:''}
   <div class="racts"><button class="btn pri" id="vCook">👩‍🍳 Cook</button>${ctx?'':`<button class="btn" id="vPlan">📅 Plan</button>`}<button class="btn" id="vLight" ${aiReady?'':'disabled'}>🥗 Healthier</button><button class="btn" id="vDone">✓ Cooked</button><button class="btn" id="vEdit" aria-label="Edit recipe">✏️</button></div>
   <div class="rtwo"><div><h3 style="margin-top:16px">Ingredients${scale!==1?` <span class="pill">×${frac(scale)}</span>`:''}</h3>${ig.map(g=>`<div class="ing"><span class="q">${ingLine(g,scale)}</span><span class="n">${r0(n(g.Cal)*scale)} cal</span></div>`).join('')||'<p class="mute sm">None yet.</p>'}
