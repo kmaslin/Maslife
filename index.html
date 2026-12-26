@@ -122,6 +122,7 @@ label.row{min-height:44px}
 .mac .c{color:var(--cal);font-weight:600}.mac .p{color:var(--pro);font-weight:600}
 .hero.noimg{aspect-ratio:auto;height:84px;font-size:40px}
 .hero{aspect-ratio:16/9;border-radius:var(--r);background:var(--acc2) center/cover no-repeat;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:54px}
+.vdesc{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.4}.vdesc:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 .stats div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
 .stats b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:20px}.stats span{font-size:11.5px;color:var(--mute)}
@@ -299,7 +300,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.25-2215';
+const BUILD='2026.12.25-2235';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -1051,6 +1052,12 @@ function rRecipes(){
  if($('#rArch'))$('#rArch').onclick=()=>{sheet(hd('Archived')+D.Recipes.filter(r=>r.Status==='archived').map(r=>`<div class="li"><span class="grow">${esc(r.Name)}</span><button class="btn sm" data-un="${esc(r.RecipeID)}">Restore</button></div>`).join(''));$$('#sh [data-un]').forEach(b=>b.onclick=()=>{put('Recipes',{...recipe(b.dataset.un),Status:'active'});close();commit()})}}
 
 // family recipe book: recipes-seed.json. Anything not in the Sheet yet (new batch, or a load that got cut off) is offered on the Recipes tab.
+// one-line descriptions: the recipe's own (backend v11 and later), else recipe-descriptions.json, else a plain list of its main ingredients
+let DESC={};fetch('recipe-descriptions.json?'+BUILD).then(x=>x.json()).then(d=>{DESC=d;const p=$('#vDesc'),r=p&&recipe(p.dataset.rid);if(r)p.textContent=descOf(r)}).catch(()=>{});
+function descOf(r){
+ const own=String(r.Description||'').trim()||DESC[String(r.Name).toLowerCase()];if(own)return own;
+ const g=[...new Set(ingsOf(r.RecipeID).filter(g=>g.Staple!=='Y').sort((a,b)=>(b.Section==='Meat & Seafood')-(a.Section==='Meat & Seafood')||n(b.Grams)-n(a.Grams)).map(g=>String(g.Label||g.Item).toLowerCase().replace(/\s*[,(].*$/,'')))].filter(x=>x&&!/water|broth|stock|\bice\b/.test(x)).slice(0,3);
+ return g.length?`Made with ${g.length>1?g.slice(0,-1).join(', ')+' and '+g[g.length-1]:g[0]}.`:''}
 let SEED=null,seedBusy=false;
 async function loadSeed(){if(seedBusy)return;seedBusy=true;try{SEED=await(await fetch('recipes-seed.json?'+BUILD)).json();if(VIEW==='recipes'&&document.activeElement?.id!=='rQ')rRecipes()}catch(e){}seedBusy=false}
 function seedSkipped(){try{return JSON.parse(setting('SeedSkip')||'[]')}catch(e){return[]}}
@@ -1076,6 +1083,7 @@ async function loadStarter(only){
  flush();sheet(hd('Recipe book loaded ✓')+`<p>${Array.isArray(only)?'Updated':'Added'} <b>${added}</b> recipe${added===1?'':'s'}. Rate the ones you love with ★ so ideas and plans lean toward them.</p>${fail.length?`<p class="sm" style="color:var(--warn)">Worth a look:</p><ul class="sm">${fail.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn pri" data-close>Done</button></div>`,()=>render())}
 
 // ---------- Send to Claude (not urgent): items wait in the Inbox tab; Claude's scheduled check turns them into draft recipes ----------
+const descReady=()=>+(/v(\d+)/.exec(ls.get(K.script)||'')||[])[1]>=11; // the Sheet has a Description column
 const inboxReady=()=>+(/v(\d+)/.exec(ls.get(K.script)||'')||[])[1]>=7;
 const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Couldn’t read that file'));r.readAsDataURL(f)});
 function nextCheck(){const h=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).format(new Date());return h<2?'2 AM':h<11?'11 AM':h<17?'5 PM':'2 AM'}
@@ -1172,6 +1180,7 @@ function recipeEditor(r,ings,unmatched){
  const draw=()=>{const t=recipeTotals(ings);const u=n(r.YieldCups)>0?'cup':'serving';const div=n(r.YieldCups)||n(r.Servings)||1;
   return hd(r.RecipeID?'Edit recipe':'Check the recipe')+`
   <label>Name</label><input id="eN" type="text" value="${esc(r.Name)}">
+  ${descReady()?`<label>Short description</label><input id="eD" type="text" maxlength="160" value="${esc(r.Description||(r.RecipeID?descOf(r):''))}">`:''}
   <div class="grid2"><div><label>Makes (cups)</label><input id="eY" type="number" inputmode="decimal" value="${n(r.YieldCups)>0?esc(r.YieldCups):''}" placeholder="e.g. 10"></div><div><label>Or servings</label><input id="eS" type="number" inputmode="decimal" value="${n(r.Servings)>0?esc(r.Servings):''}"></div><div><label>Prep (min)</label><input id="eP" type="number" inputmode="numeric" value="${esc(r.PrepMin)}"></div><div><label>Cook (min)</label><input id="eC" type="number" inputmode="numeric" value="${esc(r.CookMin)}"></div></div>
   <div class="stats"><div><b style="color:var(--cal)">${r0(t.TotalCal/div)}</b><span>cal / ${u}</span></div><div><b style="color:var(--pro)">${r1(t.TotalProtein/div)}</b><span>g protein</span></div><div><b>${r1(t.TotalCarbs/div)}</b><span>g carbs</span></div><div><b>${r1(t.TotalFat/div)}</b><span>g fat</span></div></div>
   <p class="xs mute" style="margin-top:-4px">Whole pot: ${r0(t.TotalCal)} cal · ${r0(t.TotalProtein)} g protein. ${n(r.YieldCups)?'':'Add “Makes (cups)” to log by the cup.'}</p>
@@ -1186,7 +1195,7 @@ function recipeEditor(r,ings,unmatched){
   <label>Notes</label><input id="eNo" type="text" value="${esc(r.Notes)}">
   <label>Source link</label><input id="eU" type="url" value="${esc(r.SourceURL)}">
   <div class="acts">${r.RecipeID?`<button class="btn bad" id="eArch">Archive</button>`:''}<button class="btn" id="eDraft">Save as draft</button><button class="btn pri" id="eSave">Save recipe</button></div>`};
- const grab=()=>{r.Name=$('#eN').value.trim();r.YieldCups=$('#eY').value;r.Servings=$('#eS').value;r.PrepMin=$('#eP').value;r.CookMin=$('#eC').value;r.TotalMin=(n(r.PrepMin)+n(r.CookMin))||r.TotalMin||'';r.Notes=$('#eNo').value;r.SourceURL=$('#eU').value;
+ const grab=()=>{r.Name=$('#eN').value.trim();if($('#eD')){const d=$('#eD').value.trim();r.Description=d===descOf({...r,Description:''})?'':d}r.YieldCups=$('#eY').value;r.Servings=$('#eS').value;r.PrepMin=$('#eP').value;r.CookMin=$('#eC').value;r.TotalMin=(n(r.PrepMin)+n(r.CookMin))||r.TotalMin||'';r.Notes=$('#eNo').value;r.SourceURL=$('#eU').value;
   st=$('#eSt').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/\[(\d+)\s*min\]$/);return{text:s.replace(/\s*\[\d+\s*min\]$/,''),timer_min:m?+m[1]:null}});r.Instructions=JSON.stringify(st);
   $$('#sh [data-ir]').forEach(i=>{const g=ings[+i.dataset.ir];if((g.RawText||'')!==i.value&&!(i.value===i.defaultValue)){g.RawText=i.value;g._text=1}});$$('#sh [data-ig]').forEach(i=>{const g=ings[+i.dataset.ig];if(String(g.Grams??'')!==i.value){if(!g._grams)g._g0=g.Grams;g.Grams=i.value;g._grams=1}})};
  const wire=()=>{
@@ -1232,7 +1241,7 @@ function recipeView(rid,ctx){
  const bn=ctx&&ctx.meal==='dinner'?batchNeed(ctx.date):null;let scale=bn?bn.scale:1;
  const who=ctx?eatersOn(ctx.date).filter(pid=>ctx.meal!=='snack'||portionIn(ctx.date,'snack',pid)>0):[];
  const rate=pid=>{const k=pid==='keith'?'RatingKeith':pid==='la'?'RatingLA':null;if(!k)return '';return `<div class="row" style="justify-content:space-between"><span class="sm">${esc(pname(pid))}</span><span class="row" style="gap:2px">${[1,2,3,4,5].map(i=>`<button class="x" style="font-size:21px;color:${i<=n(r[k])?'#f2b01e':'var(--line)'}" data-rate="${k}" data-v="${i}" aria-label="${i} stars">★</button>`).join('')}</span></div>`};
- const draw=()=>hd(esc(r.Name))+`<div class="hero ${r.PhotoFileID?'':'noimg'}" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div>
+ const draw=()=>hd(esc(r.Name))+`<p class="vdesc" id="vDesc" data-rid="${esc(rid)}">${esc(descOf(r))}</p><div class="hero ${r.PhotoFileID?'':'noimg'}" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div>
   ${ctx?`<div class="card ctx"><div class="xs mute b">${MEALNAME[ctx.meal].toUpperCase()} · ${fmtDay(ctx.date).toUpperCase()}</div>
    <div class="portions">${who.map(pid=>{const done=logsFor(pid,ctx.date).find(l=>l.Meal===ctx.meal&&l.RefID===rid),a=done?n(done.Amount):portionIn(ctx.date,ctx.meal,pid);return `<button class="portion" data-por="${esc(pid)}"><span class="xs mute">${esc(pname(pid))}${done?.Kind==='skip'?' · skipped':''}</span><b>${frac(a)} ${plural(a,u.unit)}</b><span class="xs mute">${sizeT(r,a)?`${sizeT(r,a)}<br>`:''}${r0(u.cal*a)} cal · ${r0(u.pro*a)} g P</span></button>`}).join('')}</div>
    ${bn?`<div class="batch"><div class="grow"><b>Make ${scale===1?'1 batch':frac(scale)+'×'}</b> <span class="xs mute">${r1(bn.base*scale)} ${plural(2,bn.unit)}</span><br><span class="xs mute">${frac(bn.tonight)} tonight${bn.lunch?` + ${frac(bn.lunch)} for lunch tomorrow`:''}</span></div>${stepper('bScale',scale,.5)}</div>`:''}</div>`:''}

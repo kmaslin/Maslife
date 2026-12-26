@@ -1,5 +1,7 @@
 // ============================================================
-// MASLIFE BACKEND · v10 · 2026-12-23 15:05 CT
+// MASLIFE BACKEND · v11 · 2026-12-25 22:30 CT
+// v11: recipes can hold a short description, and new recipes come with one. Includes everything in v10.
+//     New columns are now added on their own after an update. No need to run setupTriggers again.
 // v10: snacks. Plans sent from chat can include a snack for each day, from the recipe book or your saved
 //     foods, and say who it's for. No need to run setupTriggers again.
 // v9: "Send to Maslife": Claude can read the calendar and send a plan you agreed on in chat
@@ -45,13 +47,13 @@
 //   GEMINI_MODEL  – optional override, e.g. gemini-3.6-flash
 //   CLAUDE_KEY    – made by setupTriggers; lets Claude use the inbox and the meal calendar only
 // ============================================================
-var SCRIPT_VERSION = 'v10 · 2026-12-23 15:05';
+var SCRIPT_VERSION = 'v11 · 2026-12-25 22:30';
 
 // ---------- schema (matches the Sheet; ensureSchema() adds anything missing) ----------
 var SCHEMA = {
   People: ['PersonID','Name','Active','Kind','TrackWeight','HeightIn','StartWeightLb','GoalWeightLb','CalTarget','ProteinTarget','CarbTarget','FatTarget','FiberTarget','WithingsUserID','Color','Notes','Updated'],
   Weights: ['WeightID','PersonID','Date','Time','WeightLb','BodyFatPct','MuscleLb','Source','ExternalID','Notes','Created'],
-  Recipes: ['RecipeID','Name','Status','Source','SourceURL','PhotoFileID','Servings','YieldCups','PrepMin','CookMin','TotalMin','Tags','MakesLeftovers','Instructions','TotalCal','TotalProtein','TotalCarbs','TotalFat','TotalFiber','CalPerCup','ProteinPerCup','CarbsPerCup','FatPerCup','FiberPerCup','RatingKeith','RatingLA','Notes','TimesCooked','LastCooked','Created','Updated'],
+  Recipes: ['RecipeID','Name','Status','Source','SourceURL','PhotoFileID','Servings','YieldCups','PrepMin','CookMin','TotalMin','Tags','MakesLeftovers','Instructions','TotalCal','TotalProtein','TotalCarbs','TotalFat','TotalFiber','CalPerCup','ProteinPerCup','CarbsPerCup','FatPerCup','FiberPerCup','RatingKeith','RatingLA','Notes','TimesCooked','LastCooked','Created','Updated','Description'],
   Ingredients: ['IngredientID','RecipeID','Line','RawText','Qty','Unit','Label','Item','Grams','FDCID','Cal','Protein','Carbs','Fat','Fiber','Section','Staple','Optional','Updated'],
   Batches: ['BatchID','RecipeID','CookedDate','YieldCups','CupsLeft','Changes','CalPerCup','ProteinPerCup','CarbsPerCup','FatPerCup','Status','Created'],
   Foods: ['FoodID','Name','Brand','ServingDesc','ServingGrams','Cal','Protein','Carbs','Fat','Fiber','FDCID','Barcode','Favorite','UsualFor','TimesUsed','LastUsed','Created'],
@@ -89,6 +91,7 @@ function doPost(e) {
   if (!pass) return json_({ ok: false, error: 'APP_PASSCODE not set in Script Properties' });
   var ck = prop_('CLAUDE_KEY'), claude = !!ck && String(req.key || '') === ck;
   if (!claude && String(req.pass || '') !== pass) return json_({ ok: false, error: 'auth' });
+  schemaOnce_();
   try {
     var fn = claude ? CLAUDE_ACTIONS[req.action] : ACTIONS[req.action];
     if (!fn) return json_({ ok: false, error: 'Unknown action: ' + req.action });
@@ -598,7 +601,7 @@ var RECIPE_PROMPT = [
   'You turn recipes into structured data for a family meal-planning app. Read the photo(s) and/or text.',
   'Return ONLY JSON with this shape:',
   '{"name":str,"servings":num|null,"yield_cups":num|null,"prep_min":num|null,"cook_min":num|null,"total_min":num|null,',
-  ' "tags":[str],"makes_leftovers":bool,"notes":str,',
+  ' "tags":[str],"makes_leftovers":bool,"description":str,"notes":str,',
   ' "ingredients":[{"raw":str,"qty":str,"unit":str,"item":str,"grams":num,"usda_query":str,"section":str,"pantry_staple":bool,"optional":bool}],',
   ' "steps":[{"text":str,"timer_min":num|null}]}',
   'Rules: keep every ingredient line. "grams" = your best estimate of the grams that actually go into the dish:',
@@ -626,7 +629,7 @@ function draftToRecipe_(draft, source, srcUrl) {
     Servings: num_(draft.servings) || '', YieldCups: num_(draft.yield_cups) || '', PrepMin: num_(draft.prep_min) || '',
     CookMin: num_(draft.cook_min) || '', TotalMin: num_(draft.total_min) || (num_(draft.prep_min) + num_(draft.cook_min)) || '',
     Tags: (draft.tags || []).join(', '), MakesLeftovers: draft.makes_leftovers ? 'Y' : '',
-    Instructions: JSON.stringify(draft.steps || []), Notes: draft.notes || ''
+    Instructions: JSON.stringify(draft.steps || []), Notes: draft.notes || '', Description: String(draft.description || '').slice(0, 160)
   };
   applyTotals_(recipe, ings);
   ings.forEach(function (x) { delete x.usdaQuery; });
@@ -640,9 +643,10 @@ function familyNotes_() {
 
 var RECIPE_SHAPE = [
   '{"name":str,"servings":num|null,"yield_cups":num|null,"prep_min":num|null,"cook_min":num|null,"total_min":num|null,',
-  ' "tags":[str],"makes_leftovers":bool,"notes":str,',
+  ' "tags":[str],"makes_leftovers":bool,"description":str,"notes":str,',
   ' "ingredients":[{"raw":str,"qty":num|str,"unit":str,"label":str,"item":str,"grams":num,"usda_query":str,"section":str,"pantry_staple":bool,"optional":bool}],',
   ' "steps":[{"text":str,"timer_min":num|null}]}',
+  '"description" = one appetizing sentence, under 110 characters, saying what the dish is and tastes like. No calories, no health claims.',
   'INGREDIENTS: one per line, nothing combined. "qty" is a number when possible (1.5, 0.25), "unit" a US unit (cup, tbsp, tsp, oz, lb, can, clove, whole).',
   '"label" = the short name a cook would say ("flour", "chicken thighs"). "item"/"usda_query" = a generic name USDA FoodData Central knows',
   '("chicken thigh raw", "black beans canned drained"). "grams" = grams that actually go in the pot (drained cans, raw meat; 1 cup liquid ≈ 240 g).',
@@ -966,6 +970,16 @@ function removeRows_(tab, ids) {
     sh.deleteRows(i + 1, end - i + 1); n += end - i + 1;
   }
   return n;
+}
+
+// After a new version is deployed, the first request adds any missing tabs or columns
+function schemaOnce_() {
+  if (prop_('SCHEMA_FOR') === SCRIPT_VERSION) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;   // the next request tries again
+  try {
+    if (prop_('SCHEMA_FOR') !== SCRIPT_VERSION) { ensureSchema(); PropertiesService.getScriptProperties().setProperty('SCHEMA_FOR', SCRIPT_VERSION); }
+  } catch (e) { log_('ERROR', 'schema', String(e)); } finally { lock.releaseLock(); }
 }
 
 // Creates any missing tab or column (safe to run any time)

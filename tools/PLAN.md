@@ -1,6 +1,6 @@
 # Send to Maslife: putting a chat plan on the calendar
 
-Keith plans in chat ("plan the 23rd to 26th") and says **"send to Maslife"** when happy. Needs backend v9 (v10 for snacks).
+Keith plans in chat ("plan the 23rd to 26th") and says **"send to Maslife"** when happy. Needs backend v9 (v11 for snacks).
 
 1. `inbox.py plan 2026-12-23 2026-12-26` before planning. Shows each day's meals, who's eating, away days, targets,
    every-day items (coffee), and recipes with calories and macros per `unit`.
@@ -30,7 +30,7 @@ To skip one on a day, they tap the coffee in that day on the Plan page. `everyDa
   An empty lunch shows as last night's leftovers anyway. For a dinner from earlier in the week, use its recipe id; shopping then covers it.
 - `portions`: in the recipe's `unit`, by person id from `plan`. Send them, so the calendar matches the numbers you quoted;
   otherwise the app picks portions from targets.
-- **Snacks** (backend v10): one per day. `recipe` is a recipe id, a new recipe tagged `snack`, or a `food:` id from `snackFoods` in `plan`.
+- **Snacks** (backend v10 or later): one per day. `recipe` is a recipe id, a new recipe tagged `snack`, or a `food:` id from `snackFoods` in `plan`.
   `portions` says who it's for: anyone not listed doesn't get it, so `{"la":1}` is only Leigh Ann. Without portions everyone gets 1.
 - `was`: the recipe id being replaced (`now.recipe` in the conflict), or `"away"` to plan a day marked away.
 - Conflict `why`: `planned` (swap?), `away` (still away?), `logged` (already eaten or adjusted; change it in the app, can't be sent).
