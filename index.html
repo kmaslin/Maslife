@@ -120,7 +120,6 @@ label.row{min-height:44px}
 .rcard .mac{font-size:12px;gap:0 7px;margin-top:3px}.rcard .fit{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap}
 .mac{display:flex;gap:10px;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
 .mac .c{color:var(--cal);font-weight:600}.mac .p{color:var(--pro);font-weight:600}
-.hero.noimg{aspect-ratio:auto;height:84px;font-size:40px}
 .hero{aspect-ratio:16/9;border-radius:var(--r);background:var(--acc2) center/cover no-repeat;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:54px}
 .vdesc{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.4}.vdesc:empty{display:none}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
@@ -300,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.25-2235';
+const BUILD='2026.12.25-2250';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -1241,7 +1240,7 @@ function recipeView(rid,ctx){
  const bn=ctx&&ctx.meal==='dinner'?batchNeed(ctx.date):null;let scale=bn?bn.scale:1;
  const who=ctx?eatersOn(ctx.date).filter(pid=>ctx.meal!=='snack'||portionIn(ctx.date,'snack',pid)>0):[];
  const rate=pid=>{const k=pid==='keith'?'RatingKeith':pid==='la'?'RatingLA':null;if(!k)return '';return `<div class="row" style="justify-content:space-between"><span class="sm">${esc(pname(pid))}</span><span class="row" style="gap:2px">${[1,2,3,4,5].map(i=>`<button class="x" style="font-size:21px;color:${i<=n(r[k])?'#f2b01e':'var(--line)'}" data-rate="${k}" data-v="${i}" aria-label="${i} stars">★</button>`).join('')}</span></div>`};
- const draw=()=>hd(esc(r.Name))+`<p class="vdesc" id="vDesc" data-rid="${esc(rid)}">${esc(descOf(r))}</p><div class="hero ${r.PhotoFileID?'':'noimg'}" style="${r.PhotoFileID?`background-image:url('${photoUrl(r.PhotoFileID)}')`:''}">${r.PhotoFileID?'':emojiFor(r)}</div>
+ const draw=()=>hd((r.PhotoFileID?'':emojiFor(r)+' ')+esc(r.Name))+`<p class="vdesc" id="vDesc" data-rid="${esc(rid)}">${esc(descOf(r))}</p>${r.PhotoFileID?`<div class="hero" style="background-image:url('${photoUrl(r.PhotoFileID)}')"></div>`:''}
   ${ctx?`<div class="card ctx"><div class="xs mute b">${MEALNAME[ctx.meal].toUpperCase()} · ${fmtDay(ctx.date).toUpperCase()}</div>
    <div class="portions">${who.map(pid=>{const done=logsFor(pid,ctx.date).find(l=>l.Meal===ctx.meal&&l.RefID===rid),a=done?n(done.Amount):portionIn(ctx.date,ctx.meal,pid);return `<button class="portion" data-por="${esc(pid)}"><span class="xs mute">${esc(pname(pid))}${done?.Kind==='skip'?' · skipped':''}</span><b>${frac(a)} ${plural(a,u.unit)}</b><span class="xs mute">${sizeT(r,a)?`${sizeT(r,a)}<br>`:''}${r0(u.cal*a)} cal · ${r0(u.pro*a)} g P</span></button>`}).join('')}</div>
    ${bn?`<div class="batch"><div class="grow"><b>Make ${scale===1?'1 batch':frac(scale)+'×'}</b> <span class="xs mute">${r1(bn.base*scale)} ${plural(2,bn.unit)}</span><br><span class="xs mute">${frac(bn.tonight)} tonight${bn.lunch?` + ${frac(bn.lunch)} for lunch tomorrow`:''}</span></div>${stepper('bScale',scale,.5)}</div>`:''}</div>`:''}
