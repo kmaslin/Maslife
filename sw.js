@@ -1,7 +1,7 @@
 // Maslife offline support.
 // Keeps a copy of the app on the phone so it opens with no signal. Data still comes from the
 // Google Sheet; requests to it are never cached here (the app keeps its own copy and queue).
-const CACHE = 'maslife-v2';
+const CACHE = 'maslife-v3';   // v3: new app icon
 const SHELL = ['./', 'index.html', 'logo.png', 'logo-big.png', 'favicon.png', 'icon.png', 'icon-512.png', 'manifest.json'];
 
 self.addEventListener('install', e => {
