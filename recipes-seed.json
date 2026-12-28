@@ -5432,5 +5432,297 @@
     "timer_min": null
    }
   ]
+ },
+ {
+  "name": "BBQ Chicken Rice Bowls with White Sauce",
+  "source": "Bad Batch Baking",
+  "source_url": "https://badbatchbaking.com/bbq-chicken-rice-bowls/",
+  "tags": [
+   "high protein",
+   "meal prep",
+   "good leftovers",
+   "full dinner"
+  ],
+  "prep_min": 25,
+  "cook_min": 50,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "The page splits the barbecue sauce between coating and drizzling but gives no amounts, so half and half is an estimate. Also estimated: onion, lemon and naan weights. Olive oil uses the low end of the page (3 to 4 tbsp for the onions, 1 to 2 tbsp for the chicken). For Greek seasoning, use a jar or mix your own from oregano, basil, garlic powder, onion powder, dill and black pepper. The white sauce can be made a day ahead. Leftovers keep 3 to 4 days: store the salad and sauces apart from the warm parts.",
+  "ingredients": [
+   {
+    "raw": "1¾ lb red onions, thinly sliced (3 large)",
+    "qty": 1.75,
+    "unit": "lb",
+    "label": "red onions",
+    "item": "onions raw",
+    "grams": 794,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 tbsp olive oil, for the onions",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 40.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ tsp smoked paprika",
+    "qty": 1.5,
+    "unit": "tsp",
+    "label": "smoked paprika",
+    "item": "paprika",
+    "grams": 3.5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ tsp Cajun seasoning, for the onions",
+    "qty": 1.5,
+    "unit": "tsp",
+    "label": "Cajun seasoning",
+    "item": "seasoning cajun",
+    "grams": 4,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp salt, for the onions",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tsp black pepper",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 2.3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 lb boneless skinless chicken breasts (4)",
+    "qty": 2,
+    "unit": "lb",
+    "label": "boneless skinless chicken breasts",
+    "item": "chicken breast raw",
+    "grams": 907,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil, for the chicken",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tbsp Cajun seasoning, for the chicken",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "Cajun seasoning",
+    "item": "seasoning cajun",
+    "grams": 16,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 cup barbecue sauce",
+    "qty": 1,
+    "unit": "cup",
+    "label": "barbecue sauce",
+    "item": "sauce barbecue",
+    "grams": 286,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup mayonnaise",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "mayonnaise",
+    "item": "salad dressing mayonnaise regular",
+    "grams": 110,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ tbsp red wine vinegar or apple cider vinegar",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "red wine vinegar",
+    "item": "vinegar red wine",
+    "grams": 22,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ lemon, juiced (about 1½ tbsp)",
+    "qty": 0.5,
+    "unit": "whole",
+    "label": "lemon, juiced",
+    "item": "lemon juice raw",
+    "grams": 22,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ tsp sugar",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "sugar",
+    "item": "sugar granulated",
+    "grams": 2,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp Greek seasoning",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "Greek seasoning",
+    "item": "oregano dried",
+    "grams": 5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp salt, for the white sauce",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp Louisiana-style hot sauce",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "Louisiana-style hot sauce",
+    "item": "sauce ready-to-serve pepper or hot",
+    "grams": 15,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 bag (9 oz) Italian salad mix",
+    "qty": 9,
+    "unit": "oz",
+    "label": "Italian salad mix",
+    "item": "lettuce romaine raw",
+    "grams": 255,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "⅓ cup crumbled feta",
+    "qty": 0.33,
+    "unit": "cup",
+    "label": "crumbled feta",
+    "item": "feta cheese",
+    "grams": 50,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "⅓ cup sliced banana peppers, drained",
+    "qty": 0.33,
+    "unit": "cup",
+    "label": "sliced banana peppers, drained",
+    "item": "peppers banana raw",
+    "grams": 41,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "⅓ cup pitted Kalamata olives",
+    "qty": 0.33,
+    "unit": "cup",
+    "label": "pitted Kalamata olives",
+    "item": "olives kalamata",
+    "grams": 45,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "⅓ cup Greek salad dressing",
+    "qty": 0.33,
+    "unit": "cup",
+    "label": "Greek salad dressing",
+    "item": "salad dressing home recipe vinegar and oil",
+    "grams": 78,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 cups cooked jasmine or long-grain white rice (about 1⅓ cups dry)",
+    "qty": 4,
+    "unit": "cup",
+    "label": "cooked white rice",
+    "item": "rice white long-grain regular cooked",
+    "grams": 632,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 large naan (about 9 oz)",
+    "qty": 2,
+    "unit": "whole",
+    "label": "large naan",
+    "item": "bread naan plain commercially prepared",
+    "grams": 250,
+    "section": "Bakery",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 400°F. In a 9 x 13 inch baking dish, toss {1} with {2}, {3}, {4}, {5} and {6}. Spread out, cover tightly with foil and bake 20 minutes.",
+    "timer_min": 20
+   },
+   {
+    "text": "Meanwhile, pound {7} to about ½ inch thick. Rub both sides with {8} and {9}, then coat with half of {10}.",
+    "timer_min": null
+   },
+   {
+    "text": "Stir the onions and spread them flat. Lay the chicken on top in one layer. Cover tightly again and bake 25 to 30 minutes, until the thickest part is 165°F. Start checking at 20 minutes.",
+    "timer_min": 25
+   },
+   {
+    "text": "While it bakes, whisk {11}, {12}, {13}, {14}, {15} and {16} until smooth. Swirl in {17} and chill.",
+    "timer_min": null
+   },
+   {
+    "text": "Cook enough rice to make {23} and keep it warm.",
+    "timer_min": null
+   },
+   {
+    "text": "Move the chicken to a plate, rest 5 minutes, then slice into thin strips. Keep the onions covered.",
+    "timer_min": 5
+   },
+   {
+    "text": "Toss {18} with {19}, {20}, {21} and {22} just before serving. Toast {24} in a skillet or toaster oven and cut into triangles.",
+    "timer_min": null
+   },
+   {
+    "text": "Build 6 bowls. Put ⅔ cup rice on one side and salad on the other. Lift the onions out with tongs, leaving the liquid behind, and add them with the chicken. Drizzle with the other half of {10} and the white sauce. Tuck the naan alongside.",
+    "timer_min": null
+   }
+  ]
  }
 ]

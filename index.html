@@ -299,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.26-2323';
+const BUILD='2026.12.28-1415';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -1076,7 +1076,7 @@ async function loadStarter(only){
   const ings=x.ingredients.map((g,i)=>({RawText:g.raw,Qty:String(g.qty),Unit:g.unit,Label:g.label,Item:g.item,Grams:g.grams,Section:g.section,Staple:g.pantry_staple?'Y':'',Optional:'',Line:i+1}));
   const fixed=x.ingredients.map(g=>g.label_nutrition); // straight from the package, for branded items USDA would get wrong
   try{let d;for(let t=0;;t++){try{d=await ai({action:'nutrition',ingredients:ings.filter((g,i)=>!fixed[i])},90000);const q=[...d.ingredients];d.ingredients=ings.map((g,i)=>fixed[i]?{...g,FDCID:'',Fiber:0,...fixed[i]}:q.shift());break}catch(e){if(t>=2||!/lock/i.test(e.message))throw e;await new Promise(r=>setTimeout(r,4000))}}
-   saveRecipeData({...(seedRow(x)||{}),Name:x.name,Status:'active',Source:'Family chats: '+x.source,SourceURL:'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:[...x.tags,...FITTAGS.filter(t=>hasTag(seedRow(x),t))].join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(seedRow(x)?.Notes,x.notes||'')},d.ingredients,'active');
+   saveRecipeData({...(seedRow(x)||{}),Name:x.name,Status:'active',Source:x.source_url?x.source:'Family chats: '+x.source,SourceURL:x.source_url||'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:[...new Set([...x.tags,...FITTAGS.filter(t=>hasTag(seedRow(x),t))])].join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(seedRow(x)?.Notes,x.notes||'')},d.ingredients,'active');
    markRev(x);added++;persist();if(d.unmatched?.length)fail.push(x.name+': no USDA match for '+d.unmatched.join(', '))}catch(e){fail.push(x.name+': not added ('+e.message+')')}
   done++;prog()}
  flush();sheet(hd('Recipe book loaded ✓')+`<p>${Array.isArray(only)?'Updated':'Added'} <b>${added}</b> recipe${added===1?'':'s'}. Rate the ones you love with ★ so ideas and plans lean toward them.</p>${fail.length?`<p class="sm" style="color:var(--warn)">Worth a look:</p><ul class="sm">${fail.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn pri" data-close>Done</button></div>`,()=>render())}
