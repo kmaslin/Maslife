@@ -5447,7 +5447,7 @@
   "cook_min": 50,
   "yield_cups": null,
   "servings": 6,
-  "notes": "The page splits the barbecue sauce between coating and drizzling but gives no amounts, so half and half is an estimate. Also estimated: onion, lemon and naan weights. Olive oil uses the low end of the page (3 to 4 tbsp for the onions, 1 to 2 tbsp for the chicken). For Greek seasoning, use a jar or mix your own from oregano, basil, garlic powder, onion powder, dill and black pepper. The white sauce can be made a day ahead. Leftovers keep 3 to 4 days: store the salad and sauces apart from the warm parts.",
+  "notes": "Lighter than the original page: 1 tbsp oil on the onions instead of 3, Greek yogurt for half the mayo, and 1 naan instead of 2. The page gives no split for the barbecue sauce, so half and half is an estimate. Also estimated: onion, lemon and naan weights. For Greek seasoning, use a jar or mix your own from oregano, basil, garlic powder, onion powder, dill and black pepper. The white sauce can be made a day ahead. Leftovers keep 3 to 4 days: store the salad and sauces apart from the warm parts.",
   "ingredients": [
    {
     "raw": "1¾ lb red onions, thinly sliced (3 large)",
@@ -5460,12 +5460,12 @@
     "pantry_staple": false
    },
    {
-    "raw": "3 tbsp olive oil, for the onions",
-    "qty": 3,
+    "raw": "1 tbsp olive oil, for the onions",
+    "qty": 1,
     "unit": "tbsp",
     "label": "olive oil",
     "item": "olive oil",
-    "grams": 40.5,
+    "grams": 13.5,
     "section": "Oils & Vinegar",
     "pantry_staple": true
    },
@@ -5550,13 +5550,23 @@
     "pantry_staple": false
    },
    {
-    "raw": "½ cup mayonnaise",
-    "qty": 0.5,
+    "raw": "¼ cup mayonnaise",
+    "qty": 0.25,
     "unit": "cup",
     "label": "mayonnaise",
     "item": "salad dressing mayonnaise regular",
-    "grams": 110,
+    "grams": 55,
     "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ cup plain nonfat Greek yogurt",
+    "qty": 0.25,
+    "unit": "cup",
+    "label": "plain nonfat Greek yogurt",
+    "item": "greek yogurt plain nonfat",
+    "grams": 61,
+    "section": "Dairy & Eggs",
     "pantry_staple": false
    },
    {
@@ -5680,12 +5690,12 @@
     "pantry_staple": false
    },
    {
-    "raw": "2 large naan (about 9 oz)",
-    "qty": 2,
+    "raw": "1 large naan (about 4½ oz)",
+    "qty": 1,
     "unit": "whole",
     "label": "large naan",
     "item": "bread naan plain commercially prepared",
-    "grams": 250,
+    "grams": 125,
     "section": "Bakery",
     "pantry_staple": false
    }
@@ -5704,11 +5714,11 @@
     "timer_min": 25
    },
    {
-    "text": "While it bakes, whisk {11}, {12}, {13}, {14}, {15} and {16} until smooth. Swirl in {17} and chill.",
+    "text": "While it bakes, whisk {11}, {12}, {13}, {14}, {15}, {16} and {17} until smooth. Swirl in {18} and chill.",
     "timer_min": null
    },
    {
-    "text": "Cook enough rice to make {23} and keep it warm.",
+    "text": "Cook enough rice to make {24} and keep it warm.",
     "timer_min": null
    },
    {
@@ -5716,13 +5726,14 @@
     "timer_min": 5
    },
    {
-    "text": "Toss {18} with {19}, {20}, {21} and {22} just before serving. Toast {24} in a skillet or toaster oven and cut into triangles.",
+    "text": "Toss {19} with {20}, {21}, {22} and {23} just before serving. Toast {25} in a skillet or toaster oven and cut into triangles.",
     "timer_min": null
    },
    {
     "text": "Build 6 bowls. Put ⅔ cup rice on one side and salad on the other. Lift the onions out with tongs, leaving the liquid behind, and add them with the chicken. Drizzle with the other half of {10} and the white sauce. Tuck the naan alongside.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
