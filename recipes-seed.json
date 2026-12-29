@@ -7214,5 +7214,114 @@
     "timer_min": 5
    }
   ]
+ },
+ {
+  "name": "Ham & Smoked Gouda Sandwich",
+  "source": "our usual sandwich",
+  "servings": 3,
+  "yield_cups": null,
+  "prep_min": 5,
+  "cook_min": 0,
+  "tags": [
+   "lunch",
+   "quick",
+   "kid friendly",
+   "best fresh"
+  ],
+  "notes": "1 serving is 1 sandwich. Sized for three: one with butter, two with mayo. The two spreads come to about the same calories. Roll, ham and Gouda numbers are from the H-E-B labels; the mayo uses Chosen Foods Classic (100 cal per tbsp). At the deli, ask for the ham and Gouda sliced at 1.",
+  "ingredients": [
+   {
+    "raw": "3 Sara Lee Artesano bakery rolls (1½ oz each)",
+    "qty": 3,
+    "unit": "whole",
+    "label": "Sara Lee Artesano bakery rolls (12-pack)",
+    "item": "bread roll white, Sara Lee Artesano",
+    "grams": 129,
+    "section": "Bakery",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 360,
+     "Protein": 12,
+     "Carbs": 69,
+     "Fat": 4.5,
+     "Fiber": 3
+    }
+   },
+   {
+    "raw": "6 oz H-E-B Deli uncured Black Forest ham, sliced at 1 (2 oz each)",
+    "qty": 6,
+    "unit": "oz",
+    "label": "H-E-B Deli uncured Black Forest ham (sliced at 1)",
+    "item": "ham sliced black forest",
+    "grams": 170,
+    "section": "Meat & Seafood",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 240,
+     "Protein": 30,
+     "Carbs": 9,
+     "Fat": 7.5,
+     "Fiber": 0
+    }
+   },
+   {
+    "raw": "3 oz H-E-B Deli Post Oak smoked Gouda, sliced at 1 (1 oz each)",
+    "qty": 3,
+    "unit": "oz",
+    "label": "H-E-B Deli Post Oak smoked Gouda (sliced at 1)",
+    "item": "cheese gouda smoked",
+    "grams": 85,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 300,
+     "Protein": 21,
+     "Carbs": 3,
+     "Fat": 24,
+     "Fiber": 0
+    }
+   },
+   {
+    "raw": "2 tsp unsalted butter, softened (for 1 sandwich)",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "unsalted butter",
+    "item": "butter without salt",
+    "grams": 9.5,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 tsp avocado oil mayo (for 2 sandwiches, 2 tsp each)",
+    "qty": 4,
+    "unit": "tsp",
+    "label": "avocado oil mayo",
+    "item": "mayonnaise avocado oil",
+    "grams": 19,
+    "section": "Pantry",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 133,
+     "Protein": 0,
+     "Carbs": 0,
+     "Fat": 14.7,
+     "Fiber": 0
+    }
+   }
+  ],
+  "steps": [
+   {
+    "text": "Split {1}, one roll per sandwich.",
+    "timer_min": null
+   },
+   {
+    "text": "Spread the cut sides: 2 tsp unsalted butter on a butter sandwich, or 2 tsp avocado oil mayo on a mayo sandwich.",
+    "timer_min": null
+   },
+   {
+    "text": "Divide {2} and {3} between the rolls: 2 oz of ham and 1 oz of Gouda on each. Close and serve.",
+    "timer_min": null
+   }
+  ]
  }
 ]
