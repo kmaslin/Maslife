@@ -201,10 +201,10 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 
 /* plan */
 .wkchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.wkchips::-webkit-scrollbar{display:none}
-.score .srow{display:grid;grid-template-columns:minmax(70px,1fr) 1.4fr 1.4fr;grid-template-areas:"n p c" "n l l";gap:2px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.score .srow{display:grid;gap:6px;padding:9px 0;border-top:1px solid var(--line)}
 .score .srow:first-of-type{border-top:0}
-.score .sn{grid-area:n;display:flex;align-items:center;gap:6px;font-size:14px}.score .sn i{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none}
-.score .sm2:nth-of-type(1){grid-area:p}.score .sl{grid-area:l;text-align:right}
+.score .sn{display:flex;align-items:center;gap:6px;font-size:14px}.score .sn i{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none}
+.score .avgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.score .avgs>div>b{display:block;font-size:17px;line-height:1.25}.score .avgs>div>span{display:block;white-space:nowrap}
 .sbar{position:relative;height:7px;border-radius:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:2px}
 .sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.sbar i.over{width:2px;background:var(--bad);border-radius:0}
 .days{padding:4px 12px}
@@ -299,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.29-0945';
+const BUILD='2026.12.29-1000';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -599,10 +599,31 @@ function pickFor(date,used,opts={}){
 // ---------- PLAN (home) ----------
 let PWEEK=weekStart(today()),PASTOPEN=false; // earlier days this week stay folded until asked for
 const weekDays=ws=>[...Array(7)].map((_,i)=>addDays(ws,i));
-function weekScore(ws){
- return people().filter(p=>!isKid(p)).map(p=>{let cal=0,pro=0,tc=0,tp=0,k=0;
-  for(const d of weekDays(ws)){if(d<today())continue;const t=plannedFor(p.PersonID,d);if(!t)continue;k++;cal+=t.cal;pro+=t.pro;tc+=n(p.CalTarget);tp+=n(p.ProteinTarget)}
-  return{p,cal,pro,tc,tp,days:k}})}
+// Average day for the week, from meals planned or eaten so far. Each meal is averaged over the days that have it, then
+// added up, so a dinner-only day doesn't read as a 600-calorie day and empty days stay out. Snacks and every-day items
+// are spread over the days with anything on them. A skipped meal counts as nothing eaten; a zero portion is "not known".
+const MACROS=[['cal','Cal','Calories','CalTarget','--cal'],['pro','Protein','Protein','ProteinTarget','--pro'],['carb','Carbs','Carbs','CarbTarget','--carb'],['fat','Fat','Fat','FatTarget','--fat']];
+const MAINMEALS=['breakfast','lunch','dinner'];
+function weekRows(pid,d){
+ const maybe=d<today()||!eatersOn(d).includes(pid)?[]:mealsOn(d).filter(m=>(m.leftover?planOn(addDays(d,-1)):m.row)?.Status==='proposed').map(m=>recipeLogRow(pid,m.rid,m.meal,portionIn(d,m.meal,pid),d,'plan','plan'));
+ return[...eatenOn(pid,d),...logsFor(pid,d).filter(l=>l.Kind==='skip'&&l.Method!=='daily'),...maybe].filter(l=>l.Kind==='skip'||n(l.Amount)>0||n(l.Cal)>0)}
+function weekAvg(pid,ws){
+ const sum={},days={breakfast:0,lunch:0,dinner:0};let known=0,open=0;
+ for(const d of weekDays(ws)){const rows=weekRows(pid,d);
+  if(!rows.some(l=>l.Method!=='daily')){if(d>=today()&&!skipped(d)&&eatersOn(d).includes(pid))open++;continue}
+  known++;
+  for(const m of MAINMEALS)if(rows.some(l=>l.Meal===m&&l.Method!=='daily'))days[m]++;
+  for(const l of rows){const k=l.Method!=='daily'&&MAINMEALS.includes(l.Meal)?l.Meal:'other',t=sum[k]||={cal:0,pro:0,carb:0,fat:0};for(const[a,f]of MACROS)t[a]+=n(l[f])}}
+ const avg={cal:0,pro:0,carb:0,fat:0};for(const k in sum)for(const a in avg)avg[a]+=sum[k][a]/(k==='other'?known:days[k]);
+ return{avg,days,known,open,missing:MAINMEALS.filter(m=>!days[m])}}
+// one plain line under the numbers: what the open meals or days need to land on goal
+function avgHint(w,p,over){
+ const gc=n(p.CalTarget),gp=n(p.ProteinTarget),dc=gc-w.avg.cal,dp=gp-w.avg.pro,miss=w.missing.map(m=>m==='lunch'?'lunches':m+'s').join(', ').replace(/, ([^,]*)$/,' or $1');
+ const gap=!gc?'':Math.abs(dc)<gc*.03?'On goal for calories':`${r0(Math.abs(dc)).toLocaleString()} cal a day ${dc>0?'under':'over'} goal`;
+ if(miss){if(over)return`No ${miss} on record`;return`No ${miss} yet`+(!gc?'':dc>0?`: ${r0(dc).toLocaleString()} cal${dp>0?` and ${r0(dp)} g protein`:''} a day left for them`:`, and already ${gap}`)}
+ if(w.open&&gc){const need=(g,a)=>(g*(w.known+w.open)-a*w.known)/w.open,c=need(gc,w.avg.cal),pr=need(gp,w.avg.pro),near=(x,g)=>x>=g*.75&&x<=g*1.25;
+  if(near(c,gc))return`${w.open} open day${w.open>1?'s':''}: aim for ${(r0(c/10)*10).toLocaleString()} cal${gp&&near(pr,gp)?` and ${r0(pr)} g protein`:''}${w.open>1?' each':''}`}
+ return gap}
 function scoreBar(v,t,color){const f=t?v/t:0;return `<div class="sbar"><i style="width:${Math.min(100,f*100)}%;background:${color}"></i>${f>1?`<i class="over" style="left:${Math.min(100,100/f)}%"></i>`:''}</div>`}
 function rPlan(){
  const ws=PWEEK,days=weekDays(ws),cur=weekStart(today());
@@ -611,10 +632,11 @@ function rPlan(){
  let h=`<div class="two"><div class="a"><div class="wkchips">${ws<cur?`<button class="chip on" data-wk="${ws}">${fmtShort(ws)}</button>`:''}${weeks.map((w,i)=>`<button class="chip ${w===ws?'on':''}" data-wk="${w}">${i===0?'This week':i===1?'Next week':fmtShort(w)}</button>`).join('')}<button class="chip" data-wk="${addDays(ws,-7)}" aria-label="Earlier week">‹</button></div>`;
  if(!recipes.length){h+=`<div class="card empty"><p style="font-size:40px;margin:0">📖</p><p><b>Start with your recipe book.</b><br>Load the family recipes, add your own, and Maslife plans the weeks from them.</p><button class="btn pri" id="goRecipes">Open recipes</button></div></div></div>`;
   $('#v-plan').innerHTML=h;$$('[data-wk]').forEach(b=>b.onclick=()=>{PWEEK=b.dataset.wk;rPlan()});$('#goRecipes').onclick=()=>go('recipes');return}
- // weekly targets vs plan
- const sc=weekScore(ws).filter(s=>s.days);
- h+=`<div class="card score"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="xs mute b">WEEK TARGETS · ${ws<=today()&&addDays(ws,6)>=today()?'REST OF WEEK':'PLANNED'}</span><button class="btn sm ghost" id="scInfo" aria-label="What these mean">ⓘ</button></div>${sc.length?sc.map(s=>{const left=(s.tc-s.cal)/Math.max(1,s.days);
-  return `<div class="srow"><b class="sn" style="--pc:${esc(s.p.Color||'#19dcb4')}"><i></i>${esc(s.p.Name)}</b><div class="sm2"><span class="xs mute">Protein <b style="color:var(--ink)">${r0(s.tp?s.pro/s.tp*100:0)}%</b></span>${scoreBar(s.pro,s.tp,'var(--pro)')}</div><div class="sm2"><span class="xs mute">Calories <b style="color:var(--ink)">${r0(s.tc?s.cal/s.tc*100:0)}%</b></span>${scoreBar(s.cal,s.tc,'var(--cal)')}</div><span class="xs mute sl">${left>=0?`${r0(left)} cal/day left`:`${r0(-left)} over/day`}</span></div>`}).join(''):`<p class="sm mute" style="margin:0">Nothing planned yet.</p>`}</div>`;
+ // average day vs daily goal
+ const sc=people().filter(p=>!isKid(p)).map(p=>({p,w:weekAvg(p.PersonID,ws)})).filter(s=>s.w.known),over=addDays(ws,6)<today();
+ h+=`<div class="card score"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="xs mute b">AVERAGE DAY · ${over?'EATEN':ws<today()?'EATEN + PLANNED':'PLANNED SO FAR'}</span><button class="btn sm ghost" id="scInfo" aria-label="What these mean">ⓘ</button></div>${sc.length?sc.map(({p,w})=>{const hint=avgHint(w,p,over);
+  return `<div class="srow"><div class="row" style="justify-content:space-between"><b class="sn" style="--pc:${esc(p.Color||'#19dcb4')}"><i></i>${esc(p.Name)}</b><span class="xs mute" role="img" aria-label="Based on ${w.days.breakfast} breakfasts, ${w.days.lunch} lunches and ${w.days.dinner} dinners">🍳 ${w.days.breakfast} · 🥪 ${w.days.lunch} · 🍽️ ${w.days.dinner}</span></div>
+   <div class="avgs">${MACROS.map(([k,,label,tk,c])=>{const g=n(p[tk]),u=k==='cal'?'':' g';return `<div><span class="xs mute">${label}</span><b>${r0(w.avg[k]).toLocaleString()}${u}</b>${g?`<span class="xs mute">of ${r0(g).toLocaleString()}${u}</span>${scoreBar(w.avg[k],g,`var(${c})`)}`:''}</div>`}).join('')}</div>${hint?`<div class="xs mute">${hint}</div>`:''}</div>`}).join(''):`<p class="sm mute" style="margin:0">Nothing planned yet.</p>`}</div>`;
  const open=days.filter(d=>d>=today()&&!skipped(d)&&!planOn(d)); // nights still without a dinner
  const proposed=days.filter(d=>['breakfast','dinner'].some(m=>planRow(d,m)?.Status==='proposed'));
  h+=`<div class="row" style="margin-bottom:10px">${open.length?`<button class="btn pri grow" id="pPlan">✨ ${days.some(planOn)?'Fill the rest':'Plan this week'}</button>`:''}${proposed.length?`<button class="btn ${open.length?'soft':'pri grow'}" id="pAcc">✓ Accept ${proposed.length}</button>`:`<button class="btn ${open.length?'':'grow'}" id="pShop">🛒 Shop</button>`}</div>`;
@@ -642,7 +664,7 @@ function rPlan(){
  if($('#pPast'))$('#pPast').onclick=()=>{PASTOPEN=!PASTOPEN;rPlan()};
  if($('#pAcc'))$('#pAcc').onclick=()=>{proposed.forEach(acceptDay);commit();toast('Week locked in')};
  if($('#pShop'))$('#pShop').onclick=()=>{SHOPWEEK=ws;go('shop')};
- $('#scInfo').onclick=()=>sheet(hd('Week targets')+`<p class="sm">For each person, Maslife adds up the planned breakfasts, lunches, dinners and snacks for the days they’re eating, using their portion of each meal.</p><p class="sm"><b>Protein</b> is the one to fill: aim for 90–100%.<br><b>Calories</b> should land under 100%, because the rest of each day’s budget is for anything unplanned. “cal/day left” is room for a snack: tap a day to add one.</p>`)}
+ $('#scInfo').onclick=()=>sheet(hd('Average day')+`<p class="sm">What a typical day looks like this week, from the meals planned or eaten so far, next to each person’s daily goal. It gets more accurate as you add meals.</p><p class="sm"><b>Days with nothing on them are left out.</b> On a partly planned day, each missing meal is assumed to be like that person’s other ones this week, so a dinner-only day doesn’t look like undereating.</p><p class="sm">🍳 🥪 🍽️ show how many breakfasts, lunches and dinners the average is based on. Suggested meals count until you swap them.</p><p class="sm">Aim to reach the protein goal and stay at or under calories. Set goals, including carbs and fat, in Settings.</p>`)}
 const fmtShort=s=>pdate(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 function acceptDay(d){for(const m of ['breakfast','dinner']){const p=planRow(d,m);if(p&&p.Status==='proposed')put('MealPlan',{...p,Status:'planned'})}}
 function rejectDay(d){
