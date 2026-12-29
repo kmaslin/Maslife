@@ -7040,5 +7040,130 @@
    }
   ],
   "rev": 2
+ },
+ {
+  "name": "Jalapeño Cheddar Protein Scones",
+  "source": "Joy to the Food",
+  "source_url": "https://joytothefood.com/jalapeno-cheddar-protein-scones/",
+  "servings": 8,
+  "yield_cups": null,
+  "prep_min": 20,
+  "cook_min": 25,
+  "tags": [
+   "breakfast",
+   "high protein",
+   "meal prep",
+   "freezer friendly",
+   "big batch"
+  ],
+  "notes": "Makes 8; 1 serving is 1 scone. Keeps 5 days in the fridge or 3 months in the freezer, cooled first. Reheat in an air fryer or microwave. The page suggests doubling the batch to freeze. For less heat, use 1 jalapeño. To make oat flour, blend rolled oats until fine. The page does not say which cottage cheese, so the calories use 2%. Ingredient weights are estimates.",
+  "ingredients": [
+   {
+    "raw": "1½ cups oat flour (5½ oz)",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "oat flour",
+    "item": "oat flour partially debranned",
+    "grams": 156,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 large eggs",
+    "qty": 3,
+    "unit": "",
+    "label": "large eggs",
+    "item": "egg whole raw",
+    "grams": 150,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ cups yellow Cheddar, freshly grated (6 oz)",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "yellow Cheddar, grated",
+    "item": "cheddar cheese",
+    "grams": 170,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup cottage cheese (8 oz)",
+    "qty": 1,
+    "unit": "cup",
+    "label": "cottage cheese",
+    "item": "cottage cheese lowfat 2%",
+    "grams": 226,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 jalapeños, seeded (about 1 oz)",
+    "qty": 2,
+    "unit": "",
+    "label": "jalapeños, seeded",
+    "item": "peppers jalapeno raw",
+    "grams": 28,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tsp baking powder",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "baking powder",
+    "item": "baking powder",
+    "grams": 9.2,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp salt",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¼ tsp black pepper",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 375°F and line a sheet pan with parchment.",
+    "timer_min": null
+   },
+   {
+    "text": "Prepare {5}: finely dice one and roughly chop the other.",
+    "timer_min": null
+   },
+   {
+    "text": "In a large bowl, mix {1}, {2}, {3}, {4}, {6}, {7}, {8} and the jalapeños with your hands until evenly combined.",
+    "timer_min": null
+   },
+   {
+    "text": "Rest the dough 10 minutes. It looks too wet at first and firms up as the oat flour soaks up liquid, so do not add more flour.",
+    "timer_min": 10
+   },
+   {
+    "text": "Scoop 8 large mounds onto the pan, at least 2 inches apart. Leave them rough and do not flatten.",
+    "timer_min": null
+   },
+   {
+    "text": "Bake 20 to 25 minutes, until golden and set in the center. For a browner top, broil about 1 minute more and watch closely.",
+    "timer_min": 20
+   }
+  ]
  }
 ]
