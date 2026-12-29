@@ -7352,20 +7352,20 @@
     "pantry_staple": false
    },
    {
-    "raw": "3 Thomas' Original English muffins (2 oz each)",
+    "raw": "3 Thomas' Sourdough English muffins (2 oz each)",
     "qty": 3,
     "unit": "whole",
-    "label": "Thomas' Original English muffins (6-pack)",
-    "item": "english muffins plain enriched",
+    "label": "Thomas' Sourdough English muffins (6-pack)",
+    "item": "english muffins sourdough",
     "grams": 171,
     "section": "Bakery",
     "pantry_staple": false,
     "label_nutrition": {
-     "Cal": 390,
+     "Cal": 420,
      "Protein": 12,
-     "Carbs": 78,
+     "Carbs": 81,
      "Fat": 3,
-     "Fiber": 2
+     "Fiber": 6
     }
    },
    {
@@ -7386,19 +7386,19 @@
     }
    },
    {
-    "raw": "1½ cups Bush's Original baked beans (from one 16 oz can)",
+    "raw": "1 can (13.7 oz, about 1½ cups) Heinz Baked Beans with Tomato Sauce",
     "qty": 1.5,
     "unit": "cup",
-    "label": "Bush's Original baked beans (16 oz can)",
+    "label": "Heinz Baked Beans with Tomato Sauce (13.7 oz can)",
     "item": "beans baked canned plain or vegetarian",
-    "grams": 390,
+    "grams": 388,
     "section": "Canned Goods",
     "pantry_staple": false,
     "label_nutrition": {
-     "Cal": 480,
-     "Protein": 24,
-     "Carbs": 90,
-     "Fat": 4.5,
+     "Cal": 330,
+     "Protein": 18,
+     "Carbs": 60,
+     "Fat": 1.5,
      "Fiber": 15
     }
    },
@@ -7459,6 +7459,6 @@
     "timer_min": null
    }
   ],
-  "rev": 2
+  "rev": 3
  }
 ]
