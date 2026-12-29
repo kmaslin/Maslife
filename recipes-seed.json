@@ -7706,5 +7706,261 @@
     "timer_min": null
    }
   ]
+ },
+ {
+  "name": "Lighter Crockpot Coconut Chicken Curry",
+  "source": "Half Baked Harvest",
+  "source_url": "https://www.halfbakedharvest.com/coconut-chicken-curry/",
+  "tags": [
+   "high protein",
+   "slow cooker",
+   "good leftovers",
+   "full dinner"
+  ],
+  "prep_min": 20,
+  "cook_min": 240,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Lighter than the original page: 1 can of coconut milk plus 1 cup of broth instead of 2 cans, 3 tbsp of oil in all instead of 11, and ½ lb more chicken. Dinner for three plus leftovers. The page gives no rice amount, so ⅔ cup cooked per serving is an estimate. Also estimated: can size, weights for the shallots, ginger and sweet potato, and the salt and chili flakes. Keep the basil sauce and shallots apart from leftovers.",
+  "ingredients": [
+   {
+    "raw": "2½ lb boneless skinless chicken breasts (5, about 8 oz each)",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "boneless skinless chicken breasts",
+    "item": "chicken breast raw",
+    "grams": 1134,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp ground turmeric",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "ground turmeric",
+    "item": "turmeric ground",
+    "grams": 9,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 tsp ground ginger",
+    "qty": 2,
+    "unit": "tsp",
+    "label": "ground ginger",
+    "item": "ginger ground",
+    "grams": 3.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp cayenne pepper (¼ to 1 tsp, to taste)",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "cayenne pepper",
+    "item": "pepper red or cayenne",
+    "grams": 0.9,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp sesame oil, for the curry",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "sesame oil",
+    "item": "sesame oil",
+    "grams": 13.6,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1½ oz shallot, chopped (1 medium)",
+    "qty": 1.5,
+    "unit": "oz",
+    "label": "chopped shallot",
+    "item": "shallots raw",
+    "grams": 43,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4 garlic cloves, minced or grated",
+    "qty": 4,
+    "unit": "clove",
+    "label": "minced garlic",
+    "item": "garlic raw",
+    "grams": 12,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1-inch piece fresh ginger, sliced (about ½ oz)",
+    "qty": 0.5,
+    "unit": "oz",
+    "label": "sliced fresh ginger",
+    "item": "ginger root raw",
+    "grams": 14,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 can (13.5 oz) full-fat coconut milk",
+    "qty": 1,
+    "unit": "can",
+    "label": "full-fat coconut milk",
+    "item": "nuts coconut milk canned",
+    "grams": 400,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp fish sauce (or soy sauce)",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "fish sauce",
+    "item": "sauce fish ready-to-serve",
+    "grams": 36,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 cups sweet potato, in 1½-inch chunks (about 10 oz, 1 medium)",
+    "qty": 2,
+    "unit": "cup",
+    "label": "sweet potato chunks",
+    "item": "sweet potato, raw, unprepared",
+    "grams": 270,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ cup fresh cilantro, chopped",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "chopped cilantro",
+    "item": "cilantro raw",
+    "grams": 8,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp sesame oil or peanut oil, for the shallots",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "sesame or peanut oil",
+    "item": "sesame oil",
+    "grams": 27.2,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "4½ oz shallots, thinly sliced (3 medium)",
+    "qty": 4.5,
+    "unit": "oz",
+    "label": "sliced shallots",
+    "item": "shallots raw",
+    "grams": 128,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp Thai red curry paste (1 to 3 tbsp, to taste)",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "Thai red curry paste",
+    "item": "thai red curry paste",
+    "grams": 32,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ tsp chili flakes (to taste)",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "chili flakes",
+    "item": "pepper red or cayenne",
+    "grams": 0.9,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ cup fresh basil, chopped (Thai or regular)",
+    "qty": 0.5,
+    "unit": "cup",
+    "label": "chopped basil",
+    "item": "basil fresh",
+    "grams": 21,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tsp kosher salt (to taste)",
+    "qty": 1,
+    "unit": "tsp",
+    "label": "kosher salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "4 cups cooked jasmine or long-grain white rice (about 1⅓ cups dry)",
+    "qty": 4,
+    "unit": "cup",
+    "label": "cooked white rice",
+    "item": "rice white long-grain regular cooked",
+    "grams": 632,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 cup low-sodium chicken broth",
+    "qty": 1,
+    "unit": "cup",
+    "label": "low-sodium chicken broth",
+    "item": "soup chicken broth ready-to-serve",
+    "grams": 240,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   }
+  ],
+  "steps": [
+   {
+    "text": "In the slow cooker, toss {1} with {2}, {3}, {4} and {5} until coated. Leave the chicken whole.",
+    "timer_min": null
+   },
+   {
+    "text": "Add {6}, {7}, {8}, {9}, {20}, {10} and {11}, then stir. If you're cooking on low for more than 5 hours, wait and add the sweet potato 3 hours before serving so it doesn't fall apart.",
+    "timer_min": null
+   },
+   {
+    "text": "Cover and cook on high for 3½ hours (or low for 5), until the chicken is 165°F and tender.",
+    "timer_min": 210
+   },
+   {
+    "text": "Take the lid off and cook on high for 30 minutes to thicken the sauce.",
+    "timer_min": 30
+   },
+   {
+    "text": "Cook enough rice to make {19} and keep it warm.",
+    "timer_min": null
+   },
+   {
+    "text": "While the sauce thickens, heat {13} with {14} in a small skillet over medium heat for 6 to 8 minutes, stirring often, until golden and crisp at the edges. Lift the shallots out onto a paper towel.",
+    "timer_min": 6
+   },
+   {
+    "text": "Take the skillet off the heat. Stir {15}, {16}, {17} and a quarter of {18} into the oil left in the pan, then loosen with 2 tbsp of the hot curry sauce.",
+    "timer_min": null
+   },
+   {
+    "text": "Slice or shred the chicken and return it to the sauce. Stir in {12} and the rest of {18}, then taste.",
+    "timer_min": null
+   },
+   {
+    "text": "For each serving, spoon the chicken and sauce over ⅔ cup rice, spoon on about 1 tbsp of the basil sauce and top with the crispy shallots.",
+    "timer_min": null
+   }
+  ]
  }
 ]
