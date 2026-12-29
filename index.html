@@ -299,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.28-2335';
+const BUILD='2026.12.29-0838';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -969,7 +969,7 @@ function wtOf(g,scale=1){
  const oz=x/28.35;return oz>=15.8?r1(oz/16)+' lb':oz<.5?'':(oz<3?Math.round(oz*2)/2:Math.round(oz))+' oz'}
 // ---------- what a serving looks like: cooked weight, volume, pieces ----------
 // Estimated from the ingredients. [match, cooked weight per raw gram, grams per cup once cooked]; first match wins.
-const COOKED=[[/cauliflower rice/i,.85,125],[/rice paper/i,1.5,0],[/\brice\b.*\bcooked\b/i,1,160],[/\brice\b(?!.*(vinegar|wine))/i,2.7,160],[/quinoa.*\bcooked\b/i,1,185],[/quinoa/i,2.7,185],
+const COOKED=[[/\bready-made\b/i,1,140],[/cauliflower rice/i,.85,125],[/rice paper/i,1.5,0],[/\brice\b.*\bcooked\b/i,1,160],[/\brice\b(?!.*(vinegar|wine))/i,2.7,160],[/quinoa.*\bcooked\b/i,1,185],[/quinoa/i,2.7,185],
  [/(pasta|spaghetti|penne|macaroni|noodles?)(?!.*sauce).*\bcooked\b/i,1,140],[/(spaghetti|penne|macaroni|noodles?|\bpasta\b(?!.*sauce))/i,2.2,140],[/\boats?\b/i,1,400],
  [/tortilla|\bbuns?\b|bread(?!crumb)/i,1,0],[/coffee|creamer/i,1,240],[/broth|stock|water|milk|juice|vinegar|\bice\b/i,.9,240],[/sauce|salsa|marinara|ketchup|mayonnaise|dressing|yogurt|ricotta|cottage|honey|syrup|tomato paste/i,1,245],
  [/beans? (black|white|kidney|pinto|baked)|(black|white|kidney|pinto|baked|garbanzo|navy) beans?|chickpea|lentil/i,1,175],[/corn\b/i,.95,155],[/cheese|cheddar|mozzarella|parmesan|feta/i,1,115],

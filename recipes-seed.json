@@ -7165,5 +7165,54 @@
     "timer_min": 20
    }
   ]
+ },
+ {
+  "name": "H-E-B Chicken Pot Pie",
+  "source": "H-E-B Meal Simple",
+  "source_url": "https://www.heb.com/product-detail/5695540",
+  "rev": 2,
+  "servings": 5,
+  "yield_cups": 5,
+  "prep_min": 5,
+  "cook_min": 40,
+  "tags": [
+   "convenience",
+   "kid friendly",
+   "good leftovers"
+  ],
+  "notes": "Ready-made: Meal Simple by H-E-B Chicken Pot Pie, Large (24 oz), from the refrigerated section. Calories and macros are from the H-E-B label: 1 cup (140 g) is 350 cal, 10 g protein, about 5 cups per pie. Contains milk, egg and wheat. H-E-B's page gives the time but not the oven temperature, so use the one on the package.",
+  "ingredients": [
+   {
+    "raw": "1 Meal Simple by H-E-B Chicken Pot Pie, Large (24 oz)",
+    "qty": 1,
+    "unit": "package",
+    "label": "Meal Simple Chicken Pot Pie, Large (24 oz)",
+    "item": "ready-made chicken pot pie, Meal Simple by H-E-B",
+    "grams": 680,
+    "section": "Other",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 1750,
+     "Protein": 50,
+     "Carbs": 160,
+     "Fat": 100,
+     "Fiber": 5
+    }
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to the temperature on the package.",
+    "timer_min": null
+   },
+   {
+    "text": "Bake {1} about 40 minutes, until the crust is golden and the filling is hot in the center.",
+    "timer_min": 40
+   },
+   {
+    "text": "Cool 5 minutes, then serve by the cup: 1 cup is about 5 oz (140 g). Refrigerate what's left for lunch.",
+    "timer_min": 5
+   }
+  ]
  }
 ]
