@@ -7324,5 +7324,141 @@
    }
   ],
   "rev": 2
+ },
+ {
+  "name": "Breakfast for Dinner Plate",
+  "source": "our breakfast for dinner",
+  "servings": 3,
+  "yield_cups": null,
+  "prep_min": 5,
+  "cook_min": 12,
+  "tags": [
+   "quick",
+   "high protein",
+   "kid friendly",
+   "full dinner",
+   "best fresh"
+  ],
+  "notes": "1 serving is 1 plate: 2 scrambled eggs, 1 English muffin, 2 oz ham and ½ cup beans. Sized for three. Muffin, ham and bean numbers are from the labels on heb.com. The amounts, and about ½ oz per ham slice, are estimates.",
+  "ingredients": [
+   {
+    "raw": "6 large eggs",
+    "qty": 6,
+    "unit": "whole",
+    "label": "eggs",
+    "item": "egg whole raw",
+    "grams": 300,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 Thomas' Original English muffins (2 oz each)",
+    "qty": 3,
+    "unit": "whole",
+    "label": "Thomas' Original English muffins (6-pack)",
+    "item": "english muffins plain enriched",
+    "grams": 171,
+    "section": "Bakery",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 390,
+     "Protein": 12,
+     "Carbs": 78,
+     "Fat": 3,
+     "Fiber": 2
+    }
+   },
+   {
+    "raw": "6 oz H-E-B Deli uncured Black Forest ham, sliced at 1 (about 12 slices)",
+    "qty": 6,
+    "unit": "oz",
+    "label": "H-E-B Deli uncured Black Forest ham (sliced at 1)",
+    "item": "ham sliced black forest",
+    "grams": 170,
+    "section": "Meat & Seafood",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 240,
+     "Protein": 30,
+     "Carbs": 9,
+     "Fat": 7.5,
+     "Fiber": 0
+    }
+   },
+   {
+    "raw": "1½ cups Bush's Original baked beans (from one 16 oz can)",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "Bush's Original baked beans (16 oz can)",
+    "item": "beans baked canned plain or vegetarian",
+    "grams": 390,
+    "section": "Canned Goods",
+    "pantry_staple": false,
+    "label_nutrition": {
+     "Cal": 480,
+     "Protein": 24,
+     "Carbs": 90,
+     "Fat": 4.5,
+     "Fiber": 15
+    }
+   },
+   {
+    "raw": "4 tsp unsalted butter",
+    "qty": 4,
+    "unit": "tsp",
+    "label": "unsalted butter",
+    "item": "butter without salt",
+    "grams": 19,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¼ tsp salt",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "salt",
+    "item": "salt",
+    "grams": 1.5,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¼ tsp black pepper",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Warm {4} in a small saucepan over medium-low, stirring now and then, until hot.",
+    "timer_min": 5
+   },
+   {
+    "text": "Whisk {1} with {6} and {7}.",
+    "timer_min": null
+   },
+   {
+    "text": "Lay {3} in a large nonstick skillet over medium-high and brown it, about 1 minute a side. Work in batches if needed, then move it to the plates.",
+    "timer_min": 2
+   },
+   {
+    "text": "Split and toast {2}. Spread each muffin with 1 tsp of the unsalted butter (3 tsp in all).",
+    "timer_min": 3
+   },
+   {
+    "text": "Turn the skillet down to medium-low and melt the last 1 tsp of unsalted butter. Pour in the egg mixture and stir gently until just set.",
+    "timer_min": 3
+   },
+   {
+    "text": "Serve each plate with a third of the eggs, 1 muffin, 2 oz of ham (about 4 slices) and ½ cup of beans.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
  }
 ]
