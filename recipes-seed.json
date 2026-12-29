@@ -7228,7 +7228,7 @@
    "kid friendly",
    "best fresh"
   ],
-  "notes": "1 serving is 1 sandwich. Sized for three: one with butter, two with mayo. The two spreads come to about the same calories. Roll, ham and Gouda numbers are from the H-E-B labels; the mayo uses Chosen Foods Classic (100 cal per tbsp). At the deli, ask for the ham and Gouda sliced at 1.",
+  "notes": "1 serving is 1 sandwich. Sized for three: one with butter, two with mayo. Calories are the average of the three: about 250 with mayo, 280 with butter. Roll, ham, Gouda and mayo numbers are from the labels on heb.com. Slice weights are estimates, about ½ oz a slice. At the deli, ask for the ham and Gouda sliced at 1.",
   "ingredients": [
    {
     "raw": "3 Sara Lee Artesano bakery rolls (1½ oz each)",
@@ -7248,36 +7248,36 @@
     }
    },
    {
-    "raw": "6 oz H-E-B Deli uncured Black Forest ham, sliced at 1 (2 oz each)",
-    "qty": 6,
+    "raw": "6 slices (3 oz) H-E-B Deli uncured Black Forest ham, sliced at 1 (2 slices each)",
+    "qty": 3,
     "unit": "oz",
     "label": "H-E-B Deli uncured Black Forest ham (sliced at 1)",
     "item": "ham sliced black forest",
-    "grams": 170,
+    "grams": 85,
     "section": "Meat & Seafood",
     "pantry_staple": false,
     "label_nutrition": {
-     "Cal": 240,
-     "Protein": 30,
-     "Carbs": 9,
-     "Fat": 7.5,
+     "Cal": 120,
+     "Protein": 15,
+     "Carbs": 4.5,
+     "Fat": 3.75,
      "Fiber": 0
     }
    },
    {
-    "raw": "3 oz H-E-B Deli Post Oak smoked Gouda, sliced at 1 (1 oz each)",
-    "qty": 3,
+    "raw": "3 slices (1½ oz) H-E-B Deli Post Oak smoked Gouda, sliced at 1 (1 slice each)",
+    "qty": 1.5,
     "unit": "oz",
     "label": "H-E-B Deli Post Oak smoked Gouda (sliced at 1)",
     "item": "cheese gouda smoked",
-    "grams": 85,
+    "grams": 42.5,
     "section": "Dairy & Eggs",
     "pantry_staple": false,
     "label_nutrition": {
-     "Cal": 300,
-     "Protein": 21,
-     "Carbs": 3,
-     "Fat": 24,
+     "Cal": 150,
+     "Protein": 10.5,
+     "Carbs": 1.5,
+     "Fat": 12,
      "Fiber": 0
     }
    },
@@ -7292,19 +7292,19 @@
     "pantry_staple": false
    },
    {
-    "raw": "4 tsp avocado oil mayo (for 2 sandwiches, 2 tsp each)",
+    "raw": "4 tsp Hellmann's avocado oil mayo (for 2 sandwiches, 2 tsp each)",
     "qty": 4,
     "unit": "tsp",
-    "label": "avocado oil mayo",
+    "label": "Hellmann's avocado oil mayo",
     "item": "mayonnaise avocado oil",
     "grams": 19,
     "section": "Pantry",
     "pantry_staple": false,
     "label_nutrition": {
-     "Cal": 133,
+     "Cal": 80,
      "Protein": 0,
      "Carbs": 0,
-     "Fat": 14.7,
+     "Fat": 8,
      "Fiber": 0
     }
    }
@@ -7315,13 +7315,14 @@
     "timer_min": null
    },
    {
-    "text": "Spread the cut sides: 2 tsp unsalted butter on a butter sandwich, or 2 tsp avocado oil mayo on a mayo sandwich.",
+    "text": "Spread the cut sides: 2 tsp unsalted butter on a butter sandwich, or 2 tsp Hellmann's avocado oil mayo on a mayo sandwich.",
     "timer_min": null
    },
    {
-    "text": "Divide {2} and {3} between the rolls: 2 oz of ham and 1 oz of Gouda on each. Close and serve.",
+    "text": "Divide {2} and {3} between the rolls: 2 slices of ham (1 oz) and 1 slice of Gouda (½ oz) on each. Close and serve.",
     "timer_min": null
    }
-  ]
+  ],
+  "rev": 2
  }
 ]
