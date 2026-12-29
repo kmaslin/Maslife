@@ -299,7 +299,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.29-0838';
+const BUILD='2026.12.29-0847';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -438,7 +438,7 @@ const logsFor=(pid,date)=>D.FoodLog.filter(l=>l.PersonID===pid&&l.Date===date);
 const planLogId=(date,meal,pid)=>`p-${date}-${meal}-${pid}`;
 function plannedMeals(pid,date){
  if(skipped(date)||!eatersOn(date).includes(pid))return[];
- return mealsOn(date).filter(m=>m.meal!=='snack'||portionIn(date,'snack',pid)>0).filter(m=>(m.leftover?planOn(addDays(date,-1)):m.row)?.Status!=='proposed')
+ return mealsOn(date).filter(m=>m.meal!=='snack'&&!m.leftover||portionIn(date,m.meal,pid)>0).filter(m=>(m.leftover?planOn(addDays(date,-1)):m.row)?.Status!=='proposed')
   .map(m=>({...m,log:logsFor(pid,date).find(l=>l.Meal===m.meal&&(l.RefID===m.rid||date<today()&&l.LogID===planLogId(date,m.meal,pid)))}))}
 function recipeLogRow(pid,rid,meal,amount,date,method,id){
  const r=recipe(rid),u=perUnit(r);
@@ -504,10 +504,11 @@ function defaultEaters(){const act=people().map(p=>p.PersonID),v=setting('Defaul
 function eatersOn(date){const r=dayRow(date);if(r&&r.Eaters!=null&&r.Eaters!=='')return String(r.Eaters).split(',').filter(x=>people().some(p=>p.PersonID===x));return defaultEaters()}
 const skipped=date=>dayRow(date)?.Skip==='Y';
 function setDay(date,patch){const r=dayRow(date)||{Date:date,Eaters:eatersOn(date).join(','),Skip:'',Note:''};put('Days',{...r,...patch})}
+const eatsLeftovers=pid=>!isKid(person(pid)); // kids don't get last night's dinner for lunch; a lunch picked for the day is for everyone
 function lunchOn(date){
  const ex=planRow(date,'lunch');if(ex&&recipe(ex.RecipeID))return{rid:ex.RecipeID,row:ex,leftover:false};
  if(setting('DinnerCoversLunch')==='N')return null;
- const yd=addDays(date,-1),y=planOn(yd);if(y&&recipe(y.RecipeID)&&!skipped(yd))return{rid:y.RecipeID,row:null,leftover:true};return null}
+ const yd=addDays(date,-1),y=planOn(yd);if(y&&recipe(y.RecipeID)&&!skipped(yd)&&eatersOn(date).some(eatsLeftovers))return{rid:y.RecipeID,row:null,leftover:true};return null}
 // portion that fits this meal's share of the day, nudged up for protein
 function portionFor(pid,r,meal='dinner'){
  const p=person(pid),u=perUnit(r);if(!u.cal)return u.unit==='cup'?1.5:1;
@@ -517,7 +518,7 @@ function portionFor(pid,r,meal='dinner'){
  x=Math.round(x*4)/4;return Math.max(.5,Math.min(x,u.unit==='cup'?4:3))}
 function portionIn(date,meal,pid){
  const l=meal==='lunch'?lunchOn(date):null,row=meal==='lunch'?l?.row:planRow(date,meal),rid=meal==='lunch'?l?.rid:row?.RecipeID;
- const r=recipe(rid);if(!r)return 0;const o=portionsOf(row);return o[pid]!=null?n(o[pid]):meal==='snack'?(Object.keys(o).length?0:1):portionFor(pid,r,meal)}
+ const r=recipe(rid);if(!r||l?.leftover&&!eatsLeftovers(pid))return 0;const o=portionsOf(row);return o[pid]!=null?n(o[pid]):meal==='snack'?(Object.keys(o).length?0:1):portionFor(pid,r,meal)}
 // a snack goes to the adults who still have room for it that day; kids and anyone else are one tap away
 function snackPortions(date,rid){
  const u=perUnit(recipe(rid)),o={};let best=null;
@@ -655,7 +656,7 @@ function dayView(d){
  const sk=skipped(d),eat=eatersOn(d),ms=mealsOn(d);
  const mealCard=(meal,label,icon)=>{const m=ms.find(x=>x.meal===meal);
   if(!m){if(meal==='lunch')return `<button class="mcard empty" data-add="lunch">${icon} <span>${label}: no leftovers planned · pick one</span></button>`;return `<button class="mcard empty" data-add="${meal}">＋ <span>Add ${label.toLowerCase()}</span></button>`}
-  const r=recipe(m.rid),u=perUnit(r),ppl=meal==='snack'?eat.filter(pid=>portionIn(d,meal,pid)>0):eat;
+  const r=recipe(m.rid),u=perUnit(r),ppl=meal==='snack'||m.leftover?eat.filter(pid=>portionIn(d,meal,pid)>0):eat;
   return `<div class="mcard"><button class="mmain" data-open="${meal}"><span class="xs mute b">${icon} ${label.toUpperCase()}${m.leftover?' · LEFTOVERS':''}${m.row?.Status==='proposed'?' · SUGGESTED':''}</span><b>${esc(r.Name)}</b><span class="xs mute">${ppl.map(pid=>{const a=portionIn(d,meal,pid),z=sizeT(r,a,1);return `${esc(pname(pid))} ${frac(a)}${z?` (${z})`:''}`}).join(' · ')} ${plural(2,u.unit)}</span></button>
    <div class="mbtns">${meal==='dinner'?`<button class="btn sm ghost" data-move="dinner">Move</button>`:''}<button class="btn sm ghost" data-swap="${meal}">Swap</button>${m.row?`<button class="btn sm ghost bad" data-del="${meal}">Remove</button>`:''}</div></div>`};
  const dys=eat.flatMap(pid=>dailyItems(pid,d).map(x=>({...x,pid})));
@@ -1238,7 +1239,7 @@ function recipeEditor(r,ings,unmatched){
 function recipeView(rid,ctx){
  const r=recipe(rid);if(!r)return;const u=perUnit(r),ig=ingsOf(rid),st=steps(r),b=openBatch(rid);
  const bn=ctx&&ctx.meal==='dinner'?batchNeed(ctx.date):null;let scale=bn?bn.scale:1;
- const who=ctx?eatersOn(ctx.date).filter(pid=>ctx.meal!=='snack'||portionIn(ctx.date,'snack',pid)>0):[];
+ const who=ctx?eatersOn(ctx.date).filter(pid=>!/snack|lunch/.test(ctx.meal)||portionIn(ctx.date,ctx.meal,pid)>0):[];
  const rate=pid=>{const k=pid==='keith'?'RatingKeith':pid==='la'?'RatingLA':null;if(!k)return '';return `<div class="row" style="justify-content:space-between"><span class="sm">${esc(pname(pid))}</span><span class="row" style="gap:2px">${[1,2,3,4,5].map(i=>`<button class="x" style="font-size:21px;color:${i<=n(r[k])?'#f2b01e':'var(--line)'}" data-rate="${k}" data-v="${i}" aria-label="${i} stars">★</button>`).join('')}</span></div>`};
  const draw=()=>hd((r.PhotoFileID?'':emojiFor(r)+' ')+esc(r.Name))+`<p class="vdesc" id="vDesc" data-rid="${esc(rid)}">${esc(descOf(r))}</p>${r.PhotoFileID?`<div class="hero" style="background-image:url('${photoUrl(r.PhotoFileID)}')"></div>`:''}
   ${ctx?`<div class="card ctx"><div class="xs mute b">${MEALNAME[ctx.meal].toUpperCase()} · ${fmtDay(ctx.date).toUpperCase()}</div>

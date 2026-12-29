@@ -27,7 +27,7 @@ To skip one on a day, they tap the coffee in that day on the Plan page. `everyDa
 ```
 - `meal`: breakfast, lunch, dinner or snack. Dates: today to 5 weeks out. `days` and `newRecipes` are optional.
 - `recipe`: an id from `plan`, a `newRecipes` key, `leftovers` (lunch only, from the dinner the night before) or `clear` (empty the slot).
-  An empty lunch shows as last night's leftovers anyway. For a dinner from earlier in the week, use its recipe id; shopping then covers it.
+  An empty lunch shows as last night's leftovers anyway, for the adults only: kids don't get leftovers, so ask about or plan their lunch separately. For a dinner from earlier in the week, use its recipe id; shopping then covers it.
 - `portions`: in the recipe's `unit`, by person id from `plan`. Send them, so the calendar matches the numbers you quoted;
   otherwise the app picks portions from targets.
 - **Snacks** (backend v10 or later): one per day. `recipe` is a recipe id, a new recipe tagged `snack`, or a `food:` id from `snackFoods` in `plan`.
