@@ -5735,5 +5735,1310 @@
    }
   ],
   "rev": 2
+ },
+ {
+  "name": "Tuna & Bean Folded Flatbread",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "lunch"
+  ],
+  "prep_min": 8,
+  "cook_min": 21,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "1 serving is 1 flatbread. Sized for three, one flatbread each. Two pans at once cuts the cooking time. Estimated: 2 tsp oil each, salt and pepper.",
+  "ingredients": [
+   {
+    "raw": "1½ oz red onion (¾ of a small one)",
+    "qty": 1.5,
+    "unit": "oz",
+    "label": "red onion (¾ small)",
+    "item": "onions raw",
+    "grams": 45,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ oz fresh red chili (1½ chilies)",
+    "qty": 0.75,
+    "unit": "oz",
+    "label": "fresh red chili (1½)",
+    "item": "peppers hot chili red raw",
+    "grams": 21,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 tbsp canned cannellini beans, drained",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "canned cannellini beans",
+    "item": "beans white canned drained",
+    "grams": 36,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 oz red Leicester or good Cheddar",
+    "qty": 1,
+    "unit": "oz",
+    "label": "red Leicester or Cheddar",
+    "item": "cheddar cheese",
+    "grams": 28,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2¼ oz canned tuna in oil, drained",
+    "qty": 2.25,
+    "unit": "oz",
+    "label": "canned tuna in oil, drained",
+    "item": "tuna light canned in oil drained solids",
+    "grams": 64,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ cup white bread flour",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "white bread flour",
+    "item": "wheat flour white bread enriched",
+    "grams": 99,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp baking powder",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "baking powder",
+    "item": "baking powder",
+    "grams": 13.8,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 tbsp plain yogurt",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "plain yogurt",
+    "item": "yogurt plain whole milk",
+    "grams": 45,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp olive oil",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 27,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches sea salt",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches black pepper",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Finely chop {1} with {2}. Lightly squash {3}. Grate {4} and flake {5}.",
+    "timer_min": null
+   },
+   {
+    "text": "Whisk {6}, {7}, {10} and {8} with ¾ cup water until smooth. This makes 3 flatbreads.",
+    "timer_min": null
+   },
+   {
+    "text": "For each flatbread, heat 1 tsp of {9} in a 9-inch nonstick pan over medium heat and spread a third of the batter evenly over the base. As it starts to cook, drizzle 1 tsp more oil around the edge. When the top bubbles, loosen the edges.",
+    "timer_min": null
+   },
+   {
+    "text": "Scatter over a third of the onion, chili, beans, cheese, tuna and {11}, then fold the bread in half. Turn the heat to low and cook 2 minutes.",
+    "timer_min": 2
+   },
+   {
+    "text": "Flip and cook 2 minutes more, until golden. Keep warm while you make the other two, then slice.",
+    "timer_min": 2
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Ham & Cheese Folded Flatbread",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "lunch",
+   "kid friendly"
+  ],
+  "prep_min": 8,
+  "cook_min": 21,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "1 serving is 1 flatbread. Sized for three, one flatbread each. Two pans at once cuts the cooking time. Estimated: 2 tsp oil, 1 tsp mustard and a 1 oz slice of ham each, salt and pepper.",
+  "ingredients": [
+   {
+    "raw": "2¼ oz Gouda or Cheddar",
+    "qty": 2.25,
+    "unit": "oz",
+    "label": "Gouda or Cheddar",
+    "item": "cheese gouda",
+    "grams": 64,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 oz smoked ham (3 slices)",
+    "qty": 3,
+    "unit": "oz",
+    "label": "smoked ham (3 slices)",
+    "item": "ham sliced smoked",
+    "grams": 85,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "12 fresh chives",
+    "qty": 12,
+    "unit": "",
+    "label": "fresh chives",
+    "item": "chives raw",
+    "grams": 4.5,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "5¼ oz ripe cherry tomatoes",
+    "qty": 5.25,
+    "unit": "oz",
+    "label": "cherry tomatoes",
+    "item": "tomato cherry raw",
+    "grams": 149,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp English mustard, to taste",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "English mustard",
+    "item": "mustard yellow prepared",
+    "grams": 15,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¾ cup white bread flour",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "white bread flour",
+    "item": "wheat flour white bread enriched",
+    "grams": 99,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp baking powder",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "baking powder",
+    "item": "baking powder",
+    "grams": 13.8,
+    "section": "Pantry",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 tbsp plain yogurt",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "plain yogurt",
+    "item": "yogurt plain whole milk",
+    "grams": 45,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 tbsp olive oil",
+    "qty": 2,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 27,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches sea salt",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches black pepper",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Grate {1}, tear {2}, finely chop {3} and quarter {4}.",
+    "timer_min": null
+   },
+   {
+    "text": "Whisk {6}, {7}, {10} and {8} with ¾ cup water until smooth. This makes 3 flatbreads.",
+    "timer_min": null
+   },
+   {
+    "text": "For each flatbread, heat 1 tsp of {9} in a 9-inch nonstick pan over medium heat and spread a third of the batter evenly over the base. As it starts to cook, drizzle 1 tsp more oil around the edge. When the top bubbles, loosen the edges.",
+    "timer_min": null
+   },
+   {
+    "text": "Spread over a third of {5}, then scatter on a third of the cheese, ham, chives, tomatoes and {11}. Fold the bread in half. Turn the heat to low and cook 2 minutes.",
+    "timer_min": 2
+   },
+   {
+    "text": "Flip and cook 2 minutes more, until golden. Keep warm while you make the other two, then slice.",
+    "timer_min": 2
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Chili Fried Eggs with Sausage & Bacon Rice",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "breakfast",
+   "quick",
+   "one pot"
+  ],
+  "prep_min": 5,
+  "cook_min": 15,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "Sized for three; best fresh. The book does not say which chili sauce; calories use sriracha. A sweet chili sauce would add about 40 calories a serving. HP is a British brown sauce, and calories use steak sauce, its closest match. Estimated: sausage (2 oz each), bacon, scallion and bread weights.",
+  "ingredients": [
+   {
+    "raw": "6 oz pork sausages (3 links, 2 oz each)",
+    "qty": 6,
+    "unit": "oz",
+    "label": "pork sausages (3 links)",
+    "item": "sausage pork fresh raw",
+    "grams": 170,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2⅝ oz smoked bacon (3 slices)",
+    "qty": 2.625,
+    "unit": "oz",
+    "label": "smoked bacon (3 slices)",
+    "item": "bacon cured raw",
+    "grams": 75,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 oz scallions (6)",
+    "qty": 3,
+    "unit": "oz",
+    "label": "scallions (6)",
+    "item": "scallions raw",
+    "grams": 85,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ tbsp HP sauce",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "HP sauce",
+    "item": "steak sauce tomato based",
+    "grams": 25.5,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "12 oz cooked rice (1½ packages, 8 oz each)",
+    "qty": 12,
+    "unit": "oz",
+    "label": "cooked rice (1½ packages)",
+    "item": "rice white long-grain regular cooked",
+    "grams": 340,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4½ tbsp chili sauce",
+    "qty": 4.5,
+    "unit": "tbsp",
+    "label": "chili sauce",
+    "item": "sauce hot chile sriracha",
+    "grams": 72,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 large eggs",
+    "qty": 3,
+    "unit": "",
+    "label": "large eggs",
+    "item": "egg whole raw",
+    "grams": 150,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4½ oz sourdough bread (3 slices)",
+    "qty": 4.5,
+    "unit": "oz",
+    "label": "sourdough bread (3 slices)",
+    "item": "bread french or vienna includes sourdough",
+    "grams": 128,
+    "section": "Bakery",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 pinches black pepper",
+    "qty": 2,
+    "unit": "pinch",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.4,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Set a 12-inch nonstick pan over medium-high heat. Squeeze the meat out of {1} into the pan. Chop {2} and add. Cook until golden, breaking up the sausage.",
+    "timer_min": null
+   },
+   {
+    "text": "Trim {3}, chop into ½-inch lengths and add with {4}. Toss for 2 minutes.",
+    "timer_min": 2
+   },
+   {
+    "text": "Add {5} and toss for 2 minutes more.",
+    "timer_min": 2
+   },
+   {
+    "text": "Push the rice to one side. Spoon {6} into the space and crack {7} on top. Cover and fry until the eggs are how you like them. Meanwhile, toast {8}.",
+    "timer_min": null
+   },
+   {
+    "text": "Sprinkle the eggs with {9}. Cut the toast into strips and serve with the rice and eggs.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Pea & Shrimp Kedgeree",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "high protein",
+   "one pot",
+   "good leftovers"
+  ],
+  "prep_min": 15,
+  "cook_min": 25,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Dinner for three plus the next day’s lunches. Chill the extra within an hour and eat it the next day, reheated until steaming hot. Any curry paste you like works. Peas, spinach and shrimp are rounded to full bags. Estimated: onion and lemon weights, vinegar, salt.",
+  "ingredients": [
+   {
+    "raw": "6 large eggs",
+    "qty": 6,
+    "unit": "",
+    "label": "large eggs",
+    "item": "egg whole raw",
+    "grams": 300,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "15 oz red onions (3 medium)",
+    "qty": 15,
+    "unit": "oz",
+    "label": "red onions (3 medium)",
+    "item": "onions raw",
+    "grams": 425,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 tbsp chili garlic curry paste",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "chili garlic curry paste",
+    "item": "chili garlic curry paste",
+    "grams": 48,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "16 oz frozen peas",
+    "qty": 16,
+    "unit": "oz",
+    "label": "frozen peas",
+    "item": "peas green frozen unprepared",
+    "grams": 454,
+    "section": "Frozen",
+    "pantry_staple": false
+   },
+   {
+    "raw": "10 oz baby spinach",
+    "qty": 10,
+    "unit": "oz",
+    "label": "baby spinach",
+    "item": "spinach raw",
+    "grams": 284,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "24 oz cooked rice (3 packages, 8 oz each)",
+    "qty": 24,
+    "unit": "oz",
+    "label": "cooked rice (3 packages)",
+    "item": "rice white long-grain regular cooked",
+    "grams": 680,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 lemons (about 9 tbsp juice)",
+    "qty": 3,
+    "unit": "",
+    "label": "lemons",
+    "item": "lemon juice raw",
+    "grams": 135,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 lb raw peeled jumbo shrimp",
+    "qty": 1,
+    "unit": "lb",
+    "label": "raw peeled jumbo shrimp",
+    "item": "shrimp raw",
+    "grams": 454,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 tbsp red wine vinegar",
+    "qty": 3,
+    "unit": "tbsp",
+    "label": "red wine vinegar",
+    "item": "vinegar red wine",
+    "grams": 45,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp sea salt",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Beat {1} with half of {11}. Heat 1 tsp of {9} in a large deep pan or Dutch oven (5 quarts or more) over medium heat. Pour in a quarter of the egg, cook on one side until set, then flip out onto a plate. Repeat with the rest to make 4 thin pancakes.",
+    "timer_min": null
+   },
+   {
+    "text": "Peel and finely slice {2}. Fry most of it in the rest of the oil with {3} for 8 minutes, stirring, with a splash of water if it sticks.",
+    "timer_min": 8
+   },
+   {
+    "text": "Scrunch the rest of the onion with {10} and the other half of {11}. Set aside to pickle.",
+    "timer_min": null
+   },
+   {
+    "text": "Add {4} and {5} to the pan, the spinach a few handfuls at a time, and toss until it wilts. Stir in {6}, breaking it up with a spoon, until hot.",
+    "timer_min": null
+   },
+   {
+    "text": "Squeeze in the juice of half of {7}, add {8} and toss well. Stack the egg pancakes, roll up, slice into 12 and tuck into the rice. Cover and cook on low for 7 minutes, stirring once, until the shrimp are pink all the way through.",
+    "timer_min": 7
+   },
+   {
+    "text": "Taste and season. Drain the pickled onion and scatter it over. Serve with the other half of {7} in wedges.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Crispy Pesto Salmon with Potatoes & Asparagus",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "high protein"
+  ],
+  "prep_min": 10,
+  "cook_min": 16,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "Sized for three; best fresh. Estimated: lemon weight, 1½ tbsp olive oil in total, drained potato weight.",
+  "ingredients": [
+   {
+    "raw": "12 oz asparagus",
+    "qty": 12,
+    "unit": "oz",
+    "label": "asparagus",
+    "item": "asparagus raw",
+    "grams": 340,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "13½ oz salmon fillets, skin on (3, 4½ oz each)",
+    "qty": 13.5,
+    "unit": "oz",
+    "label": "salmon fillets, skin on (3)",
+    "item": "salmon atlantic raw",
+    "grams": 383,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 heaping tsp green pesto",
+    "qty": 3,
+    "unit": "heaping tsp",
+    "label": "green pesto",
+    "item": "pesto sauce basil",
+    "grams": 30,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 lemons (about 6 tbsp juice)",
+    "qty": 2,
+    "unit": "",
+    "label": "lemons",
+    "item": "lemon juice raw",
+    "grams": 90,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 pinches dried red chili flakes",
+    "qty": 2,
+    "unit": "pinch",
+    "label": "dried red chili flakes",
+    "item": "pepper red or cayenne",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¾ cup panko breadcrumbs",
+    "qty": 0.75,
+    "unit": "cup",
+    "label": "panko breadcrumbs",
+    "item": "bread crumbs panko",
+    "grams": 45,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "2 cans (14½ oz each) peeled new potatoes, drained (about 19 oz)",
+    "qty": 2,
+    "unit": "can",
+    "label": "peeled new potatoes (14½ oz each), drained",
+    "item": "potatoes canned drained solids",
+    "grams": 533,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ oz arugula",
+    "qty": 1.5,
+    "unit": "oz",
+    "label": "arugula",
+    "item": "arugula raw",
+    "grams": 43,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ tbsp olive oil",
+    "qty": 1.5,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 20,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "2 pinches sea salt",
+    "qty": 2,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 0.8,
+    "section": "Spices",
+    "pantry_staple": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Snap the woody ends off {1} and chop into ¾-inch lengths. Dry-fry in a 12-inch nonstick pan over medium-high heat, tossing often, then tip into a second large pan.",
+    "timer_min": null
+   },
+   {
+    "text": "Lay {2} skin-side down on parchment. Cut lengthwise slits ½ inch apart, halfway through the flesh. Rub with {3}, grate over the zest of one of {4}, then sprinkle with {5} and {6} and drizzle with a third of {9}. Fold the paper over and press firmly so the crumbs stick.",
+    "timer_min": null
+   },
+   {
+    "text": "Put the salmon in the hot nonstick pan, crumb-side up. Cook 4 minutes.",
+    "timer_min": 4
+   },
+   {
+    "text": "Turn the salmon and cook 4 minutes more, until golden and cooked through. Meanwhile drain {7}, halve any big ones, and warm them with the asparagus and the rest of {9}.",
+    "timer_min": 4
+   },
+   {
+    "text": "Move the salmon to plates with any crispy bits. Toss {8} through the potatoes and asparagus until wilted. Squeeze in the juice of one lemon and season with {10}. Serve with the other lemon in wedges.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Juicy Tahini Chicken with Zucchini Couscous",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "high protein",
+   "good leftovers"
+  ],
+  "prep_min": 18,
+  "cook_min": 30,
+  "yield_cups": null,
+  "servings": 6,
+  "notes": "Dinner for three plus the next day’s lunches. Keep the yogurt drizzle separate for leftovers. 3¾ cups of water matches the printed recipe and is a lot for 1½ cups of couscous. Start with 2¼ cups if you want it fluffy. Estimated: zucchini and lemon weights, salt and pepper.",
+  "ingredients": [
+   {
+    "raw": "2½ lb mixed-color zucchini (6 medium)",
+    "qty": 2.5,
+    "unit": "lb",
+    "label": "zucchini (6 medium)",
+    "item": "zucchini raw",
+    "grams": 1134,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 lemons (about 9 tbsp juice)",
+    "qty": 3,
+    "unit": "",
+    "label": "lemons",
+    "item": "lemon juice raw",
+    "grams": 135,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ cups couscous, dry",
+    "qty": 1.5,
+    "unit": "cup",
+    "label": "couscous, dry",
+    "item": "couscous dry",
+    "grams": 261,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 oz Italian parsley (3 small bunches)",
+    "qty": 3,
+    "unit": "oz",
+    "label": "Italian parsley (3 small bunches)",
+    "item": "parsley fresh",
+    "grams": 85,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 cloves garlic",
+    "qty": 6,
+    "unit": "clove",
+    "label": "garlic",
+    "item": "garlic raw",
+    "grams": 18,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "30 oz boneless skinless chicken breasts (6, 5 oz each)",
+    "qty": 30,
+    "unit": "oz",
+    "label": "boneless skinless chicken breasts (6)",
+    "item": "chicken breast raw",
+    "grams": 850,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 tbsp tahini",
+    "qty": 6,
+    "unit": "tbsp",
+    "label": "tahini",
+    "item": "sesame butter tahini",
+    "grams": 90,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 tbsp plain yogurt",
+    "qty": 6,
+    "unit": "tbsp",
+    "label": "plain yogurt",
+    "item": "yogurt plain whole milk",
+    "grams": 90,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "½ tsp sea salt",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 3,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "¼ tsp black pepper",
+    "qty": 0.25,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 0.6,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp extra virgin olive oil (optional)",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "extra virgin olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true,
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Trim {1} and quarter lengthwise. Char half of it in a dry 12-inch nonstick pan over high heat for 5 minutes, turning halfway. Repeat with the rest.",
+    "timer_min": 5
+   },
+   {
+    "text": "Halve {2} and put 3 of the halves cut-side down in a large serving bowl. Sprinkle {3} around them and pour over 3¾ cups boiling water. Finely slice the stalks of {4} and scatter over. Toss the parsley leaves with the juice of the other 3 lemon halves and set aside.",
+    "timer_min": null
+   },
+   {
+    "text": "Finely slice {5}. Chop the zucchini and pile onto the couscous. Keep the pan hot.",
+    "timer_min": null
+   },
+   {
+    "text": "Score {6} lengthwise ½ inch apart, halfway through. Rub with most of {7}, the garlic, {9} and {10}. Cook 3 of them in the hot dry pan for 4 minutes.",
+    "timer_min": 4
+   },
+   {
+    "text": "Turn and cook 4 minutes more, until golden and 165°F inside. Repeat with the other 3.",
+    "timer_min": 4
+   },
+   {
+    "text": "With tongs, squeeze the soaked lemon halves over the couscous, then toss with the zucchini and season to taste. Top with the parsley leaves. Ripple the rest of {7} through {8}, drizzle with {11} if you like, and serve with the chicken.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Tuna Sweet Corn Tagliatelle",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "best fresh"
+  ],
+  "prep_min": 10,
+  "cook_min": 12,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "Sized for three; fresh pasta is best right away. Estimated: onion, chili and parsley weights, 1 tbsp oil from the tuna jar.",
+  "ingredients": [
+   {
+    "raw": "13½ oz fresh lasagne sheets",
+    "qty": 13.5,
+    "unit": "oz",
+    "label": "fresh lasagne sheets",
+    "item": "pasta fresh-refrigerated plain as purchased",
+    "grams": 383,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "7½ oz red onion (1½ medium)",
+    "qty": 7.5,
+    "unit": "oz",
+    "label": "red onion (1½ medium)",
+    "item": "onions raw",
+    "grams": 213,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "¾ oz fresh red chili (1½ chilies)",
+    "qty": 0.75,
+    "unit": "oz",
+    "label": "fresh red chili (1½)",
+    "item": "peppers hot chili red raw",
+    "grams": 21,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 sprigs Italian parsley",
+    "qty": 6,
+    "unit": "sprig",
+    "label": "Italian parsley",
+    "item": "parsley fresh",
+    "grams": 6,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 oz Parmesan cheese",
+    "qty": 1,
+    "unit": "oz",
+    "label": "Parmesan",
+    "item": "cheese parmesan hard",
+    "grams": 28,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "4½ oz canned tuna in oil, drained",
+    "qty": 4.5,
+    "unit": "oz",
+    "label": "canned tuna in oil, drained",
+    "item": "tuna light canned in oil drained solids",
+    "grams": 128,
+    "section": "Canned Goods",
+    "pantry_staple": false
+   },
+   {
+    "raw": "9 oz frozen sweet corn",
+    "qty": 9,
+    "unit": "oz",
+    "label": "frozen sweet corn",
+    "item": "corn sweet yellow frozen kernels cut off cob unprepared",
+    "grams": 255,
+    "section": "Frozen",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ lemons (about 4½ tbsp juice)",
+    "qty": 1.5,
+    "unit": "",
+    "label": "lemons",
+    "item": "lemon juice raw",
+    "grams": 67,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp oil from the tuna jar",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "oil from the tuna jar",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Canned Goods",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches sea salt",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp extra virgin olive oil (optional)",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "extra virgin olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true,
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut {1} lengthwise into ½-inch strips. Finely chop {2} and finely slice {3}. Roughly chop the leaves of {4} and finely slice the stalks, keeping them separate. Finely grate {5}.",
+    "timer_min": null
+   },
+   {
+    "text": "Heat {9} in a deep 12-inch pan or wide pot over high heat. Add the onion, chili and parsley stalks. After a minute, add {7}.",
+    "timer_min": 1
+   },
+   {
+    "text": "Once the onion is lightly golden, flake in {6}. Scatter in the pasta and parsley leaves and pour in about 3¾ cups boiling water, just to cover.",
+    "timer_min": null
+   },
+   {
+    "text": "Bubble 5 minutes, stirring often, until most of the water is gone and you have a sauce. Loosen with a splash of water if needed.",
+    "timer_min": 5
+   },
+   {
+    "text": "Off the heat, stir in the Parmesan and the juice of {8}. Season with {10}. Finish with {11} if you like.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Garlic Mushroom Tagliatelle",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "best fresh"
+  ],
+  "prep_min": 8,
+  "cook_min": 10,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "Sized for three; fresh pasta is best right away. Estimated: arugula, thyme, walnut and cottage cheese weights, 1 tbsp oil.",
+  "ingredients": [
+   {
+    "raw": "13½ oz fresh lasagne sheets",
+    "qty": 13.5,
+    "unit": "oz",
+    "label": "fresh lasagne sheets",
+    "item": "pasta fresh-refrigerated plain as purchased",
+    "grams": 383,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "9 oz oyster mushrooms",
+    "qty": 9,
+    "unit": "oz",
+    "label": "oyster mushrooms",
+    "item": "mushrooms oyster raw",
+    "grams": 255,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 cloves garlic",
+    "qty": 3,
+    "unit": "clove",
+    "label": "garlic",
+    "item": "garlic raw",
+    "grams": 9,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 oz Parmesan cheese",
+    "qty": 1,
+    "unit": "oz",
+    "label": "Parmesan",
+    "item": "cheese parmesan hard",
+    "grams": 28,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 sprigs fresh thyme",
+    "qty": 6,
+    "unit": "sprig",
+    "label": "fresh thyme",
+    "item": "thyme fresh",
+    "grams": 3,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "12 shelled unsalted walnut halves (about ¾ oz)",
+    "qty": 12,
+    "unit": "",
+    "label": "walnut halves, unsalted",
+    "item": "walnuts english",
+    "grams": 24,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 heaping tbsp cottage cheese",
+    "qty": 3,
+    "unit": "heaping tbsp",
+    "label": "cottage cheese",
+    "item": "cottage cheese lowfat 2%",
+    "grams": 60,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 cups arugula (3 handfuls, about 2¼ oz)",
+    "qty": 3,
+    "unit": "cup",
+    "label": "arugula",
+    "item": "arugula raw",
+    "grams": 60,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches sea salt",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp extra virgin olive oil (optional)",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "extra virgin olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true,
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut {1} lengthwise into ½-inch strips. Dry-fry {2} in a deep 12-inch pan or wide pot over high heat, in two batches if they don’t fit in one layer. Finely slice {3} and finely grate {4}.",
+    "timer_min": null
+   },
+   {
+    "text": "Once the mushrooms are lightly charred, add {9} and the garlic. Strip in the leaves of {5} and crumble in {6}.",
+    "timer_min": null
+   },
+   {
+    "text": "When the garlic is lightly golden, scatter in the pasta and pour in about 3¾ cups boiling water, just to cover. Bubble 5 minutes, stirring often, until most of the water is gone. Loosen with a splash of water if needed.",
+    "timer_min": 5
+   },
+   {
+    "text": "Stir in the Parmesan, {7} and {8}, keeping everything moving. Season with {10}. Finish with {11} if you like.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
+ },
+ {
+  "name": "Mushroom Carbonara",
+  "source": "the one-pan recipe book",
+  "tags": [
+   "quick",
+   "best fresh"
+  ],
+  "prep_min": 8,
+  "cook_min": 13,
+  "yield_cups": null,
+  "servings": 3,
+  "notes": "Sized for three; best fresh. Leave out the bacon for a meatless version. Estimated: bacon weight, rosemary, 1 tbsp oil.",
+  "ingredients": [
+   {
+    "raw": "13½ oz fresh lasagne sheets",
+    "qty": 13.5,
+    "unit": "oz",
+    "label": "fresh lasagne sheets",
+    "item": "pasta fresh-refrigerated plain as purchased",
+    "grams": 383,
+    "section": "Pantry",
+    "pantry_staple": false
+   },
+   {
+    "raw": "5¼ oz smoked bacon (6 slices)",
+    "qty": 5.25,
+    "unit": "oz",
+    "label": "smoked bacon (6 slices)",
+    "item": "bacon cured raw",
+    "grams": 150,
+    "section": "Meat & Seafood",
+    "pantry_staple": false
+   },
+   {
+    "raw": "9 oz button mushrooms",
+    "qty": 9,
+    "unit": "oz",
+    "label": "button mushrooms",
+    "item": "mushrooms white raw",
+    "grams": 255,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "6 sprigs fresh rosemary",
+    "qty": 6,
+    "unit": "sprig",
+    "label": "fresh rosemary",
+    "item": "rosemary fresh",
+    "grams": 6,
+    "section": "Produce",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1½ oz Parmesan cheese",
+    "qty": 1.5,
+    "unit": "oz",
+    "label": "Parmesan",
+    "item": "cheese parmesan hard",
+    "grams": 42,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "3 large eggs",
+    "qty": 3,
+    "unit": "",
+    "label": "large eggs",
+    "item": "egg whole raw",
+    "grams": 150,
+    "section": "Dairy & Eggs",
+    "pantry_staple": false
+   },
+   {
+    "raw": "1 tbsp olive oil",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true
+   },
+   {
+    "raw": "½ tsp black pepper",
+    "qty": 0.5,
+    "unit": "tsp",
+    "label": "black pepper",
+    "item": "black pepper",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "3 pinches sea salt",
+    "qty": 3,
+    "unit": "pinch",
+    "label": "sea salt",
+    "item": "salt",
+    "grams": 1.2,
+    "section": "Spices",
+    "pantry_staple": true
+   },
+   {
+    "raw": "1 tbsp extra virgin olive oil (optional)",
+    "qty": 1,
+    "unit": "tbsp",
+    "label": "extra virgin olive oil",
+    "item": "olive oil",
+    "grams": 13.5,
+    "section": "Oils & Vinegar",
+    "pantry_staple": true,
+    "optional": true
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut {1} lengthwise into ¼-inch strips. Finely slice {2}, then {3}, keeping them separate. Chop the leaves of {4}. Finely grate {5} into a small bowl and beat in {6}.",
+    "timer_min": null
+   },
+   {
+    "text": "Heat {7} in a deep 12-inch pan or wide pot over high heat. Add the bacon, rosemary and {8}. When lightly golden, add the mushrooms and cook 4 minutes, stirring.",
+    "timer_min": 4
+   },
+   {
+    "text": "Scatter in the pasta and pour in about 3¾ cups boiling water, just to cover. Bubble 5 minutes, stirring often, until most of the water is gone.",
+    "timer_min": 5
+   },
+   {
+    "text": "Turn off the heat and wait 30 seconds. Add the egg mixture and stir hard until silky. Keep it off the heat so the egg does not scramble.",
+    "timer_min": null
+   },
+   {
+    "text": "Season with {9} and finish with {10} if you like.",
+    "timer_min": null
+   }
+  ],
+  "rev": 2
  }
 ]

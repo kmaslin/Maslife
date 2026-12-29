@@ -22,6 +22,9 @@ Use the real food as `item` first ("rice paper"). Only use a stand-in if `done` 
 "steps":[{"text","timer_min"}]}`
 
 - `description`: one sentence under 110 characters on what the dish is and tastes like, shown at the top of the recipe. No calories. (Saved by backend v11 and later.)
+- **Size it for the family of three (Keith asked, 2026-12-29).** If the source serves 1 or 2, scale ingredients, any amounts typed in steps, pan size and times:
+  6 servings when it keeps well (dinner plus next-day lunches, tag `good leftovers`), 3 when it is best fresh. Never describe a dish as "for one".
+  Exception: a breakfast each person makes for themselves (oats, smoothie) stays at 1.
 - Keep the cook's recipe; don't invent ingredients. Put any amount you had to estimate in `notes`.
 - One ingredient per line. Give produce and meat a weight, not just a count: "2 lb russet potatoes (4, about 8 oz each)", qty 2, unit lb (Keith asked for this).
   `label` is what a cook says ("flour"); `item`/`usda_query` a generic USDA name ("chicken thigh raw").
