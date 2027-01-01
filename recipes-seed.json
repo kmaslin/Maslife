@@ -7459,7 +7459,8 @@
     "timer_min": null
    }
   ],
-  "rev": 3
+  "rev": 3,
+  "auto": true
  },
  {
   "name": "Crockpot Coconut Chicken Curry",

@@ -300,7 +300,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2027.01.01-0950';
+const BUILD='2027.01.01-1225';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -381,7 +381,7 @@ async function load(again){
  catch(e){if(syncState!=='locked')syncState='offline'}
  if(redo)return load(true);
  if(syncState==='loading')syncState='ok';
- loading=false;pill();render()}
+ loading=false;pill();render();if(SEED)autoSeed();else loadSeed()}
 function pill(){const el=$('#sync');const m={ok:['Synced','#3ff0d2'],saving:['Saving…','#fff'],loading:['Loading…','#fff'],offline:[pending.length?pending.length+' waiting':'Offline','#f0b35a'],locked:['Locked','#f0b35a'],error:['Sync error','#ff6b5e']}[syncState]||['',''];el.textContent=m[0];el.style.setProperty('--c',m[1])}
 addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#ov').classList.contains('on')){const last=ls.get(K.sync)||0;if(Date.now()-last>60000)load();checkVersion()}});
@@ -1088,7 +1088,7 @@ function descOf(r){
  const g=[...new Set(ingsOf(r.RecipeID).filter(g=>g.Staple!=='Y').sort((a,b)=>(b.Section==='Meat & Seafood')-(a.Section==='Meat & Seafood')||n(b.Grams)-n(a.Grams)).map(g=>String(g.Label||g.Item).toLowerCase().replace(/\s*[,(].*$/,'')))].filter(x=>x&&!/water|broth|stock|\bice\b/.test(x)).slice(0,3);
  return g.length?`Made with ${g.length>1?g.slice(0,-1).join(', ')+' and '+g[g.length-1]:g[0]}.`:''}
 let SEED=null,seedBusy=false;
-async function loadSeed(){if(seedBusy)return;seedBusy=true;try{SEED=await(await fetch('recipes-seed.json?'+BUILD)).json();if(VIEW==='shop'&&document.activeElement?.id!=='sAdd')rShop();if(VIEW==='recipes'&&document.activeElement?.id!=='rQ')rRecipes()}catch(e){}seedBusy=false}
+async function loadSeed(){if(seedBusy)return;seedBusy=true;try{SEED=await(await fetch('recipes-seed.json?'+BUILD)).json();autoSeed();if(VIEW==='shop'&&document.activeElement?.id!=='sAdd')rShop();if(VIEW==='recipes'&&document.activeElement?.id!=='rQ')rRecipes()}catch(e){}seedBusy=false}
 function seedSkipped(){try{return JSON.parse(setting('SeedSkip')||'[]')}catch(e){return[]}}
 function seedMissing(){if(!SEED)return[];const have=new Set([...D.Recipes.map(r=>String(r.Name).toLowerCase()),...seedSkipped()]);return SEED.filter(x=>!have.has(x.name.toLowerCase()))}
 // a family recipe revised after it was loaded ("rev" in recipes-seed.json): offered as an update that keeps its ratings, history and plans
@@ -1099,15 +1099,28 @@ const markRev=x=>{if((x.rev||1)>1)put('Settings',{Key:'SeedRevs',Value:JSON.stri
 // notes about the kids are kept in the Sheet, not in the public recipe file, so an update has to carry them over
 function kidNotes(old,now){const kids=people().filter(isKid).map(p=>p.Name).filter(Boolean);if(!old||!kids.length)return now;
  const keep=String(old).split(/\.\s+/).map(x=>x.replace(/\.$/,'')).filter(x=>kids.some(k=>x.includes(k)&&!now.includes(k)));return[now,...keep.map(x=>x+'.')].filter(Boolean).join(' ')}
+// Saves one recipe from the file. Package numbers come from the file and unchanged ingredients keep the numbers they have; only the rest needs USDA.
+async function applySeed(x){
+ const ings=x.ingredients.map((g,i)=>({RawText:g.raw,Qty:String(g.qty),Unit:g.unit,Label:g.label,Item:g.item,Grams:g.grams,Section:g.section,Staple:g.pantry_staple?'Y':'',Optional:g.optional?'Y':'',Line:i+1}));
+ const old=seedRow(x)?ingsOf(seedRow(x).RecipeID):[];
+ const known=x.ingredients.map(g=>{if(g.label_nutrition)return{FDCID:'',Fiber:0,...g.label_nutrition};
+  const o=old.find(o=>o.Item===g.item&&n(o.Grams)===n(g.grams)&&o.Cal!==''&&o.Cal!=null);return o&&{FDCID:o.FDCID??'',Cal:o.Cal,Protein:o.Protein,Carbs:o.Carbs,Fat:o.Fat,Fiber:o.Fiber??''}});
+ const ask=ings.filter((g,i)=>!known[i]);let d={ingredients:[]};
+ if(ask.length)for(let t=0;;t++){try{d=await ai({action:'nutrition',ingredients:ask},90000);break}catch(e){if(t>=2||!/lock/i.test(e.message))throw e;await new Promise(r=>setTimeout(r,4000))}}
+ const q=[...d.ingredients],all=ings.map((g,i)=>known[i]?{...g,...known[i]}:q.shift()),was=seedRow(x);
+ saveRecipeData({...(was||{}),Name:x.name,Status:'active',Source:x.source_url?x.source:was?.Source||'Family chats: '+x.source,SourceURL:x.source_url||'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:[...new Set([...x.tags,...FITTAGS.filter(t=>hasTag(was,t))])].join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(was?.Notes,x.notes||'')},all,'active');
+ markRev(x);persist();return d}
+// Changes asked for in chat ("auto" in the file) go in by themselves, no Update tap. Others wait on the card.
+let autoBusy=false;
+async function autoSeed(){
+ if(autoBusy||loading||!fresh||!SEED)return;autoBusy=true;const done=[];
+ for(const x of seedUpdates().filter(x=>x.auto))try{await applySeed(x);done.push(x.name)}catch(e){console.warn(x.name,e.message)}
+ autoBusy=false;if(done.length){commit();toast('Updated from chat: '+done.join(', '),5000)}}
 async function loadStarter(only){
  const list=Array.isArray(only)?only:seedMissing();if(!list.length)return;
  let done=0,fail=[],added=0;const prog=()=>sheet(hd('Loading family recipes')+`<div class="spin"></div><p class="sm" style="text-align:center">${done} of ${list.length} · working out nutrition with USDA</p>`);prog();
  for(const x of list){
-  const ings=x.ingredients.map((g,i)=>({RawText:g.raw,Qty:String(g.qty),Unit:g.unit,Label:g.label,Item:g.item,Grams:g.grams,Section:g.section,Staple:g.pantry_staple?'Y':'',Optional:g.optional?'Y':'',Line:i+1}));
-  const fixed=x.ingredients.map(g=>g.label_nutrition); // straight from the package, for branded items USDA would get wrong
-  try{let d;for(let t=0;;t++){try{d=await ai({action:'nutrition',ingredients:ings.filter((g,i)=>!fixed[i])},90000);const q=[...d.ingredients];d.ingredients=ings.map((g,i)=>fixed[i]?{...g,FDCID:'',Fiber:0,...fixed[i]}:q.shift());break}catch(e){if(t>=2||!/lock/i.test(e.message))throw e;await new Promise(r=>setTimeout(r,4000))}}
-   saveRecipeData({...(seedRow(x)||{}),Name:x.name,Status:'active',Source:x.source_url?x.source:seedRow(x)?.Source||'Family chats: '+x.source,SourceURL:x.source_url||'',Servings:x.servings||'',YieldCups:x.yield_cups||'',PrepMin:x.prep_min,CookMin:x.cook_min,TotalMin:x.prep_min+x.cook_min,Tags:[...new Set([...x.tags,...FITTAGS.filter(t=>hasTag(seedRow(x),t))])].join(', '),MakesLeftovers:'Y',Instructions:JSON.stringify(x.steps),Notes:kidNotes(seedRow(x)?.Notes,x.notes||'')},d.ingredients,'active');
-   markRev(x);added++;persist();if(d.unmatched?.length)fail.push(x.name+': no USDA match for '+d.unmatched.join(', '))}catch(e){fail.push(x.name+': not added ('+e.message+')')}
+  try{const d=await applySeed(x);added++;if(d.unmatched?.length)fail.push(x.name+': no USDA match for '+d.unmatched.join(', '))}catch(e){fail.push(x.name+': not added ('+e.message+')')}
   done++;prog()}
  flush();sheet(hd('Recipe book loaded ✓')+`<p>${Array.isArray(only)?'Updated':'Added'} <b>${added}</b> recipe${added===1?'':'s'}. Rate the ones you love with ★ so ideas and plans lean toward them.</p>${fail.length?`<p class="sm" style="color:var(--warn)">Worth a look:</p><ul class="sm">${fail.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="acts"><button class="btn pri" data-close>Done</button></div>`,()=>render())}
 

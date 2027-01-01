@@ -44,3 +44,8 @@ Add them to `recipes-seed.json` as a one-ingredient recipe tagged `convenience`:
 `label_nutrition`, `unit` "package", and "ready-made" in `item` so portions show the package weight. The backend ignores `label_nutrition`,
 so a ready-made food sent with `inbox.py send` gets USDA stand-in numbers until Keith taps Update on the Recipes tab; give the seed entry
 `rev` 2 so that Update is offered.
+
+## Changing a recipe already in the book
+Edit it in `recipes-seed.json` and raise `rev`. If Keith asked for that change, also set `"auto": true`: the app then applies it by itself
+the next time it opens. Without it, nothing changes until he taps Update on the Recipes or Shop tab. `auto` replaces the saved recipe, so first compare
+it with `inbox.py context RECIPE_ID` and carry over anything edited by hand in the app.
