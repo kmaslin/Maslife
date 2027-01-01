@@ -300,7 +300,7 @@ ol.steps{padding-left:22px;margin:6px 0}ol.steps li{margin:0 0 10px}
 <script>
 'use strict';
 // ================= config =================
-const BUILD='2026.12.29-1100';
+const BUILD='2027.01.01-0950';
 const API='https://script.google.com/macros/s/AKfycbypkjOMTrhJ_Ut1HIh4CMJuH4VRZvBEFd9RnU4xthVjPKGxLP8P25vu-MrhcdvkYRDpyQ/exec';
 const K={pass:'maslife.pass',cache:'maslife.cache',pend:'maslife.pending',me:'maslife.me',view:'maslife.view',script:'maslife.script',sync:'maslife.lastSync'};
 const TABS=['People','Weights','Recipes','Ingredients','Batches','Foods','FoodLog','MealPlan','Days','Shopping','HEBProducts','Pantry','Targets','Settings','Inbox'];
@@ -337,13 +337,13 @@ const setVH=()=>document.documentElement.style.setProperty('--vh',innerHeight+'p
 // ================= data + sync =================
 let D=ls.get(K.cache)||Object.fromEntries(TABS.map(t=>[t,[]]));
 for(const t of TABS)if(!Array.isArray(D[t]))D[t]=[];
-let pending=ls.get(K.pend)||[],syncState='loading',flushing=false,aiReady=true,usdaReady=true,WS=ls.get('maslife.withings')||{configured:false,people:{}};
+let pending=ls.get(K.pend)||[],syncState='loading',flushing=false,EDITS=0,loading=false,fresh=false,aiReady=true,usdaReady=true,WS=ls.get('maslife.withings')||{configured:false,people:{}};
 const persist=()=>{ls.set(K.cache,D);ls.set(K.pend,pending)};
-function put(tab,row){const k=pk(tab);if(!row[k])row[k]=uid(tab[0].toLowerCase());if('Updated'in row||['Recipes','People','MealPlan','Days','Shopping','Ingredients','Pantry','HEBProducts'].includes(tab))row.Updated=nowIso();
+function put(tab,row){EDITS++;const k=pk(tab);if(!row[k])row[k]=uid(tab[0].toLowerCase());if('Updated'in row||['Recipes','People','MealPlan','Days','Shopping','Ingredients','Pantry','HEBProducts'].includes(tab))row.Updated=nowIso();
  if(!row.Created&&['Weights','Recipes','Batches','Foods','FoodLog','Targets','Inbox'].includes(tab))row.Created=nowIso();
  const i=D[tab].findIndex(x=>String(x[k])===String(row[k]));if(i>=0)D[tab][i]={...D[tab][i],...row};else D[tab].push(row);
  pending.push({op:'upsert',tab,rows:[i>=0?D[tab][i]:row]});return row}
-function del(tab,id){const k=pk(tab);D[tab]=D[tab].filter(x=>String(x[k])!==String(id));pending.push({op:'remove',tab,ids:[id]})}
+function del(tab,id){EDITS++;const k=pk(tab);D[tab]=D[tab].filter(x=>String(x[k])!==String(id));pending.push({op:'remove',tab,ids:[id]})}
 function commit(){persist();flush();render()}
 async function api(body,ms=30000){
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
@@ -368,15 +368,20 @@ async function flush(){
   if(d.ok){pending=pending.slice(batch.length);syncState='ok';ls.set(K.sync,Date.now())}else{syncState='error';console.warn(d.error)}}
  catch(e){if(syncState!=='locked')syncState='offline'}
  persist();flushing=false;pill();if(syncState==='ok'&&pending.length)flush()}
-async function load(){
+async function load(again){
  if(!ls.get(K.pass)){showLogin();render();return}
- syncState='loading';pill();
+ loading=true;syncState='loading';pill();
+ for(let i=0;flushing&&i<300;i++)await new Promise(r=>setTimeout(r,200)); // let a save that's under way finish, or the answer could predate it
  if(pending.length)await flush();
+ const seen=EDITS;let redo=false;
  try{const d=await api({action:'getAll'},45000);
-  if(d.ok&&!pending.length){for(const t of TABS)D[t]=d.data[t]||[];setTimeout(()=>{ensureDefaults();settlePlan()},0);aiReady=d.aiReady;usdaReady=d.usdaReady;if(d.withings){WS=d.withings;ls.set('maslife.withings',WS)}syncState='ok';ls.set(K.sync,Date.now());persist()}
+  if(d.ok&&EDITS!==seen)redo=again!==true; // something changed here while the Sheet was answering, so that answer is already old
+  else if(d.ok&&!pending.length){fresh=true;for(const t of TABS)D[t]=d.data[t]||[];setTimeout(()=>{ensureDefaults();settlePlan()},0);aiReady=d.aiReady;usdaReady=d.usdaReady;if(d.withings){WS=d.withings;ls.set('maslife.withings',WS)}syncState='ok';ls.set(K.sync,Date.now());persist()}
   else if(!d.ok)syncState='error'}
  catch(e){if(syncState!=='locked')syncState='offline'}
- pill();render()}
+ if(redo)return load(true);
+ if(syncState==='loading')syncState='ok';
+ loading=false;pill();render()}
 function pill(){const el=$('#sync');const m={ok:['Synced','#3ff0d2'],saving:['Saving…','#fff'],loading:['Loading…','#fff'],offline:[pending.length?pending.length+' waiting':'Offline','#f0b35a'],locked:['Locked','#f0b35a'],error:['Sync error','#ff6b5e']}[syncState]||['',''];el.textContent=m[0];el.style.setProperty('--c',m[1])}
 addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#ov').classList.contains('on')){const last=ls.get(K.sync)||0;if(Date.now()-last>60000)load();checkVersion()}});
@@ -1083,7 +1088,7 @@ function descOf(r){
  const g=[...new Set(ingsOf(r.RecipeID).filter(g=>g.Staple!=='Y').sort((a,b)=>(b.Section==='Meat & Seafood')-(a.Section==='Meat & Seafood')||n(b.Grams)-n(a.Grams)).map(g=>String(g.Label||g.Item).toLowerCase().replace(/\s*[,(].*$/,'')))].filter(x=>x&&!/water|broth|stock|\bice\b/.test(x)).slice(0,3);
  return g.length?`Made with ${g.length>1?g.slice(0,-1).join(', ')+' and '+g[g.length-1]:g[0]}.`:''}
 let SEED=null,seedBusy=false;
-async function loadSeed(){if(seedBusy)return;seedBusy=true;try{SEED=await(await fetch('recipes-seed.json?'+BUILD)).json();if(VIEW==='recipes'&&document.activeElement?.id!=='rQ')rRecipes()}catch(e){}seedBusy=false}
+async function loadSeed(){if(seedBusy)return;seedBusy=true;try{SEED=await(await fetch('recipes-seed.json?'+BUILD)).json();if(VIEW==='shop'&&document.activeElement?.id!=='sAdd')rShop();if(VIEW==='recipes'&&document.activeElement?.id!=='rQ')rRecipes()}catch(e){}seedBusy=false}
 function seedSkipped(){try{return JSON.parse(setting('SeedSkip')||'[]')}catch(e){return[]}}
 function seedMissing(){if(!SEED)return[];const have=new Set([...D.Recipes.map(r=>String(r.Name).toLowerCase()),...seedSkipped()]);return SEED.filter(x=>!have.has(x.name.toLowerCase()))}
 // a family recipe revised after it was loaded ("rev" in recipes-seed.json): offered as an update that keeps its ratings, history and plans
@@ -1363,7 +1368,8 @@ function beep(){try{beeper=beeper||new(window.AudioContext||window.webkitAudioCo
 
 // ---------- SHOP ----------
 let SHOPWEEK=weekStart(today());
-const shopItems=()=>D.Shopping.filter(s=>s.WeekStart===SHOPWEEK);
+const shopRows=()=>D.Shopping.filter(s=>s.WeekStart===SHOPWEEK);
+const shopItems=()=>shopRows().filter(s=>s.Notes!=='removed'); // 'removed': taken off by hand, kept so it doesn't come straight back
 const staples=()=>new Set(D.Pantry.filter(p=>p.Staple==='Y'&&p.OnHand!=='N').map(p=>p.Item.toLowerCase()));
 const normItem=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/,.*$/,'').replace(/\b(fresh|large|medium|small|diced|chopped|minced|sliced|drained|rinsed|boneless|skinless|lean|ground)\b/g,m=>m==='ground'||m==='lean'||m==='boneless'||m==='skinless'?m:'').replace(/\s+/g,' ').trim();
 // one line per thing you'd buy: "red bell pepper", "bell peppers" → bell pepper; cooked rice → the dry rice you buy
@@ -1383,12 +1389,16 @@ function buyAmount(parts,key){
  if(by==='oz'&&q>=16)return fmtAmt(r1(q/16),'lb');
  if(/^(can|jar|bag|package|whole|head|bunch)$/.test(by))q=Math.max(1,Math.ceil(q-.1));
  return fmtAmt(by==='lb'||by==='oz'?r1(q):q,by)}
-// days on the list: today to the end of the week unless changed (kept on this device)
-const shopDefault=()=>weekDays(SHOPWEEK).filter(d=>d>=today()&&!skipped(d));
-function shopDays(){const v=ls.get('maslife.shopdays');return v&&v.week===SHOPWEEK&&v.on===today()?v.days:shopDefault()}
+// days on the list: today to the end of the week, plus or minus any day someone tapped (shared, so both phones build the same list)
+const shopPicks=()=>{try{return JSON.parse(setting('ShopDays')||'{}')}catch(e){return{}}};
+function shopDays(){const v=shopPicks();return weekDays(SHOPWEEK).filter(d=>!skipped(d)&&(d in v?v[d]:d>=today()))}
+function pickShopDay(d){const v=Object.fromEntries(Object.entries(shopPicks()).filter(([k])=>k>=weekStart(today()))),on=!shopDays().includes(d);if(on===(d>=today()))delete v[d];else v[d]=on;put('Settings',{Key:'ShopDays',Value:JSON.stringify(v)});commit()}
 // "2 lb" → "3 lb" is more; a different unit is treated as more too, so nothing is quietly under-bought
 function needsMore(was,now){if(was===now||!now)return false;const u=t=>String(t).replace(/[\d\s./½¼¾⅓⅔⅛]+/g,'').replace(/s$/,'');return u(was)!==u(now)||(parseQty(String(now).replace(/[a-z]+/gi,''))||0)>(parseQty(String(was).replace(/[a-z]+/gi,''))||0)}
-function buildShopping(){
+// Makes the week's list match the plan and recipes, writing only lines that changed. Ticks, typed amounts and your own items stay.
+// auto: items taken off by hand stay off unless more is needed than before; tapping the button brings them back.
+function buildShopping(auto){
+ let changed=0;const SF=['WeekStart','Item','Qty','Unit','Section','FromRecipes','Have','Checked','HEBProduct','EstPrice','Notes'];
  const days=shopDays(),stp=new Set([...staples()].flatMap(x=>[x,shopKey(x)])),map=new Map(),mult=new Map(),units=new Map();
  for(const d of days){if(skipped(d))continue;
   const din=planOn(d);if(din&&recipe(din.RecipeID)){const bn=batchNeed(d);mult.set(din.RecipeID,(mult.get(din.RecipeID)||0)+(bn?.scale||1))}
@@ -1403,14 +1413,16 @@ function buildShopping(){
    const e=map.get(key)||{item:/^cooked .*(rice|quinoa)/i.test(name)?key:name,parts:{},section:g.Section||'Other',from:new Set(),names:new Set()};
    if(q!=null){const x=e.parts[u]=e.parts[u]||{q:0,g:0};x.q+=q*m;x.g+=w}e.from.add(r.Name);e.names.add(normItem(name));map.set(key,e)}}
  const heb=Object.fromEntries(D.HEBProducts.map(h=>[h.Key,h])),had=new Map();let grew=0;
- for(const s of shopItems())if(s.Notes!=='manual'){const k=shopKey(s.Item);if(had.has(k)){const o=had.get(k);if(s.Checked==='Y')o.Checked='Y';if(s.Have==='Y')o.Have='Y';del('Shopping',s.ItemID)}else had.set(k,{...s})}
+ for(const s of shopRows())if(s.Notes!=='manual'){const k=shopKey(s.Item);if(had.has(k)){changed++;const o=had.get(k);if(s.Checked==='Y')o.Checked='Y';if(s.Have==='Y')o.Have='Y';del('Shopping',s.ItemID)}else had.set(k,{...s})}
  for(const [key,e] of map){const o=had.get(key),hp=[...e.names,key].map(k=>heb[k]).find(Boolean),qty=buyAmount(e.parts,key);had.delete(key);
-  const row={ItemID:o?.ItemID||uid('s'),WeekStart:SHOPWEEK,Item:o?.Item||(/^(lime|lemon)$/.test(key)?key+'s':e.item),Qty:qty,Unit:'',Section:o?.Section||(SECTIONS.includes(e.section)?e.section:'Other'),FromRecipes:[...e.from].join(', '),Have:o?.Have||'',Checked:o?.Checked||'',HEBProduct:o?.HEBProduct||hp?.ProductName||'',EstPrice:o?.EstPrice||hp?.Price||'',Notes:''};
+  const row={ItemID:o?.ItemID||uid('s'),WeekStart:SHOPWEEK,Item:/^(lime|lemon)$/.test(key)?key+'s':e.item,Qty:qty,Unit:'',Section:o?.Section||(SECTIONS.includes(e.section)?e.section:'Other'),FromRecipes:[...e.from].join(', '),Have:o?.Have||'',Checked:o?.Checked||'',HEBProduct:o?.HEBProduct||hp?.ProductName||'',EstPrice:o?.EstPrice||hp?.Price||'',Notes:''};
+  if(auto&&o?.Notes==='removed'&&!needsMore(o.Qty,qty))continue;
   if(o?.Notes==='edited'){row.Qty=o.Qty;row.Notes='edited'} // an amount you typed stays
   else if(o?.Checked==='Y'&&needsMore(o.Qty,qty)){row.Checked='';row.Notes='had '+o.Qty;grew++}
   else if(/^had /.test(o?.Notes||'')&&o.Checked!=='Y')row.Notes=o.Notes;
-  put('Shopping',row)}
- for(const o of had.values())if(o.Checked!=='Y'&&o.Notes!=='edited')del('Shopping',o.ItemID); // not needed any more; things you ticked or typed stay
+  if(!o||SF.some(f=>String(o[f]??'')!==String(row[f]))){put('Shopping',row);changed++}}
+ for(const o of had.values())if(o.Checked!=='Y'&&o.Notes!=='edited'){del('Shopping',o.ItemID);if(o.Notes!=='removed')changed++} // not needed any more; things you ticked or typed stay
+ if(auto)return changed;
  commit();toast(`${map.size} items from ${mult.size} recipes`+(grew?`. ${grew} you’d ticked now need more.`:''),grew?5000:2600)}
 
 // ---------- ME (today's log + weight) ----------
@@ -1433,11 +1445,17 @@ function ensureDefaults(){
  if(la&&setting('SeededCoffeeLA')!=='Y'){coffee();setDaily(la.PersonID,'f-coffee','breakfast',2,today()<'2026-12-24'?'2026-12-24':today());put('Settings',{Key:'SeededCoffeeLA',Value:'Y'});ch=true}
  if(ch){persist();flush();render()}}
 
+// A list that's been built follows the plan from then on. Only with the Sheet's latest data in hand, so an old copy on one phone can't undo the other's.
+function syncShopping(){
+ if(loading||!fresh||SHOPWEEK<weekStart(today())||!D.MealPlan.length||!D.Ingredients.length||!shopRows().some(s=>s.Notes!=='manual'))return;
+ const c=buildShopping(true);if(pending.length){persist();flush()}if(c)toast('List updated to match your plan')}
 function rShop(){
- const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>PLANMEALS.filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
+ syncShopping();if(!SEED)loadSeed();
+ const items=shopItems(),days=[...Array(7)].map((_,i)=>addDays(SHOPWEEK,i)),on=shopDays(),meals=d=>PLANMEALS.filter(m=>planRow(d,m)&&recipe(planRow(d,m).RecipeID)).length,built=shopRows().some(s=>s.Notes!=='manual'),upd=seedUpdates().filter(x=>{const id=seedRow(x).RecipeID;return on.some(d=>PLANMEALS.some(m=>planRow(d,m)?.RecipeID===id))}),planned=on.filter(d=>!skipped(d)).reduce((a,d)=>a+meals(d),0);
  let h=`<div class="two"><div class="a"><div class="datenav"><button id="sPrev" aria-label="Previous week">‹</button><button class="d" id="sNow">Week of ${pdate(SHOPWEEK).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</button><button id="sNext" aria-label="Next week">›</button></div>
  <div class="sdays" role="group" aria-label="Days to shop for">${days.map(d=>`<button data-sd="${d}" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" ${skipped(d)?'disabled':''}><span>${DOW[pdate(d).getDay()]}</span><b>${pdate(d).getDate()}</b></button>`).join('')}</div>
- <div class="row wrapx" style="margin-bottom:10px"><button class="btn pri grow" id="sBuild" ${planned?'':'disabled'}>↻ ${items.length?'Update':'Build'} list${planned?` · ${planned} meal${planned===1?'':'s'}`:''}</button></div>`;
+ <div class="row wrapx" style="margin-bottom:10px"><button class="btn ${built?'ghost sm':'pri'} grow" id="sBuild" ${planned||built?'':'disabled'}>${built?(fresh&&!loading?'✓ Matches your plan':'↻ Update list'):'↻ Build list'}${planned?` · ${planned} meal${planned===1?'':'s'}`:''}</button></div>`;
+ if(upd.length)h+=`<div class="card" style="display:flex;gap:12px;align-items:center"><div class="grow"><b>${upd.length===1?'Recipe update':upd.length+' recipe updates'}</b><br><span class="sm mute">${esc(upd.map(x=>x.name).join(', '))}. Changes what’s on this list.</span></div><button class="btn soft" id="sSeedUp" ${usdaReady?'':'disabled'}>Update</button></div>`;
  if(items.length){
   const need=items.filter(s=>s.Have!=='Y');
   h+=`<div class="card"><div class="xs mute b">SEND TO H-E-B</div><div class="grid2" style="margin-top:8px"><button class="btn soft" id="sSiri">🎙️ Copy for Siri</button><button class="btn soft" id="sClaude">🤖 Claude fills cart</button><button class="btn" id="sCopy">📋 Copy list</button><button class="btn" id="sShare">↗ Share</button></div></div></div><div class="m"><div class="card">`;
@@ -1449,8 +1467,8 @@ function rShop(){
  <button class="btn ghost wide" id="sPantry" style="margin-top:8px">🧂 Pantry staples (skipped on lists)</button></div></div>`;
  $('#v-shop').innerHTML=h;
  $('#sPrev').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,-7);render()};$('#sNext').onclick=()=>{SHOPWEEK=addDays(SHOPWEEK,7);render()};$('#sNow').onclick=()=>{SHOPWEEK=weekStart(today());render()};
- $('#sBuild').onclick=buildShopping;
- $$('#v-shop [data-sd]').forEach(b=>b.onclick=()=>{const d=b.dataset.sd,x=on.includes(d)?on.filter(y=>y!==d):[...on,d].sort();ls.set('maslife.shopdays',{week:SHOPWEEK,on:today(),days:x});rShop()});
+ $('#sBuild').onclick=()=>buildShopping();if($('#sSeedUp'))$('#sSeedUp').onclick=()=>loadStarter(upd);
+ $$('#v-shop [data-sd]').forEach(b=>b.onclick=()=>pickShopDay(b.dataset.sd));
  $$('[data-ck]').forEach(c=>c.onchange=()=>{const s=D.Shopping.find(x=>x.ItemID===c.dataset.ck);put('Shopping',{...s,Checked:c.checked?'Y':'',Notes:/^had /.test(s.Notes||'')?'':s.Notes});commit()});
  $$('[data-it]').forEach(b=>b.onclick=()=>shopItemSheet(b.dataset.it));
  const add=()=>{const v=$('#sAdd').value.trim();if(!v)return;put('Shopping',{ItemID:uid('s'),WeekStart:SHOPWEEK,Item:v,Qty:'',Section:'Other',Have:'',Checked:'',Notes:'manual'});commit()};
@@ -1471,7 +1489,7 @@ function shopItemSheet(id){
   <label>Your usual H-E-B product (remembered for next time)</label><input id="iH" type="text" value="${esc(s.HEBProduct||hp.ProductName||'')}" placeholder="e.g. H-E-B 93% Lean Ground Turkey, 1 lb">
   ${s.FromRecipes?`<p class="xs mute">For: ${esc(s.FromRecipes)}</p>`:''}
   <div class="acts"><button class="btn bad" id="iDel">Remove</button><button class="btn" id="iHave">${s.Have==='Y'?'Need it':'Already have it'}</button><button class="btn" id="iStaple">Always have it</button><button class="btn pri" id="iOk">Save</button></div>`);
- $('#iDel').onclick=()=>{del('Shopping',id);close();commit()};
+ $('#iDel').onclick=()=>{if(s.Notes==='manual')del('Shopping',id);else put('Shopping',{...s,Checked:'',Notes:'removed'});close();commit()};
  $('#iHave').onclick=()=>{put('Shopping',{...s,Have:s.Have==='Y'?'':'Y'});close();commit()};
  $('#iStaple').onclick=()=>{put('Pantry',{Item:key,Staple:'Y',OnHand:'Y',Section:s.Section});del('Shopping',id);close();commit();toast(`${s.Item} will be skipped from now on`)};
  $('#iOk').onclick=()=>{const hv=$('#iH').value.trim();put('Shopping',{...s,Qty:$('#iQ').value,Notes:s.Notes!=='manual'&&$('#iQ').value!==String(s.Qty)?'edited':s.Notes,Section:$('#iS').value,HEBProduct:hv});if(hv)put('HEBProducts',{Key:key,ProductName:hv});close();commit()}}

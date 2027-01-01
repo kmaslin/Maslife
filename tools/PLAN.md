@@ -37,7 +37,7 @@ To skip one on a day, they tap the coffee in that day on the Plan page. `everyDa
 
 Meals arrive as planned, not suggestions, because they were agreed in chat; they then count as eaten on the day.
 New recipes go in the book as approved, and planning a draft approves it. A new recipe with a name already in the book uses that one,
-so sending twice is safe: the same plan changes nothing. The shopping list doesn't rebuild itself; Keith taps Build on the Shop tab.
+so sending twice is safe: the same plan changes nothing. A week's shopping list is built once with Build on the Shop tab; after that it follows the plan and recipe changes each time Shop is opened.
 
 ## Ready-made foods (H-E-B Meal Simple and the like)
 Add them to `recipes-seed.json` as a one-ingredient recipe tagged `convenience`: calories and macros for the whole package in
